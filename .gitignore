@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+settings.json
+node_modules/
+*.log
+
+# Backup files
+index.*-backup.js
+index.before-welcome.js
+index.new.js
+index.backup.js
