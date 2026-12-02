@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HR GOD BOT | Discord Bot</title>
+<meta name="description" content="HR GOD BOT is a multi-server Discord bot featuring moderation, logs, welcome messages, tickets and utility commands.">
+<meta name="keywords" content="HR GOD BOT, Discord Bot, Discord Moderation Bot, Welcome Bot, Ticket Bot">
+<meta name="robots" content="index, follow">
+<meta property="og:title" content="HR GOD BOT">
+<meta property="og:description" content="Your all-in-one Discord server management bot.">
+<meta property="og:type" content="website">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10111b;color:#fff;font-family:Arial,sans-serif}
+header{padding:22px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #292b3b}
+.logo{font-size:23px;font-weight:900;color:#a78bfa}
+main{max-width:900px;margin:65px auto;padding:20px;text-align:center}
+.avatar{width:105px;height:105px;border-radius:50%;background:#7254d9;display:grid;place-items:center;margin:auto;font-size:35px;font-weight:bold}
+h1{font-size:42px;margin:20px 0 10px}
+p{color:#b9b9ca;line-height:1.7}
+.search{width:100%;max-width:530px;padding:16px;border:1px solid #39394e;border-radius:12px;background:#1b1c2a;color:white;font-size:16px;margin:25px 0}
+.card{max-width:530px;margin:20px auto;background:#1b1c2a;border:1px solid #34344b;padding:25px;border-radius:18px;text-align:left}
+.card h2{text-align:center}
+.features{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:20px 0}
+.feature{background:#26263a;padding:15px;border-radius:10px;text-align:center}
+.btn{display:block;text-align:center;text-decoration:none;background:#7354df;color:white;padding:15px;border-radius:10px;font-weight:bold;margin-top:15px}
+.btn:hover{background:#896df0}
+footer{text-align:center;padding:30px;color:#85859a}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><div class="logo">✦ HR GOD BOT</div><span>Discord Bot</span></header>
+<main>
+<div class="avatar">HR</div>
+<h1>HR GOD BOT</h1>
+<p>Your all-in-one Discord server management bot.</p>
+
+<input class="search" id="search" type="search" placeholder="Search HR GOD BOT..." aria-label="Search bots">
+
+<div class="card" id="botCard">
+<h2>HR GOD BOT</h2>
+<p>Manage your Discord server with powerful tools.</p>
+<div class="features">
+<div class="feature">🛡️ Moderation</div>
+<div class="feature">📋 Server Logs</div>
+<div class="feature">👋 Welcome System</div>
+<div class="feature">🎫 Ticket System</div>
+<div class="feature">⚙️ Utility Commands</div>
+<div class="feature">🌐 Multi-server Support</div>
+</div>
+<a class="btn" href="https://discord.com/oauth2/authorize?client_id=1577219271019331584&amp;scope=bot%20applications.commands&amp;permissions=0" target="_blank" rel="noopener">Add HR GOD BOT to Discord</a>
+</div>
+<p id="noResult" class="hidden">No bot found.</p>
+</main>
+<footer>© 2026 HR GOD BOT. All rights reserved.</footer>
+<script>
+const search=document.getElementById('search');
+const card=document.getElementById('botCard');
+const noResult=document.getElementById('noResult');
+search.addEventListener('input',()=>{
+ const found='hr god bot'.includes(search.value.trim().toLowerCase());
+ card.classList.toggle('hidden',!found);
+ noResult.classList.toggle('hidden',found);
+});
+</script>
+</body>
+</html>
