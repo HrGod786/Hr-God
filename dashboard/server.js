@@ -411,6 +411,260 @@ app.post("/api/welcome", async (req, res) => {
 
 
 
+
+app.get("/api/reaction-roles", async (req, res) => {
+  try {
+    const guildId = String(req.query.guildId || "");
+    if (!allowedGuild(req, guildId)) {
+      return res.status(403).json({ error: "Access denied." });
+    }
+    if (!BOT_TOKEN) {
+      return res.status(500).json({ error: "Bot token is not configured." });
+    }
+
+    const [channelResponse, roleResponse] = await Promise.all([
+      discordRequest(`/guilds/${guildId}/channels`),
+      discordRequest(`/guilds/${guildId}/roles`)
+    ]);
+
+    if (!channelResponse.ok || !roleResponse.ok) {
+      return res.status(400).json({ error: "Bot cannot load this server's channels or roles." });
+    }
+
+    const channels = (await channelResponse.json())
+      .filter(c => c.type === 0 || c.type === 5)
+      .map(c => ({ id: c.id, name: c.name }));
+
+    const roles = (await roleResponse.json())
+      .filter(r => r.id !== guildId && !r.managed)
+      .map(r => ({ id: r.id, name: r.name, position: r.position }));
+
+    const config = readSettings()[guildId] || {};
+    const reactionRoles = Object.entries(config.reactionRoles || {})
+      .filter(([, value]) => value && value.channelId && value.roleId)
+      .map(([key, value]) => ({
+        key,
+        channelId: value.channelId,
+        roleId: value.roleId,
+        messageId: key.split(":")[0],
+        emoji: key.slice(key.indexOf(":") + 1)
+      }));
+
+    res.json({ channels, roles, reactionRoles });
+  } catch (error) {
+    console.error("Reaction Roles load error:", error.message);
+    res.status(500).json({ error: "Could not load Reaction Roles settings." });
+  }
+});
+
+app.post("/api/reaction-roles", async (req, res) => {
+  try {
+    const guildId = String(req.body.guildId || "");
+    const channelId = String(req.body.channelId || "");
+    const messageId = String(req.body.messageId || "");
+    const roleId = String(req.body.roleId || "");
+    const emoji = String(req.body.emoji || "").trim();
+
+    if (!allowedGuild(req, guildId)) {
+      return res.status(403).json({ error: "Access denied." });
+    }
+    if (!BOT_TOKEN) {
+      return res.status(500).json({ error: "Bot token is not configured." });
+    }
+    const snowflake = /^\d{17,20}$/;
+    if (!snowflake.test(channelId) || !snowflake.test(messageId) ||
+        !snowflake.test(roleId) || !emoji || emoji.length > 32 ||
+        emoji.includes("<") || emoji.includes(">")) {
+      return res.status(400).json({ error: "Enter a valid channel, message ID, role and Unicode emoji." });
+    }
+
+    const [channelResponse, roleResponse, botResponse] = await Promise.all([
+      discordRequest(`/guilds/${guildId}/channels`),
+      discordRequest(`/guilds/${guildId}/roles`),
+      discordRequest("/users/@me")
+    ]);
+
+    if (!channelResponse.ok || !roleResponse.ok || !botResponse.ok) {
+      return res.status(400).json({ error: "Could not verify server, bot or roles." });
+    }
+
+    const channels = await channelResponse.json();
+    const channel = channels.find(c =>
+      c.id === channelId && (c.type === 0 || c.type === 5)
+    );
+    if (!channel) {
+      return res.status(400).json({ error: "Choose a valid text channel in this server." });
+    }
+
+    const roles = await roleResponse.json();
+    const role = roles.find(r => r.id === roleId);
+    if (!role || role.managed || role.id === guildId) {
+      return res.status(400).json({ error: "This role cannot be assigned." });
+    }
+
+    const bot = await botResponse.json();
+    const memberResponse = await discordRequest(`/guilds/${guildId}/members/${bot.id}`);
+    if (!memberResponse.ok) {
+      return res.status(400).json({ error: "Bot is not a member of this server." });
+    }
+
+    const botMember = await memberResponse.json();
+
+    let guildPermissions = BigInt(
+      roles.find(r => r.id === guildId)?.permissions || "0"
+    );
+
+    for (const roleId of (botMember.roles || [])) {
+      const memberRole = roles.find(r => r.id === roleId);
+      if (memberRole) guildPermissions |= BigInt(memberRole.permissions || "0");
+    }
+
+    const ADMINISTRATOR = 1n << 3n;
+    const MANAGE_ROLES = 1n << 28n;
+
+    if (!(guildPermissions & ADMINISTRATOR) &&
+        !(guildPermissions & MANAGE_ROLES)) {
+      return res.status(400).json({
+        error: "Bot needs Manage Roles permission."
+      });
+    }
+
+    let channelPermissions = guildPermissions;
+
+    if (!(guildPermissions & ADMINISTRATOR)) {
+      const overwrites = channel.permission_overwrites || [];
+
+      const everyoneOverwrite = overwrites.find(
+        o => o.id === guildId && Number(o.type) === 0
+      );
+
+      if (everyoneOverwrite) {
+        channelPermissions &= ~BigInt(everyoneOverwrite.deny || "0");
+        channelPermissions |= BigInt(everyoneOverwrite.allow || "0");
+      }
+
+      let roleDeny = 0n;
+      let roleAllow = 0n;
+
+      for (const overwrite of overwrites) {
+        if (Number(overwrite.type) === 0 &&
+            (botMember.roles || []).includes(overwrite.id)) {
+          roleDeny |= BigInt(overwrite.deny || "0");
+          roleAllow |= BigInt(overwrite.allow || "0");
+        }
+      }
+
+      channelPermissions &= ~roleDeny;
+      channelPermissions |= roleAllow;
+
+      const memberOverwrite = overwrites.find(
+        o => o.id === bot.id && Number(o.type) === 1
+      );
+
+      if (memberOverwrite) {
+        channelPermissions &= ~BigInt(memberOverwrite.deny || "0");
+        channelPermissions |= BigInt(memberOverwrite.allow || "0");
+      }
+
+      const required = [
+        [1n << 10n, "View Channel"],
+        [1n << 16n, "Read Message History"],
+        [1n << 6n, "Add Reactions"]
+      ];
+
+      const missing = required
+        .filter(([bit]) => !(channelPermissions & bit))
+        .map(([, name]) => name);
+
+      if (missing.length) {
+        return res.status(400).json({
+          error: "Bot is missing channel permissions: " + missing.join(", ")
+        });
+      }
+    }
+
+    const botHighest = roles
+      .filter(r => (botMember.roles || []).includes(r.id))
+      .reduce((highest, r) => Math.max(highest, r.position), 0);
+
+    if (role.position >= botHighest) {
+      return res.status(400).json({ error: "Move the bot's highest role above the selected role." });
+    }
+
+    const messageResponse = await discordRequest(`/channels/${channelId}/messages/${messageId}`);
+    if (!messageResponse.ok) {
+      return res.status(400).json({ error: "Message not found or bot cannot access it." });
+    }
+
+    const reactionResponse = await fetch(
+      "https://discord.com/api/v10/channels/" + channelId +
+      "/messages/" + messageId + "/reactions/" +
+      encodeURIComponent(emoji) + "/@me",
+      {
+        method: "PUT",
+        headers: { Authorization: "Bot " + BOT_TOKEN }
+      }
+    );
+
+    if (!reactionResponse.ok) {
+      return res.status(400).json({ error: "Could not add reaction. Check the bot's channel permissions and emoji." });
+    }
+
+    const settings = readSettings();
+    settings[guildId] = settings[guildId] || {};
+    settings[guildId].reactionRoles = settings[guildId].reactionRoles || {};
+    settings[guildId].reactionRoles[messageId + ":" + emoji] = {
+      channelId,
+      roleId
+    };
+
+    const tempFile = SETTINGS_FILE + ".tmp";
+    fs.writeFileSync(tempFile, JSON.stringify(settings, null, 2));
+    fs.renameSync(tempFile, SETTINGS_FILE);
+
+    res.json({ success: true, message: "Reaction Role saved successfully." });
+  } catch (error) {
+    console.error("Reaction Role save error:", error.message);
+    res.status(500).json({ error: "Could not save Reaction Role." });
+  }
+});
+
+
+app.delete("/api/reaction-roles", (req, res) => {
+  try {
+    const guildId = String(req.body.guildId || "");
+    const messageId = String(req.body.messageId || "");
+    const emoji = String(req.body.emoji || "").trim();
+
+    if (!allowedGuild(req, guildId)) {
+      return res.status(403).json({ error: "Access denied." });
+    }
+
+    if (!/^\d{17,20}$/.test(messageId) || !emoji || emoji.length > 32) {
+      return res.status(400).json({ error: "Invalid message ID or emoji." });
+    }
+
+    const settings = readSettings();
+    const reactionRoles = settings[guildId]?.reactionRoles || {};
+    const key = messageId + ":" + emoji;
+
+    if (!reactionRoles[key]) {
+      return res.status(404).json({ error: "Reaction Role not found." });
+    }
+
+    delete reactionRoles[key];
+
+    const tempFile = SETTINGS_FILE + ".tmp";
+    fs.writeFileSync(tempFile, JSON.stringify(settings, null, 2));
+    fs.renameSync(tempFile, SETTINGS_FILE);
+
+    res.json({ success: true, message: "Reaction Role deleted successfully." });
+  } catch (error) {
+    console.error("Reaction Role delete error:", error.message);
+    res.status(500).json({ error: "Could not delete Reaction Role." });
+  }
+});
+
 app.post("/api/premium/request", (req, res) => {
   const guildId = String(req.body.guildId || "");
   const guild = (req.session.guilds || []).find(g => g.id === guildId);

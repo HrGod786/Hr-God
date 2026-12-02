@@ -200,6 +200,8 @@ function showPage(page){
   renderWelcome();
  }else if(page==='Moderation' || page==='AutoMod'){
   renderModeration(page);
+ }else if(page==='Reaction Roles'){
+  renderReactionRoles();
  }else if(page==='Premium'){
   renderPremium();
  }else{
@@ -214,6 +216,142 @@ function showPage(page){
 }
 
 
+
+
+async function renderReactionRoles(){
+ const content=document.getElementById('content');
+ const guildId=document.getElementById('serverSelect').value;
+
+ if(!guildId){
+  content.innerHTML='<div class="section">Please select a server first.</div>';
+  return;
+ }
+
+ content.innerHTML='<div class="section">Loading Reaction Roles...</div>';
+
+ try{
+  const response=await fetch('/api/reaction-roles?guildId='+encodeURIComponent(guildId));
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error||'Could not load Reaction Roles.');
+
+  const channelOptions=data.channels.map(c=>
+   `<option value="${escapeHTML(c.id)}">#${escapeHTML(c.name)}</option>`
+  ).join('');
+
+  const roleOptions=data.roles.sort((a,b)=>b.position-a.position).map(r=>
+   `<option value="${escapeHTML(r.id)}">${escapeHTML(r.name)}</option>`
+  ).join('');
+
+  const channelNames=Object.fromEntries(data.channels.map(c=>[c.id,c.name]));
+  const roleNames=Object.fromEntries(data.roles.map(r=>[r.id,r.name]));
+
+  const existing=data.reactionRoles.map(item=>`
+   <div class="item" style="margin:10px 0">
+    <strong>${escapeHTML(item.emoji)}</strong>
+    <p class="muted">Message ID: ${escapeHTML(item.messageId)}</p>
+    <p class="muted">Channel: #${escapeHTML(channelNames[item.channelId]||'Unknown')}</p>
+    <p class="muted">Role: ${escapeHTML(roleNames[item.roleId]||'Unknown')}</p>
+    <button class="deleteReactionRole" data-message-id="${escapeHTML(item.messageId)}" data-emoji="${escapeHTML(item.emoji)}" style="background:#a83232;color:white;padding:9px 14px;border:0;border-radius:7px;cursor:pointer">DELETE</button>
+   </div>
+  `).join('');
+
+  content.innerHTML=`
+   <div class="section">
+    <h2>✦ Create Reaction Role</h2>
+    <p class="muted">Members can get or remove a role by reacting to your selected message.</p>
+
+    <label>Text Channel</label>
+    <select id="rrChannel" style="width:100%;padding:12px;margin:10px 0 20px;background:#101019;color:white;border:1px solid #333;border-radius:8px">
+     <option value="">Select channel</option>${channelOptions}
+    </select>
+
+    <label>Message ID</label>
+    <input id="rrMessage" type="text" placeholder="Enter Discord message ID"
+     style="width:100%;padding:12px;margin:10px 0 20px;background:#101019;color:white;border:1px solid #333;border-radius:8px">
+
+    <label>Emoji</label>
+    <input id="rrEmoji" type="text" maxlength="32" placeholder="Example: 🎮"
+     style="width:100%;padding:12px;margin:10px 0 20px;background:#101019;color:white;border:1px solid #333;border-radius:8px">
+
+    <label>Role to Assign</label>
+    <select id="rrRole" style="width:100%;padding:12px;margin:10px 0 20px;background:#101019;color:white;border:1px solid #333;border-radius:8px">
+     <option value="">Select role</option>${roleOptions}
+    </select>
+
+    <button id="saveReactionRole" class="primary">CREATE REACTION ROLE</button>
+    <p id="rrStatus" class="muted"></p>
+   </div>
+
+   <div class="section">
+    <h2>✦ Existing Reaction Roles</h2>
+    ${existing||'<p class="muted">No Reaction Roles configured yet.</p>'}
+   </div>`;
+
+  document.querySelectorAll('.deleteReactionRole').forEach(button=>{
+   button.addEventListener('click',async()=>{
+    const messageId=button.dataset.messageId;
+    const emoji=button.dataset.emoji;
+
+    if(!confirm('Delete this Reaction Role configuration?')) return;
+
+    button.disabled=true;
+    button.textContent='DELETING...';
+
+    try{
+     const response=await fetch('/api/reaction-roles',{
+      method:'DELETE',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({guildId,messageId,emoji})
+     });
+     const result=await response.json();
+     if(!response.ok) throw new Error(result.error||'Delete failed.');
+     await renderReactionRoles();
+    }catch(error){
+     alert('Error: '+error.message);
+     button.disabled=false;
+     button.textContent='DELETE';
+    }
+   });
+  });
+
+  document.getElementById('saveReactionRole').addEventListener('click',async()=>{
+   const button=document.getElementById('saveReactionRole');
+   const status=document.getElementById('rrStatus');
+   const channelId=document.getElementById('rrChannel').value;
+   const messageId=document.getElementById('rrMessage').value.trim();
+   const emoji=document.getElementById('rrEmoji').value.trim();
+   const roleId=document.getElementById('rrRole').value;
+
+   if(!channelId||!messageId||!emoji||!roleId){
+    status.textContent='Please fill in all fields.';
+    return;
+   }
+
+   button.disabled=true;
+   button.textContent='SAVING...';
+   status.textContent='';
+
+   try{
+    const result=await fetch('/api/reaction-roles',{
+     method:'POST',
+     headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({guildId,channelId,messageId,emoji,roleId})
+    });
+    const saved=await result.json();
+    if(!result.ok) throw new Error(saved.error||'Save failed.');
+
+    status.textContent='✓ '+saved.message;
+    await renderReactionRoles();
+   }catch(error){
+    status.textContent='Error: '+error.message;
+    button.disabled=false;
+    button.textContent='CREATE REACTION ROLE';
+   }
+  });
+ }catch(error){
+  content.innerHTML='<div class="section">Error: '+escapeHTML(error.message)+'</div>';
+ }
+}
 
 async function renderPremium(){
  const content=document.getElementById('content');
