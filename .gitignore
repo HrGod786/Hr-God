@@ -10,3 +10,15 @@ index.*-backup.js
 index.before-welcome.js
 index.new.js
 index.backup.js
+
+# HR GOD deployment cleanup
+dashboard/uploads/
+dashboard/*.backup*
+dashboard/*.before-*
+dashboard/*.pre-*
+dashboard/index.html.*-backup
+dashboard/server.*-backup
+dashboard-check.js
+index.before-*.js
+index.pre-*.js
+settings.json.payment-backup

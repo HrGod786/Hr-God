@@ -3,6 +3,7 @@
 require("dotenv").config();
 
 const fs = require("fs");
+const path = require("path");
 const {
   Client,
   GatewayIntentBits,
@@ -38,6 +39,22 @@ if (fs.existsSync(file)) {
 
 function saveSettings() {
   fs.writeFileSync(file, JSON.stringify(settings, null, 2));
+}
+
+function loadSettings() {
+  try {
+    settings = JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch (error) {
+    console.log("Settings reload error:", error.message);
+  }
+}
+
+function formatMemberMessage(template, member) {
+  return String(template)
+    .replace(/\{user\}/g, `<@${member.id}>`)
+    .replace(/\{username\}/g, member.user.username)
+    .replace(/\{server\}/g, member.guild.name)
+    .replace(/\{memberCount\}/g, String(member.guild.memberCount));
 }
 
 async function sendModLog(guild, title, target, moderator, reason, extra = "") {
@@ -569,19 +586,53 @@ client.on("interactionCreate", async interaction => {
 });
 
 client.on("guildMemberAdd", async member => {
-  const channelId = settings[member.guild.id]?.welcome;
-  const channel = member.guild.channels.cache.get(channelId);
-  if (!channel) return;
+  loadSettings();
 
-  channel.send(`👋 Welcome ${member} to **${member.guild.name}**! ❤️`);
+  const config = settings[member.guild.id] || {};
+  const channel = member.guild.channels.cache.get(config.welcome);
+  if (!channel || !channel.isTextBased()) return;
+
+  const message = formatMemberMessage(
+    config.welcomeMessage || "👋 Welcome {user} to **{server}**! ❤️",
+    member
+  );
+
+  const bannerName = config.welcomeBanner
+    ? path.basename(String(config.welcomeBanner))
+    : "";
+  const bannerPath = bannerName
+    ? path.join(__dirname, "dashboard", "uploads", bannerName)
+    : "";
+
+  const payload = {
+    content: message,
+    allowedMentions: { users: [member.id], parse: [] }
+  };
+
+  if (bannerPath && fs.existsSync(bannerPath)) {
+    payload.files = [bannerPath];
+  }
+
+  channel.send(payload)
+    .catch(error => console.log("Welcome message error:", error.message));
 });
 
 client.on("guildMemberRemove", async member => {
-  const channelId = settings[member.guild.id]?.leave;
-  const channel = member.guild.channels.cache.get(channelId);
-  if (!channel) return;
+  loadSettings();
 
-  channel.send(`👋 **${member.user.tag}** has left the server.`);
+  const config = settings[member.guild.id] || {};
+  const channel = member.guild.channels.cache.get(config.leave);
+  if (!channel || !channel.isTextBased()) return;
+
+  const message = formatMemberMessage(
+    config.leaveMessage || "👋 **{username}** has left **{server}**.",
+    member
+  );
+
+  channel.send({
+    content: message,
+    allowedMentions: { parse: [] }
+  }).catch(error => console.log("Leave message error:", error.message));
 });
 
 async function handleReactionRole(reaction, user, add) {
@@ -627,7 +678,7 @@ const autoModUsers = new Map();
 client.on("messageCreate", async message => {
   if (!message.guild || message.author.bot) return;
 
-
+  loadSettings();
 
   const member = message.member;
   if (!member || member.permissions.has(PermissionFlagsBits.ManageMessages) ||
@@ -643,15 +694,23 @@ client.on("messageCreate", async message => {
     return;
   }
 
+  const config = settings[message.guild.id] || {};
+  if (config.automodEnabled === false) return;
+
+  const spamLimit = Number.isInteger(Number(config.spamLimit))
+    ? Math.min(20, Math.max(3, Number(config.spamLimit)))
+    : 6;
+
   const now = Date.now();
   const userId = message.author.id;
-  const data = autoModUsers.get(userId) || [];
+  const key = message.guild.id + ":" + userId;
+  const data = autoModUsers.get(key) || [];
   const recent = data.filter(item => now - item.time < 10000);
 
   recent.push({ time: now, content: message.content });
-  autoModUsers.set(userId, recent);
+  autoModUsers.set(key, recent);
 
-  const rapidSpam = recent.filter(item => now - item.time < 5000).length >= 6;
+  const rapidSpam = recent.filter(item => now - item.time < 5000).length >= spamLimit;
   const repeatedSpam = message.content.length > 0 &&
     recent.filter(item => item.content === message.content).length >= 3;
 
@@ -664,9 +723,11 @@ client.on("messageCreate", async message => {
       "AutoMod: Spam Detected",
       message.author.tag + " (" + userId + ")",
       "Hr God AutoMod",
-      rapidSpam ? "Sent 6 or more messages within 5 seconds" : "Repeated the same message 3 times"
+      rapidSpam
+        ? "Sent " + spamLimit + " or more messages within 5 seconds"
+        : "Repeated the same message 3 times"
     );
-    autoModUsers.delete(userId);
+    autoModUsers.delete(key);
   } catch (error) {
     console.log("AutoMod error:", error.message);
   }

@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HR GOD Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b0b12;color:#fff;font-family:Arial,sans-serif}
+button{cursor:pointer;font-weight:bold}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login-card{background:#171722;border:1px solid #29293a;border-radius:18px;padding:35px;width:100%;max-width:400px;text-align:center}
+.logo{font-size:34px;font-weight:900;letter-spacing:4px}
+.muted{color:#999}
+.primary{background:#5865f2;color:white;border:0;padding:13px 20px;border-radius:9px;width:100%;margin-top:20px}
+#app{display:none;min-height:100vh}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:230px;background:#13131c;border-right:1px solid #292936;padding:22px 14px;overflow:auto}
+.brand{font-size:23px;font-weight:900;letter-spacing:2px;padding:10px}
+.brand-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.menu-toggle{width:42px;height:42px;background:#242438;color:white;border:1px solid #393950;border-radius:11px;font-size:25px}
+.menu-toggle:hover{background:#343451}
+.side-menu{display:none;margin-top:16px;padding-top:12px;border-top:1px solid #292936}
+.side-menu.open{display:block}
+.side-menu .nav{display:block;width:100%;padding:12px 14px}
+.sidebar{box-shadow:8px 0 30px #0003}
+.server{margin:22px 0;background:#20202d;padding:13px;border-radius:9px}
+.server select{width:100%;margin-top:10px;background:#101019;color:white;border:1px solid #333;padding:10px;border-radius:7px}
+.nav-title{font-size:11px;color:#777;margin:22px 10px 8px}
+.nav{display:block;width:100%;text-align:left;background:transparent;color:#aaa;border:0;padding:12px;border-radius:8px;margin:3px 0}
+.nav:hover,.nav.active{background:#292943;color:white}
+.main{margin-left:230px;padding:28px;max-width:1200px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:30px}
+.top button{background:#252535;color:white;border:0;padding:10px 15px;border-radius:8px}
+h1{font-size:27px;margin:0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:25px 0}
+.card{background:#171722;border:1px solid #292936;border-radius:13px;padding:20px}
+.card small{color:#999}
+.card h2{margin:12px 0 5px;font-size:25px}
+.section{background:#171722;border:1px solid #292936;padding:22px;border-radius:13px;margin-top:18px}
+.section h2{margin-top:0}
+.item{padding:14px 0;border-bottom:1px solid #292936;color:#bbb}
+.item:last-child{border:0}
+.logout{color:#ff7777!important}
+@media(max-width:700px){
+.sidebar{width:100%;position:relative;bottom:auto;padding:12px}
+.brand{display:inline-block}
+.server{margin:10px 0}
+.nav-title{margin-top:14px}
+.nav{display:inline-block;width:auto;padding:10px}
+.main{margin:0;padding:18px}
+.cards{grid-template-columns:1fr}
+.top{align-items:flex-start}
+}
+
+.brand-logo{display:flex;align-items:center;gap:10px}
+.brand-logo img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #9b65ff}
+.logo.brand-logo{justify-content:center}
+</style>
+</head>
+<body>
+
+<div id="login">
+ <div class="login-card">
+  <div class="logo brand-logo"><img data-bot-avatar alt="Bot DP"><span data-bot-name>HR GOD</span></div>
+  <p class="muted">CONTROL PANEL</p>
+  <p class="muted">Manage your Discord bot in one place.</p>
+  <button class="primary" onclick="location.href='/auth/discord'">LOGIN WITH DISCORD</button>
+ </div>
+</div>
+
+<div id="app">
+ <aside class="sidebar">
+  <div class="brand-row">
+   <div class="brand brand-logo"><img data-bot-avatar alt="Bot DP"><span data-bot-name>HR GOD</span></div>
+   <button class="menu-toggle" id="menuToggle" aria-label="Open settings menu" aria-expanded="false">⋮</button>
+  </div>
+  <div class="server">
+   <small class="muted">SELECT SERVER</small>
+   <select id="serverSelect">
+    <option value="">Loading servers...</option>
+   </select>
+  </div>
+
+  <div class="side-menu" id="sideMenu">
+   <div class="nav-title">MAIN MENU</div>
+   <button class="nav active" data-page="Overview">⌂ Overview</button>
+   <div class="nav-title">BOT MANAGEMENT</div>
+   <button class="nav" data-page="Welcome">✦ Welcome & Leave</button>
+   <button class="nav" data-page="Moderation">🛡 Moderation</button>
+   <button class="nav" data-page="AutoMod">⚙ AutoMod</button>
+   <button class="nav" data-page="Reaction Roles">◎ Reaction Roles</button>
+   <button class="nav" data-page="Announcements">✉ Announcements</button>
+   <button class="nav" data-page="Logs">▤ Logs</button>
+   <button class="nav" data-page="Tickets">🎫 Tickets</button>
+   <button class="nav" data-page="Giveaways">🎁 Giveaways</button>
+   <button class="nav" data-page="Leveling">⭐ Leveling</button>
+   <button class="nav" data-page="Economy">🪙 Economy</button>
+   <button class="nav" data-page="Suggestions">💡 Suggestions</button>
+   <button class="nav" data-page="Server Stats">📊 Server Stats</button>
+   <button class="nav" data-page="Custom Commands">⌨ Custom Commands</button>
+   <button class="nav" data-page="Autoroles">👥 Autoroles</button>
+   <div class="nav-title">CONFIGURATION</div>
+   <button class="nav" data-page="Settings">⚙ General Settings</button>
+   <button class="nav" data-page="Premium">👑 Premium</button>
+   <button class="nav logout" onclick="logout()">↪ Logout</button>
+  </div>
+ </aside>
+
+ <main class="main">
+  <div class="top">
+   <div>
+    <h1 id="pageTitle">Overview</h1>
+    <p class="muted" id="welcomeUser">Welcome to HR GOD</p>
+   </div>
+   <button onclick="loadDashboard()">↻ Refresh</button>
+  </div>
+
+  <div id="content"></div>
+ </main>
+</div>
+
+<script>
+let guilds=[];
+
+async function loadBotProfile(){
+ try{
+  const response=await fetch('/api/bot-profile');
+  if(!response.ok)return;
+  const bot=await response.json();
+  document.querySelectorAll('[data-bot-avatar]').forEach(img=>img.src=bot.avatarUrl);
+  document.querySelectorAll('[data-bot-name]').forEach(el=>el.textContent=bot.username||'HR GOD');
+ }catch(error){console.log('Bot profile unavailable');}
+}
+loadBotProfile();
+
+
+
+async function loadDashboard(){
+ try{
+  const me=await fetch('/api/me');
+  const userData=await me.json();
+
+  if(!userData.user){
+   document.getElementById('login').style.display='grid';
+   document.getElementById('app').style.display='none';
+   return;
+  }
+
+  document.getElementById('login').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('welcomeUser').textContent='Logged in as '+userData.user.username;
+
+  const response=await fetch('/api/guilds');
+  const data=await response.json();
+  guilds=data.guilds||[];
+
+  const select=document.getElementById('serverSelect');
+  select.replaceChildren();
+
+  if(!guilds.length){
+   select.add(new Option('No servers found',''));
+  }else{
+   guilds.forEach(g=>{
+    select.add(new Option(g.name,g.id));
+   });
+
+   const saved=localStorage.getItem('hrGodSelectedGuild');
+   if(saved && guilds.some(g=>g.id===saved)) select.value=saved;
+   else select.value=guilds[0].id;
+
+   localStorage.setItem('hrGodSelectedGuild',select.value);
+   localStorage.setItem('hrGodSelectedGuildName',select.options[select.selectedIndex].text);
+  }
+
+  showPage('Overview');
+ }catch(e){
+  document.getElementById('welcomeUser').textContent='Unable to load dashboard. Refresh the page.';
+ }
+}
+
+document.getElementById('serverSelect').addEventListener('change',e=>{
+ localStorage.setItem('hrGodSelectedGuild',e.target.value);
+ localStorage.setItem('hrGodSelectedGuildName',e.target.options[e.target.selectedIndex].text);
+ showPage(document.getElementById('pageTitle').textContent);
+});
+
+function showPage(page){
+ document.getElementById('pageTitle').textContent=page;
+ document.querySelectorAll('.nav[data-page]').forEach(b=>{
+  b.classList.toggle('active',b.dataset.page===page);
+ });
+
+ const selected=document.getElementById('serverSelect');
+ const server=selected.options[selected.selectedIndex]?.text||'No server selected';
+ const content=document.getElementById('content');
+
+ if(page==='Overview'){
+  renderOverview();
+ }else if(page==='Welcome'){
+  renderWelcome();
+ }else if(page==='Moderation' || page==='AutoMod'){
+  renderModeration(page);
+ }else if(page==='Premium'){
+  renderPremium();
+ }else{
+  content.innerHTML=`
+   <div class="section">
+    <h2>${escapeHTML(page)} Settings</h2>
+    <p class="muted">Selected server: ${escapeHTML(server)}</p>
+    <div class="item">This section is ready for setup.</div>
+    <p class="muted">More bot controls will be connected soon.</p>
+   </div>`;
+ }
+}
+
+
+
+async function renderPremium(){
+ const content=document.getElementById('content');
+ const selected=document.getElementById('serverSelect');
+ const guildId=selected.value;
+ const server=selected.options[selected.selectedIndex]?.text||'No server selected';
+
+ if(!guildId){
+  content.innerHTML='<div class="section">Please select a server first.</div>';
+  return;
+ }
+
+ content.innerHTML='<div class="section">Loading Premium status...</div>';
+
+ try{
+  const response=await fetch('/api/premium?guildId='+encodeURIComponent(guildId));
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error||'Could not load Premium status.');
+
+  const active=data.active===true;
+  const expiry=data.expiresAt
+   ? new Date(data.expiresAt).toLocaleString()
+   : 'No expiry recorded';
+
+  content.innerHTML=`
+   <div class="section" style="background:linear-gradient(135deg,#211638,#11111b);border:1px solid #7652b5">
+    <div style="font-size:34px">👑</div>
+    <h2 style="font-size:27px;margin:10px 0">HR GOD PREMIUM</h2>
+    <p class="muted">Premium features for your Discord community.</p>
+    <div style="display:inline-block;padding:8px 14px;border-radius:20px;background:${active?'#17452e':'#302344'};color:${active?'#a8ffd0':'#d8baff'};font-weight:700">
+     PREMIUM STATUS: ${active?'ACTIVE':'INACTIVE'}
+    </div>
+    <p class="muted" style="margin-top:16px">Server: ${escapeHTML(server)}</p>
+    <p class="muted">Expiry: ${escapeHTML(expiry)}</p>
+   </div>
+
+   <div class="section">
+    <h2>✦ Premium Features</h2>
+    <div class="item">🎨 <b>Custom Welcome Banners</b><p class="muted">Personalize your member welcome experience.</p></div>
+    <div class="item">⚙️ <b>Advanced Server Controls</b><p class="muted">More tools and customization options.</p></div>
+    <div class="item">👑 <b>Premium Server Identity</b><p class="muted">Premium customization for your community.</p></div>
+    <div class="item">🛡️ <b>Advanced Protection</b><p class="muted">Additional tools as they become available.</p></div>
+   </div>
+
+   <div class="section">
+    <h2>✦ Choose Your Plan</h2>
+    <div class="item"><h3>30 Days</h3><h2>₹79</h2><p class="muted">One month Premium access</p>
+     ${data.isOwner?'<button class="primary planButton" data-days="30">SELECT 30 DAYS</button>':''}
+    </div>
+    <div class="item"><h3>90 Days</h3><h2>₹199</h2><p class="muted">Three months Premium access</p>
+     ${data.isOwner?'<button class="primary planButton" data-days="90">SELECT 90 DAYS</button>':''}
+    </div>
+    <div class="item" style="border:1px solid #7652b5"><h3>365 Days</h3><h2>₹699</h2><p class="muted">One year Premium access</p>
+     ${data.isOwner?'<button class="primary planButton" data-days="365">SELECT 365 DAYS</button>':''}
+    </div>
+    <p class="muted">Choose a plan, then scan this QR using PhonePe.</p>
+   </div>
+
+   <div class="section" style="text-align:center">
+    <h2>📱 Scan & Pay with PhonePe</h2>
+    <img src="/phonepe-qr.jpg" alt="PhonePe Payment QR"
+     style="width:100%;max-width:280px;border-radius:14px;background:white;padding:10px">
+    <p class="muted">Scan the same QR for all three Premium plans.</p>
+    <p class="muted">Premium activation happens only after payment verification.</p>
+   </div>
+
+   ${data.isOwner ? `
+    <div class="section" id="premiumReviewPanel">
+     <h2>🛡️ PAYMENT VERIFICATION PANEL</h2>
+     <p class="muted">Review submitted Premium payment requests.</p>
+     <button id="refreshPremiumRequests" class="primary">REFRESH REQUESTS</button>
+     <div id="premiumRequestsList" class="item">Loading requests...</div>
+    </div>
+   ` : ''}
+
+   <div class="section">
+    <h2>🎨 Welcome Banner Studio</h2>
+    <button id="openBannerStudio" class="primary">OPEN BANNER STUDIO</button>
+   </div>
+
+   ${data.isOwner?`
+    <div class="section">
+     <h2>✦ Owner Controls</h2>
+     <p class="muted">Only the Discord server owner can manage Premium for this server.</p>
+     ${active?'<button id="deactivatePremium" class="primary">DEACTIVATE PREMIUM</button>':''}
+     <p id="premiumMessage" class="muted"></p>
+    </div>
+   `:''}
+  `;
+
+  document.getElementById('openBannerStudio').addEventListener('click',()=>{
+   showPage('Welcome');
+  });
+
+  async function loadPremiumRequests(){
+   const list = document.getElementById('premiumRequestsList');
+   if(!list) return;
+
+   list.textContent = 'Loading requests...';
+
+   try{
+    const response = await fetch('/api/premium/requests?guildId='+encodeURIComponent(guildId));
+    const result = await response.json();
+    if(!response.ok) throw new Error(result.error || 'Could not load requests.');
+
+    if(!result.requests.length){
+     list.textContent = 'No payment requests found.';
+     return;
+    }
+
+    list.innerHTML = result.requests.map(r => `
+     <div class="item" style="margin-top:12px">
+      <h3>${escapeHTML(String(r.planDays))} Days — ₹${escapeHTML(String(r.amount))}</h3>
+      <p>Discord Username: <b>${escapeHTML(String(r.username))}</b></p>
+      <p>Discord User ID: <b>${escapeHTML(String(r.userId))}</b></p>
+      <p>UTR: <b>${escapeHTML(r.utr)}</b></p>
+      <p>Status: <b>${escapeHTML(r.status)}</b></p>
+      <p class="muted">${new Date(r.submittedAt).toLocaleString()}</p>
+      ${r.status === 'PENDING' ? `
+       <button class="primary reviewPremium" data-action="approve" data-time="${Number(r.submittedAt)}">APPROVE</button>
+       <button class="reviewPremium" data-action="reject" data-time="${Number(r.submittedAt)}">REJECT</button>
+      ` : ''}
+     </div>
+    `).join('');
+
+    list.querySelectorAll('.reviewPremium').forEach(button=>{
+     button.addEventListener('click', async ()=>{
+      const action = button.dataset.action;
+      const submittedAt = Number(button.dataset.time);
+
+      if(!Number.isFinite(submittedAt)) return;
+      if(!confirm(action === 'approve'
+       ? 'Approve only after independently verifying the payment?'
+       : 'Reject this payment request?')) return;
+
+      button.disabled = true;
+
+      try{
+       const response = await fetch('/api/premium/review',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({guildId, action, submittedAt})
+       });
+       const result = await response.json();
+       if(!response.ok) throw new Error(result.error || 'Review failed.');
+
+       alert(result.message);
+       await loadPremiumRequests();
+       await renderPremium();
+      }catch(error){
+       alert(error.message);
+       button.disabled = false;
+      }
+     });
+    });
+   }catch(error){
+    list.textContent = error.message;
+   }
+  }
+
+  const refreshRequests = document.getElementById('refreshPremiumRequests');
+  if(refreshRequests){
+   refreshRequests.addEventListener('click', loadPremiumRequests);
+   loadPremiumRequests();
+  }
+
+  async function updatePremium(payload,button){
+   const message=document.getElementById('premiumMessage');
+   if(button) button.disabled=true;
+   if(message) message.textContent='Saving Premium status...';
+
+   try{
+    const result=await fetch('/api/premium',{
+     method:'POST',
+     headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({guildId,...payload})
+    });
+    const saved=await result.json();
+    if(!result.ok) throw new Error(saved.error||'Could not save status.');
+    await renderPremium();
+   }catch(error){
+    if(message) message.textContent=error.message;
+    if(button) button.disabled=false;
+   }
+  }
+
+  content.querySelectorAll('.planButton').forEach(button=>{
+   button.addEventListener('click',()=>{
+    const days = Number(button.dataset.days);
+    const plans = {
+     30: {name:'30 Days', price:'₹79'},
+     90: {name:'90 Days', price:'₹199'},
+     365: {name:'365 Days', price:'₹699'}
+    };
+    const plan = plans[days];
+    if(!plan) return;
+
+    content.innerHTML = `
+     <div class="section" style="text-align:center">
+      <h2>👑 HR GOD PREMIUM PAYMENT</h2>
+      <h3>${plan.name} Plan</h3>
+      <h1>${plan.price}</h1>
+      <p class="muted">Scan this QR using PhonePe.</p>
+      <img src="/phonepe-qr.jpg" alt="PhonePe Payment QR"
+       style="width:100%;max-width:280px;border-radius:14px;background:white;padding:10px">
+      <p class="muted">Premium activates only after payment verification.</p>
+
+      <div style="text-align:left;margin-top:20px">
+       <label for="premiumUtr">Transaction ID / UTR</label>
+       <input id="premiumUtr" type="text" maxlength="40"
+        placeholder="Enter payment reference"
+        style="width:100%;padding:12px;margin:10px 0">
+       <button id="submitPremiumRequest" class="primary" style="width:100%">
+        SUBMIT PAYMENT REQUEST
+       </button>
+       <p id="paymentRequestMessage" class="muted"></p>
+      </div>
+
+      <button id="backToPlans" class="primary">BACK TO PLANS</button>
+     </div>
+    `;
+
+    document.getElementById('backToPlans').addEventListener('click',()=>{
+     renderPremium();
+    });
+
+    document.getElementById('submitPremiumRequest').addEventListener('click', async ()=>{
+     const input = document.getElementById('premiumUtr');
+     const message = document.getElementById('paymentRequestMessage');
+     const submit = document.getElementById('submitPremiumRequest');
+     const utr = input.value.trim();
+
+     if(!/^[A-Za-z0-9-]{8,40}$/.test(utr)){
+      message.textContent = 'Enter a valid transaction reference (8-40 characters).';
+      return;
+     }
+
+     submit.disabled = true;
+     message.textContent = 'Submitting request...';
+
+     try{
+      const response = await fetch('/api/premium/request',{
+       method:'POST',
+       headers:{'Content-Type':'application/json'},
+       body:JSON.stringify({guildId, planDays:days, utr})
+      });
+      const result = await response.json();
+      if(!response.ok) throw new Error(result.error || 'Request failed.');
+
+      message.textContent = 'Request submitted. Status: PENDING verification.';
+      input.value = '';
+     }catch(error){
+      message.textContent = error.message;
+     }finally{
+      submit.disabled = false;
+     }
+    });
+   });
+  });
+
+  const deactivate=document.getElementById('deactivatePremium');
+  if(deactivate){
+   deactivate.addEventListener('click',()=>{
+    updatePremium({active:false},deactivate);
+   });
+  }
+ }catch(error){
+  content.innerHTML='<div class="section">Premium error: '+escapeHTML(error.message)+'</div>';
+ }
+}
+
+async function renderOverview(){
+ const content=document.getElementById('content');
+ const guildId=document.getElementById('serverSelect').value;
+ const fallback=document.getElementById('serverSelect').selectedOptions[0]?.text||'No server selected';
+
+ if(!guildId){
+  content.innerHTML='<div class="section">Please select a server first.</div>';
+  return;
+ }
+
+ content.innerHTML='<div class="section">Loading real server information...</div>';
+
+ try{
+  const response=await fetch('/api/server-overview?guildId='+encodeURIComponent(guildId));
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error||'Could not load server data');
+
+  const icon=data.iconUrl
+   ? `<img src="${data.iconUrl}" alt="Server icon" style="width:64px;height:64px;border-radius:18px;object-fit:cover">`
+   : '<div style="width:64px;height:64px;border-radius:18px;background:#292238;display:grid;place-items:center;font-size:26px">◆</div>';
+
+  content.innerHTML=`
+   <div class="section" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+    ${icon}
+    <div><h2>${escapeHTML(data.name||fallback)}</h2><p class="muted">Live Discord server overview</p></div>
+   </div>
+   <div class="cards">
+    <div class="card"><small>TOTAL MEMBERS</small><h2>${data.memberCount==null?'—':Number(data.memberCount).toLocaleString()}</h2><small>Approximate Discord count</small></div>
+    <div class="card"><small>ONLINE MEMBERS</small><h2>${data.onlineCount==null?'—':Number(data.onlineCount).toLocaleString()}</h2><small>Approximate presence count</small></div>
+    <div class="card"><small>AVAILABLE SERVERS</small><h2>${guilds.length}</h2><small>Servers you can manage</small></div>
+   </div>
+   <div class="section"><h2>HR GOD Control Panel</h2>
+    <p class="muted">Your Discord bot management dashboard.</p>
+    <div class="item">✓ Discord account connected</div>
+    <div class="item">✓ Bot profile connected</div>
+    <div class="item">✓ Server information loaded</div>
+   </div>`;
+ }catch(error){
+  content.innerHTML=`<div class="section"><h2>Server information unavailable</h2><p class="muted">${escapeHTML(error.message)}</p></div>`;
+ }
+}
+
+
+async function renderModeration(page){
+ const content=document.getElementById('content');
+ const guildId=document.getElementById('serverSelect').value;
+
+ if(!guildId){
+  content.innerHTML='<div class="section">Please select a server first.</div>';
+  return;
+ }
+
+ content.innerHTML='<div class="section">Loading settings...</div>';
+
+ try{
+  const response=await fetch('/api/moderation?guildId='+encodeURIComponent(guildId));
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error||'Could not load settings.');
+
+  const options=data.channels.map(c=>
+   `<option value="${escapeHTML(c.id)}" ${c.id===data.modlogs?'selected':''}>${escapeHTML('#'+c.name)}</option>`
+  ).join('');
+
+  if(page==='Moderation'){
+   content.innerHTML=`
+    <div class="section">
+     <h2>🛡️ Moderation Logs</h2>
+     <p class="muted">Choose where moderation activity should be recorded.</p>
+     <label>Moderation Log Channel</label>
+     <select id="modLogChannel">
+      <option value="">Disabled</option>${options}
+     </select>
+    </div>
+    <div class="section">
+     <h2>Moderation Commands</h2>
+     <p class="muted">Available permission-protected bot commands:</p>
+     <p>/warn · /warnings · /clearwarns</p>
+     <p>/mute · /unmute · /kick · /ban · /unban</p>
+    </div>
+    <div class="section">
+     <button id="saveModeration" class="primary">SAVE MODERATION SETTINGS</button>
+     <p id="moderationStatus" class="muted"></p>
+    </div>`;
+  }else{
+   content.innerHTML=`
+    <div class="section">
+     <h2>⚙️ AutoMod Protection</h2>
+     <p class="muted">Control automatic spam detection.</p>
+     <label style="display:flex;align-items:center;gap:10px;margin:15px 0;">
+      <input id="autoModEnabled" type="checkbox" ${data.automodEnabled?'checked':''}>
+      Enable AutoMod
+     </label>
+     <label>Spam Message Limit</label>
+     <select id="spamLimit">
+      ${[3,4,5,6,7,8,10,12,15,20].map(n=>
+       `<option value="${n}" ${n===data.spamLimit?'selected':''}>${n} messages in 5 seconds</option>`
+      ).join('')}
+     </select>
+     <p class="muted">Repeated messages are also detected (3 repeats).</p>
+    </div>
+    <div class="section">
+     <button id="saveModeration" class="primary">SAVE AUTOMOD SETTINGS</button>
+     <p id="moderationStatus" class="muted"></p>
+    </div>`;
+  }
+
+  document.getElementById('saveModeration').addEventListener('click',async()=>{
+   const button=document.getElementById('saveModeration');
+   const status=document.getElementById('moderationStatus');
+   button.disabled=true;
+   button.textContent='SAVING...';
+   status.textContent='';
+
+   try{
+    const body={guildId};
+    if(page==='Moderation'){
+     body.modlogs=document.getElementById('modLogChannel').value;
+     body.automodEnabled=data.automodEnabled;
+     body.spamLimit=data.spamLimit;
+    }else{
+     body.modlogs=data.modlogs;
+     body.automodEnabled=document.getElementById('autoModEnabled').checked;
+     body.spamLimit=Number(document.getElementById('spamLimit').value);
+    }
+
+    const saved=await fetch('/api/moderation',{
+     method:'POST',
+     headers:{'Content-Type':'application/json'},
+     body:JSON.stringify(body)
+    });
+    const result=await saved.json();
+    if(!saved.ok) throw new Error(result.error||'Save failed.');
+    status.textContent='✓ '+result.message;
+   }catch(error){
+    status.textContent='Error: '+error.message;
+   }finally{
+    button.disabled=false;
+    button.textContent='SAVE '+page.toUpperCase()+' SETTINGS';
+   }
+  });
+ }catch(error){
+  content.innerHTML='<div class="section">Error: '+escapeHTML(error.message)+'</div>';
+ }
+}
+
+async function renderWelcome(){
+ const content=document.getElementById('content');
+ const guildId=document.getElementById('serverSelect').value;
+
+ if(!guildId){
+  content.innerHTML='<div class="section">Please select a server first.</div>';
+  return;
+ }
+
+ content.innerHTML='<div class="section">Loading Welcome settings...</div>';
+
+ try{
+  const response=await fetch('/api/welcome?guildId='+encodeURIComponent(guildId));
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error||'Could not load settings.');
+
+  const options=data.channels.map(c=>
+   `<option value="${escapeHTML(c.id)}">${escapeHTML('#'+c.name)}</option>`
+  ).join('');
+
+  content.innerHTML=`
+   <div class="section">
+    <h2>✦ Welcome Message</h2>
+    <p class="muted">Choose where new members will be welcomed.</p>
+    <label>Welcome Channel</label>
+    <select id="welcomeChannel" style="width:100%;padding:12px;margin:10px 0 20px;background:#101019;color:white;border:1px solid #333;border-radius:8px">
+     <option value="">Disabled</option>${options}
+    </select>
+    <label>Welcome Message</label>
+    <textarea id="welcomeMessage" maxlength="1000" style="width:100%;min-height:110px;padding:12px;margin:10px 0;background:#101019;color:white;border:1px solid #333;border-radius:8px">${escapeHTML(data.welcomeMessage)}</textarea>
+    <p class="muted">Variables: {user}, {username}, {server}, {memberCount}</p>
+   </div>
+   <div class="section">
+    <h2>✦ Leave Message</h2>
+    <p class="muted">Choose where member departure messages will appear.</p>
+    <label>Leave Channel</label>
+    <select id="leaveChannel" style="width:100%;padding:12px;margin:10px 0 20px;background:#101019;color:white;border:1px solid #333;border-radius:8px">
+     <option value="">Disabled</option>${options}
+    </select>
+    <label>Leave Message</label>
+    <textarea id="leaveMessage" maxlength="1000" style="width:100%;min-height:110px;padding:12px;margin:10px 0;background:#101019;color:white;border:1px solid #333;border-radius:8px">${escapeHTML(data.leaveMessage)}</textarea>
+    <p class="muted">Variables: {user}, {username}, {server}, {memberCount}</p>
+   </div>
+   <div class="section">
+    <h2>👑 VIP Welcome Banner Studio</h2>
+    <p class="muted">Upload your own welcome banner. PNG, JPG or WEBP · Max 2 MB.</p>
+    <input type="file" id="welcomeBannerFile" accept="image/png,image/jpeg,image/webp"
+     style="width:100%;padding:12px;background:#101019;color:white;border:1px solid #393950;border-radius:9px">
+    <div id="welcomeBannerPreview" style="margin-top:15px;border:1px solid #393950;border-radius:12px;overflow:hidden;background:#101019;min-height:100px;display:grid;place-items:center">
+     ${data.welcomeBanner ? `<img src="${escapeHTML(data.welcomeBanner)}" alt="Welcome banner" style="width:100%;display:block">` : '<span class="muted">Your banner preview will appear here</span>'}
+    </div>
+    <button id="uploadWelcomeBanner" class="primary">UPLOAD BANNER</button>
+    <p id="bannerStatus" class="muted"></p>
+    <p class="muted">VIP banner customization access will be connected with the Premium system.</p>
+   </div>
+   <div class="section">
+    <h2>Live Preview</h2>
+    <div id="welcomePreview" class="item"></div>
+    <div id="leavePreview" class="item"></div>
+    <button id="saveWelcome" class="primary">SAVE SETTINGS</button>
+    <p id="welcomeStatus" class="muted"></p>
+   </div>`;
+
+  document.getElementById('welcomeChannel').value=data.welcome;
+  document.getElementById('leaveChannel').value=data.leave;
+
+  const preview=(template)=>String(template)
+   .replace(/\{user\}/g,'@NewMember')
+   .replace(/\{username\}/g,'NewMember')
+   .replace(/\{server\}/g,escapeHTML(document.getElementById('serverSelect').selectedOptions[0]?.text||'Your Server'))
+   .replace(/\{memberCount\}/g,'100');
+
+  const updatePreview=()=>{
+   document.getElementById('welcomePreview').textContent='Welcome: '+preview(document.getElementById('welcomeMessage').value);
+   document.getElementById('leavePreview').textContent='Leave: '+preview(document.getElementById('leaveMessage').value);
+  };
+
+  document.getElementById('welcomeMessage').addEventListener('input',updatePreview);
+  document.getElementById('leaveMessage').addEventListener('input',updatePreview);
+  updatePreview();
+
+  const bannerFile = document.getElementById('welcomeBannerFile');
+  const bannerPreview = document.getElementById('welcomeBannerPreview');
+
+  bannerFile.addEventListener('change',()=>{
+   const file = bannerFile.files[0];
+   if(!file) return;
+   if(!['image/png','image/jpeg','image/webp'].includes(file.type)){
+    document.getElementById('bannerStatus').textContent='Please choose PNG, JPG or WEBP.';
+    bannerFile.value='';
+    return;
+   }
+   if(file.size > 2 * 1024 * 1024){
+    document.getElementById('bannerStatus').textContent='Image must be under 2 MB.';
+    bannerFile.value='';
+    return;
+   }
+   const reader = new FileReader();
+   reader.onload = () => {
+    bannerPreview.innerHTML = '';
+    const img = document.createElement('img');
+    img.src = reader.result;
+    img.alt = 'Welcome banner preview';
+    img.style.cssText = 'width:100%;display:block';
+    bannerPreview.appendChild(img);
+   };
+   reader.readAsDataURL(file);
+   document.getElementById('bannerStatus').textContent='Preview ready. Press Upload Banner to save.';
+  });
+
+  document.getElementById('uploadWelcomeBanner').addEventListener('click',async()=>{
+   const file = bannerFile.files[0];
+   const status = document.getElementById('bannerStatus');
+   const button = document.getElementById('uploadWelcomeBanner');
+   if(!file){
+    status.textContent='Please select an image first.';
+    return;
+   }
+   button.disabled = true;
+   button.textContent = 'UPLOADING...';
+   try{
+    const image = await new Promise((resolve,reject)=>{
+     const reader = new FileReader();
+     reader.onload = () => resolve(reader.result);
+     reader.onerror = () => reject(new Error('Could not read image.'));
+     reader.readAsDataURL(file);
+    });
+    const response = await fetch('/api/welcome/banner',{
+     method:'POST',
+     headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({guildId,image})
+    });
+    const result = await response.json();
+    if(!response.ok) throw new Error(result.error || 'Upload failed.');
+    status.textContent='✓ Banner uploaded and saved!';
+    bannerFile.value='';
+   }catch(error){
+    status.textContent='Error: '+error.message;
+   }finally{
+    button.disabled = false;
+    button.textContent = 'UPLOAD BANNER';
+   }
+  });
+
+  document.getElementById('saveWelcome').addEventListener('click',async()=>{
+   const button=document.getElementById('saveWelcome');
+   const status=document.getElementById('welcomeStatus');
+   button.disabled=true;
+   button.textContent='SAVING...';
+   status.textContent='';
+
+   try{
+    const result=await fetch('/api/welcome',{
+     method:'POST',
+     headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({
+      guildId,
+      welcome:document.getElementById('welcomeChannel').value,
+      leave:document.getElementById('leaveChannel').value,
+      welcomeMessage:document.getElementById('welcomeMessage').value,
+      leaveMessage:document.getElementById('leaveMessage').value
+     })
+    });
+    const saved=await result.json();
+    if(!result.ok) throw new Error(saved.error||'Save failed.');
+    status.textContent='✓ '+saved.message;
+   }catch(error){
+    status.textContent='Error: '+error.message;
+   }finally{
+    button.disabled=false;
+    button.textContent='SAVE SETTINGS';
+   }
+  });
+ }catch(error){
+  content.innerHTML='<div class="section">Error: '+escapeHTML(error.message)+'</div>';
+ }
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+
+document.getElementById('menuToggle').addEventListener('click',()=>{
+ const menu=document.getElementById('sideMenu');
+ const opened=menu.classList.toggle('open');
+ document.getElementById('menuToggle').setAttribute('aria-expanded',String(opened));
+});
+
+document.querySelectorAll('.nav[data-page]').forEach(b=>{
+ b.addEventListener('click',()=>{
+  showPage(b.dataset.page);
+  document.getElementById('sideMenu').classList.remove('open');
+  document.getElementById('menuToggle').setAttribute('aria-expanded','false');
+ });
+});
+
+async function logout(){
+ await fetch('/logout',{method:'POST'});
+ localStorage.removeItem('hrGodSelectedGuild');
+ localStorage.removeItem('hrGodSelectedGuildName');
+ location.reload();
+}
+
+loadDashboard();
+</script>
+</body>
+</html>
