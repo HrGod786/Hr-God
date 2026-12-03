@@ -4,65 +4,185 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HR GOD BOT | Discord Bot</title>
-<meta name="description" content="HR GOD BOT is a multi-server Discord bot featuring moderation, logs, welcome messages, tickets and utility commands.">
-<meta name="keywords" content="HR GOD BOT, Discord Bot, Discord Moderation Bot, Welcome Bot, Ticket Bot">
+<meta name="description" content="HR GOD BOT is your all-in-one Discord server management bot.">
+<meta name="keywords" content="HR GOD BOT, Discord Bot, Moderation, Tickets">
 <meta name="robots" content="index, follow">
 <meta property="og:title" content="HR GOD BOT">
 <meta property="og:description" content="Your all-in-one Discord server management bot.">
 <meta property="og:type" content="website">
+
 <style>
+:root {
+ --bg:#090a14;
+ --panel:#15172a;
+ --purple:#895cff;
+ --purple2:#b49aff;
+ --text:#f7f5ff;
+ --muted:#a6a4bd;
+ --line:rgba(177,151,255,.17);
+}
 *{box-sizing:border-box}
-body{margin:0;background:#10111b;color:#fff;font-family:Arial,sans-serif}
-header{padding:22px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #292b3b}
-.logo{font-size:23px;font-weight:900;color:#a78bfa}
-main{max-width:900px;margin:65px auto;padding:20px;text-align:center}
-.avatar{width:105px;height:105px;border-radius:50%;background:#7254d9;display:grid;place-items:center;margin:auto;font-size:35px;font-weight:bold}
-h1{font-size:42px;margin:20px 0 10px}
-p{color:#b9b9ca;line-height:1.7}
-.search{width:100%;max-width:530px;padding:16px;border:1px solid #39394e;border-radius:12px;background:#1b1c2a;color:white;font-size:16px;margin:25px 0}
-.card{max-width:530px;margin:20px auto;background:#1b1c2a;border:1px solid #34344b;padding:25px;border-radius:18px;text-align:left}
-.card h2{text-align:center}
-.features{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:20px 0}
-.feature{background:#26263a;padding:15px;border-radius:10px;text-align:center}
-.btn{display:block;text-align:center;text-decoration:none;background:#7354df;color:white;padding:15px;border-radius:10px;font-weight:bold;margin-top:15px}
-.btn:hover{background:#896df0}
-footer{text-align:center;padding:30px;color:#85859a}
-.hidden{display:none}
+html{scroll-behavior:smooth}
+body{
+ margin:0;
+ background:radial-gradient(ellipse at 50% 0%,#292052 0%,transparent 48%),var(--bg);
+ color:var(--text);
+ font-family:Inter,system-ui,Arial,sans-serif;
+}
+header{
+ height:76px;padding:0 7%;
+ display:flex;align-items:center;justify-content:space-between;
+ border-bottom:1px solid var(--line);
+ background:rgba(9,10,20,.8);
+ backdrop-filter:blur(16px);
+}
+.logo{font-size:22px;font-weight:900;letter-spacing:1px}
+.logo span{color:var(--purple2)}
+.header-tag{
+ color:var(--muted);font-size:13px;
+ border:1px solid var(--line);padding:9px 15px;border-radius:30px;
+}
+main{max-width:1100px;margin:auto;padding:75px 22px 55px;text-align:center}
+.avatar{
+ width:112px;height:112px;margin:auto;border-radius:32px;
+ display:grid;place-items:center;font-size:38px;font-weight:900;
+ background:linear-gradient(145deg,#a27aff,#5933c9);
+ box-shadow:0 0 55px rgba(137,92,255,.38);
+ border:1px solid rgba(255,255,255,.25);
+}
+.tagline{
+ display:inline-block;margin:28px 0 12px;padding:8px 15px;
+ border:1px solid var(--line);border-radius:30px;
+ color:var(--purple2);font-size:12px;letter-spacing:2px;
+}
+h1{font-size:clamp(38px,7vw,66px);margin:12px 0;font-weight:900;letter-spacing:-2px}
+h1 span{
+ background:linear-gradient(90deg,#fff,#ad8bff);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.description{max-width:620px;margin:15px auto;color:var(--muted);line-height:1.8;font-size:16px}
+.actions{display:flex;justify-content:center;gap:13px;flex-wrap:wrap;margin:30px 0}
+.btn{
+ display:inline-block;text-decoration:none;padding:15px 24px;
+ border-radius:13px;font-weight:800;transition:.2s;
+}
+.btn:hover{transform:translateY(-3px);filter:brightness(1.15)}
+.primary{
+ background:linear-gradient(110deg,#8a5cff,#6042d5);
+ color:white;box-shadow:0 10px 30px rgba(112,75,230,.3);
+}
+.secondary{border:1px solid var(--line);color:var(--text);background:#17182a}
+.search{
+ width:100%;max-width:450px;padding:15px 18px;
+ border:1px solid var(--line);border-radius:13px;
+ background:#151629;color:white;font-size:15px;outline:none;
+ margin:25px 0 10px;
+}
+.search:focus{border-color:var(--purple);box-shadow:0 0 0 3px #895cff22}
+.section-title{font-size:27px;margin:55px 0 10px}
+.section-sub{color:var(--muted);margin-bottom:25px}
+.features{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:16px;margin:25px 0;
+}
+.feature{
+ padding:25px 17px;text-align:left;
+ background:linear-gradient(145deg,#1b1d34,#121424);
+ border:1px solid var(--line);border-radius:18px;
+ transition:.25s;
+}
+.feature:hover{transform:translateY(-5px);border-color:#926bff}
+.feature-icon{font-size:27px;margin-bottom:13px}
+.feature h3{font-size:16px;margin:0 0 8px}
+.feature p{font-size:13px;color:var(--muted);line-height:1.6;margin:0}
+.bot-card{
+ max-width:650px;margin:55px auto 0;padding:30px;
+ background:linear-gradient(145deg,#1b1d34,#111321);
+ border:1px solid var(--line);border-radius:22px;
+}
+.bot-card h2{margin:0 0 10px}
+.bot-card p{color:var(--muted);line-height:1.7}
+.hidden{display:none!important}
+footer{
+ border-top:1px solid var(--line);text-align:center;
+ padding:30px 15px;color:#85839d;font-size:13px;
+}
+@media(max-width:700px){
+ header{height:65px;padding:0 18px}
+ .logo{font-size:18px}
+ .header-tag{font-size:11px;padding:7px 10px}
+ main{padding:55px 16px 40px}
+ .features{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .feature{padding:18px 13px}
+ .feature h3{font-size:14px}
+ .feature p{font-size:12px}
+ .bot-card{padding:23px 17px}
+}
+@media(max-width:380px){
+ .features{grid-template-columns:1fr}
+}
 </style>
 </head>
+
 <body>
-<header><div class="logo">✦ HR GOD BOT</div><span>Discord Bot</span></header>
+<header>
+ <div class="logo">✦ <span>HR GOD</span> BOT</div>
+ <div class="header-tag">DISCORD BOT</div>
+</header>
+
 <main>
-<div class="avatar">HR</div>
-<h1>HR GOD BOT</h1>
-<p>Your all-in-one Discord server management bot.</p>
+ <div class="avatar">HR</div>
+ <div class="tagline">POWERFUL • SMART • MULTI-SERVER</div>
+ <h1>Meet <span>HR GOD BOT</span></h1>
+ <p class="description">
+ Your all-in-one Discord server management companion.
+ Manage your community with powerful tools, smart features
+ and an easy-to-use dashboard.
+ </p>
 
-<input class="search" id="search" type="search" placeholder="Search HR GOD BOT..." aria-label="Search bots">
+ <div class="actions">
+  <a class="btn primary" href="https://discord.com/oauth2/authorize?client_id=1577219271019331584&amp;scope=bot%20applications.commands&amp;permissions=1099780148294" target="_blank" rel="noopener">✦ Add to Discord</a>
+  <a class="btn secondary" href="#features">Explore Features ↓</a>
+ </div>
 
-<div class="card" id="botCard">
-<h2>HR GOD BOT</h2>
-<p>Manage your Discord server with powerful tools.</p>
-<div class="features">
-<div class="feature">🛡️ Moderation</div>
-<div class="feature">📋 Server Logs</div>
-<div class="feature">👋 Welcome System</div>
-<div class="feature">🎫 Ticket System</div>
-<div class="feature">⚙️ Utility Commands</div>
-<div class="feature">🌐 Multi-server Support</div>
-</div>
-<a class="btn" href="https://discord.com/oauth2/authorize?client_id=1577219271019331584&amp;scope=bot%20applications.commands&amp;permissions=1099780148294" target="_blank" rel="noopener">Add HR GOD BOT to Discord</a>
-</div>
-<p id="noResult" class="hidden">No bot found.</p>
+ <input class="search" id="search" type="search" placeholder="Search HR GOD BOT..." aria-label="Search bot features">
+
+ <h2 class="section-title" id="features">Everything Your Server Needs</h2>
+ <p class="section-sub">Powerful tools in one place.</p>
+
+ <div class="features" id="featureGrid">
+  <div class="feature"><div class="feature-icon">🛡️</div><h3>Moderation</h3><p>Tools to help manage your Discord community.</p></div>
+  <div class="feature"><div class="feature-icon">📋</div><h3>Server Logs</h3><p>Keep track of important server activity.</p></div>
+  <div class="feature"><div class="feature-icon">👋</div><h3>Welcome System</h3><p>Give new members a warm welcome.</p></div>
+  <div class="feature"><div class="feature-icon">🎫</div><h3>Ticket System</h3><p>Organize member support requests.</p></div>
+  <div class="feature"><div class="feature-icon">⚙️</div><h3>Utility Commands</h3><p>Useful tools for everyday server tasks.</p></div>
+  <div class="feature"><div class="feature-icon">🌐</div><h3>Multi-server</h3><p>Designed to support multiple communities.</p></div>
+ </div>
+ <p id="noResult" class="hidden">No results found.</p>
+
+ <div class="bot-card">
+  <h2>Ready to upgrade your server?</h2>
+  <p>Invite HR GOD BOT and explore its server management features.</p>
+  <a class="btn primary" href="https://discord.com/oauth2/authorize?client_id=1577219271019331584&amp;scope=bot%20applications.commands&amp;permissions=1099780148294" target="_blank" rel="noopener">Add HR GOD BOT to Discord ↗</a>
+ </div>
 </main>
+
 <footer>© 2026 HR GOD BOT. All rights reserved.</footer>
+
 <script>
 const search=document.getElementById('search');
-const card=document.getElementById('botCard');
+const features=[...document.querySelectorAll('.feature')];
 const noResult=document.getElementById('noResult');
+
 search.addEventListener('input',()=>{
- const found='hr god bot'.includes(search.value.trim().toLowerCase());
- card.classList.toggle('hidden',!found);
- noResult.classList.toggle('hidden',found);
+ const query=search.value.trim().toLowerCase();
+ let visible=0;
+ features.forEach(item=>{
+  const found=item.textContent.toLowerCase().includes(query);
+  item.classList.toggle('hidden',!found);
+  if(found)visible++;
+ });
+ noResult.classList.toggle('hidden',visible!==0);
 });
 </script>
 </body>
