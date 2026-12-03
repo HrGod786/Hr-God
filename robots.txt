@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hrgod786.github.io/Hr-God/sitemap.xml
