@@ -208,6 +208,55 @@ app.get("/api/server-overview", async (req, res) => {
 });
 
 
+
+app.get("/api/server-stats", (req,res)=>{
+ try{
+  const guildId=String(req.query.guildId||"");
+  if(!allowedGuild(req,guildId)) return res.status(403).json({error:"Access denied"});
+  const c=(readSettings()[guildId]||{}).serverStats||{};
+  res.json({
+   enabled:c.enabled!==false,
+   categoryName:c.categoryName||"📊 SERVER STATS",
+   memberLabel:c.memberLabel||"Members",
+   botLabel:c.botLabel||"Bots",
+   onlineLabel:c.onlineLabel||"Online",
+   voiceLabel:c.voiceLabel||"In Voice",
+   updateInterval:c.updateInterval||5
+  });
+ }catch(e){
+  console.error("Server Stats load:",e.message);
+  res.status(500).json({error:"Could not load Server Stats settings"});
+ }
+});
+
+app.post("/api/server-stats", (req,res)=>{
+ try{
+  const guildId=String(req.body.guildId||"");
+  if(!allowedGuild(req,guildId)) return res.status(403).json({error:"Access denied"});
+  const b=req.body;
+  const interval=Number(b.updateInterval);
+  const fields=["categoryName","memberLabel","botLabel","onlineLabel","voiceLabel"];
+  const values={};
+  for(const key of fields){
+   if(typeof b[key]!=="string"||!b[key].trim()||b[key].length>80)
+    return res.status(400).json({error:"Each label must be 1 to 80 characters."});
+   values[key]=b[key].trim();
+  }
+  if(typeof b.enabled!=="boolean"||!Number.isInteger(interval)||interval<1||interval>60)
+   return res.status(400).json({error:"Check enabled setting and update interval (1–60 minutes)."});
+  const settings=readSettings();
+  settings[guildId]=settings[guildId]||{};
+  settings[guildId].serverStats={enabled:b.enabled,...values,updateInterval:interval};
+  const tmp=SETTINGS_FILE+".tmp";
+  fs.writeFileSync(tmp,JSON.stringify(settings,null,2));
+  fs.renameSync(tmp,SETTINGS_FILE);
+  res.json({success:true,message:"Server Stats settings saved successfully."});
+ }catch(e){
+  console.error("Server Stats save:",e.message);
+  res.status(500).json({error:"Could not save Server Stats settings"});
+ }
+});
+
 app.get("/api/moderation", async (req, res) => {
   try {
     const guildId = String(req.query.guildId || "");
@@ -230,7 +279,11 @@ app.get("/api/moderation", async (req, res) => {
       channels,
       modlogs: config.modlogs || "",
       automodEnabled: config.automodEnabled !== false,
-      spamLimit: Number(config.spamLimit) || 6
+      spamLimit: Number(config.spamLimit) || 6,
+            moderationCommands: Object.fromEntries(
+              ["warn","warnings","clearwarns","mute","unmute","kick","ban","unban"]
+                .map(name => [name, config.moderationCommands?.[name] !== false])
+            )
     });
   } catch (error) {
     console.error("Moderation load error:", error.message);
@@ -245,7 +298,12 @@ app.post("/api/moderation", async (req, res) => {
       return res.status(403).json({ error: "Access denied" });
     }
 
-    const { modlogs, automodEnabled, spamLimit } = req.body;
+    const { modlogs, automodEnabled, spamLimit, moderationCommands } = req.body;
+    const commandNames = ["warn","warnings","clearwarns","mute","unmute","kick","ban","unban"];
+    if (!moderationCommands || typeof moderationCommands !== "object" ||
+        commandNames.some(name => typeof moderationCommands[name] !== "boolean")) {
+      return res.status(400).json({ error: "Invalid moderation command settings." });
+    }
 
     if (typeof automodEnabled !== "boolean") {
       return res.status(400).json({ error: "Invalid AutoMod setting." });
@@ -273,7 +331,8 @@ app.post("/api/moderation", async (req, res) => {
     Object.assign(settings[guildId], {
       modlogs: channelId,
       automodEnabled,
-      spamLimit: limit
+      spamLimit: limit,
+            moderationCommands
     });
 
     const tempFile = SETTINGS_FILE + ".tmp";
@@ -312,6 +371,10 @@ app.get("/api/welcome", async (req, res) => {
       welcomeMessage: config.welcomeMessage || "👋 Welcome {user} to **{server}**! ❤️",
       leaveMessage: config.leaveMessage || "👋 **{username}** has left **{server}**.",
       welcomeBanner: config.welcomeBanner || "",
+      inviteTrackerEnabled: config.inviteTrackerEnabled === true,
+      trackTotalInvites: config.trackTotalInvites !== false,
+      trackActiveInvites: config.trackActiveInvites !== false,
+      showInviterName: config.showInviterName !== false,
       bannerColor: config.bannerColor || "#171722",
       bannerTextColor: config.bannerTextColor || "#ffffff"
     });
@@ -368,6 +431,11 @@ app.post("/api/welcome", async (req, res) => {
     if (!BOT_TOKEN) return res.status(500).json({ error: "Bot token is not configured." });
 
     const { welcome, leave, welcomeMessage, leaveMessage } = req.body;
+    const inviteTrackerEnabled = req.body.inviteTrackerEnabled === true;
+    const trackTotalInvites = req.body.trackTotalInvites !== false;
+    const trackActiveInvites = req.body.trackActiveInvites !== false;
+    const showInviterName = req.body.showInviterName !== false;
+
     if (typeof welcomeMessage !== "string" || welcomeMessage.length > 1000 ||
         typeof leaveMessage !== "string" || leaveMessage.length > 1000) {
       return res.status(400).json({ error: "Messages must be text under 1000 characters." });
@@ -394,6 +462,10 @@ app.post("/api/welcome", async (req, res) => {
       leave: leave || "",
       welcomeMessage,
       leaveMessage,
+      inviteTrackerEnabled,
+      trackTotalInvites,
+      trackActiveInvites,
+      showInviterName,
       bannerColor: /^#[0-9a-fA-F]{6}$/.test(req.body.bannerColor) ? req.body.bannerColor : "#171722",
       bannerTextColor: /^#[0-9a-fA-F]{6}$/.test(req.body.bannerTextColor) ? req.body.bannerTextColor : "#ffffff"
     });
@@ -411,6 +483,780 @@ app.post("/api/welcome", async (req, res) => {
 
 
 
+
+
+
+const LOG_EVENT_DEFAULTS = {
+  memberJoin: true,
+  memberLeave: true,
+  messageDelete: true,
+  messageEdit: true,
+  ban: true,
+  unban: true,
+  roleCreate: true,
+  roleDelete: true,
+  roleUpdate: true,
+  channelCreate: true,
+  channelDelete: true,
+  voiceJoin: true,
+  voiceLeave: true
+};
+
+app.get("/api/logs", async (req, res) => {
+  try {
+    const guildId = String(req.query.guildId || "");
+    if (!allowedGuild(req, guildId)) {
+      return res.status(403).json({ error: "You cannot manage this server." });
+    }
+    if (!BOT_TOKEN) {
+      return res.status(500).json({ error: "Bot token is not configured." });
+    }
+
+    const response = await discordRequest(`/guilds/${guildId}/channels`);
+    if (!response.ok) {
+      return res.status(400).json({ error: "Bot cannot load this server's channels." });
+    }
+
+    const channels = (await response.json())
+      .filter(c => c.type === 0 || c.type === 5)
+      .map(c => ({ id: c.id, name: c.name }));
+
+    const config = readSettings()[guildId] || {};
+    const saved = config.logs || {};
+
+    res.json({
+      channels,
+      channelId: saved.channelId || "",
+      events: { ...LOG_EVENT_DEFAULTS, ...(saved.events || {}) }
+    });
+  } catch (error) {
+    console.error("Logs load error:", error.message);
+    res.status(500).json({ error: "Could not load Logs settings." });
+  }
+});
+
+app.post("/api/logs", async (req, res) => {
+  try {
+    const guildId = String(req.body.guildId || "");
+    const channelId = String(req.body.channelId || "");
+    const events = req.body.events;
+
+    if (!allowedGuild(req, guildId)) {
+      return res.status(403).json({ error: "You cannot manage this server." });
+    }
+    if (!BOT_TOKEN) {
+      return res.status(500).json({ error: "Bot token is not configured." });
+    }
+    if (!events || typeof events !== "object" || Array.isArray(events)) {
+      return res.status(400).json({ error: "Invalid log event settings." });
+    }
+    if (Object.keys(events).some(key => !Object.hasOwn(LOG_EVENT_DEFAULTS, key)) ||
+        Object.values(events).some(value => typeof value !== "boolean")) {
+      return res.status(400).json({ error: "Invalid log event options." });
+    }
+    if (channelId && !/^\d{17,20}$/.test(channelId)) {
+      return res.status(400).json({ error: "Choose a valid log channel." });
+    }
+
+    const response = await discordRequest(`/guilds/${guildId}/channels`);
+    if (!response.ok) {
+      return res.status(400).json({ error: "Bot cannot verify this server's channels." });
+    }
+
+    const channels = await response.json();
+    if (channelId && !channels.some(c =>
+      c.id === channelId && (c.type === 0 || c.type === 5)
+    )) {
+      return res.status(400).json({ error: "Choose a text channel from this server." });
+    }
+
+    const settings = readSettings();
+    settings[guildId] = settings[guildId] || {};
+    settings[guildId].logs = {
+      channelId,
+      events: { ...LOG_EVENT_DEFAULTS, ...events }
+    };
+
+    const tempFile = SETTINGS_FILE + ".tmp";
+    fs.writeFileSync(tempFile, JSON.stringify(settings, null, 2));
+    fs.renameSync(tempFile, SETTINGS_FILE);
+
+    res.json({ success: true, message: "Logs settings saved successfully." });
+  } catch (error) {
+    console.error("Logs save error:", error.message);
+    res.status(500).json({ error: "Could not save Logs settings." });
+  }
+});
+
+
+app.get("/api/tickets", async (req, res) => {
+  try {
+    const guildId = String(req.query.guildId || "");
+    if (!allowedGuild(req, guildId)) {
+      return res.status(403).json({ error: "You cannot manage this server." });
+    }
+    if (!BOT_TOKEN) {
+      return res.status(500).json({ error: "Bot token is not configured." });
+    }
+
+    const [channelResponse, roleResponse] = await Promise.all([
+      discordRequest(`/guilds/${guildId}/channels`),
+      discordRequest(`/guilds/${guildId}/roles`)
+    ]);
+
+    if (!channelResponse.ok || !roleResponse.ok) {
+      return res.status(400).json({ error: "Bot cannot load this server's channels or roles." });
+    }
+
+    const allChannels = await channelResponse.json();
+    const roles = await roleResponse.json();
+    const config = (readSettings()[guildId] || {}).tickets || {};
+
+    res.json({
+      categories: allChannels.filter(c => c.type === 4).map(c => ({ id: c.id, name: c.name })),
+      channels: allChannels.filter(c => c.type === 0 || c.type === 5).map(c => ({ id: c.id, name: c.name })),
+      roles: roles.filter(r => !r.managed && r.id !== guildId).map(r => ({ id: r.id, name: r.name })),
+      settings: {
+        categoryId: config.categoryId || "",
+        logChannelId: config.logChannelId || "",
+        panelChannelId: config.panelChannelId || "",
+        staffRoleId: config.staffRoleId || "",
+        createMessage: config.createMessage || "Need help? Click the button below to open a support ticket."
+      }
+    });
+  } catch (error) {
+    console.error("Tickets load error:", error.message);
+    res.status(500).json({ error: "Could not load Tickets settings." });
+  }
+});
+
+app.post("/api/tickets", async (req, res) => {
+  try {
+    const guildId = String(req.body.guildId || "");
+    const { categoryId = "", logChannelId = "", panelChannelId = "", staffRoleId = "", createMessage } = req.body;
+
+    if (!allowedGuild(req, guildId)) {
+      return res.status(403).json({ error: "You cannot manage this server." });
+    }
+    if (!BOT_TOKEN) {
+      return res.status(500).json({ error: "Bot token is not configured." });
+    }
+    if (typeof createMessage !== "string" || !createMessage.trim() || createMessage.length > 1000) {
+      return res.status(400).json({ error: "Ticket message must be between 1 and 1000 characters." });
+    }
+
+    const ids = [categoryId, logChannelId, panelChannelId, staffRoleId];
+    if (ids.some(id => id && !/^\d{17,20}$/.test(id))) {
+      return res.status(400).json({ error: "Invalid category, channel or role selection." });
+    }
+
+    const [channelResponse, roleResponse] = await Promise.all([
+      discordRequest(`/guilds/${guildId}/channels`),
+      discordRequest(`/guilds/${guildId}/roles`)
+    ]);
+    if (!channelResponse.ok || !roleResponse.ok) {
+      return res.status(400).json({ error: "Bot cannot verify this server's settings." });
+    }
+
+    const channels = await channelResponse.json();
+    const roles = await roleResponse.json();
+
+    const validCategory = id => !id || channels.some(c => c.id === id && c.type === 4);
+    const validChannel = id => !id || channels.some(c => c.id === id && (c.type === 0 || c.type === 5));
+    const validRole = id => !id || roles.some(r => r.id === id && !r.managed && r.id !== guildId);
+
+    if (!validCategory(categoryId) || !validChannel(logChannelId) ||
+        !validChannel(panelChannelId) || !validRole(staffRoleId)) {
+      return res.status(400).json({ error: "Choose valid categories, channels and roles from this server." });
+    }
+
+    const settings = readSettings();
+    settings[guildId] = settings[guildId] || {};
+    settings[guildId].tickets = {
+      categoryId,
+      logChannelId,
+      panelChannelId,
+      staffRoleId,
+      createMessage: createMessage.trim()
+    };
+
+    const tempFile = SETTINGS_FILE + ".tmp";
+    fs.writeFileSync(tempFile, JSON.stringify(settings, null, 2));
+    fs.renameSync(tempFile, SETTINGS_FILE);
+
+    res.json({ success: true, message: "Ticket settings saved successfully." });
+  } catch (error) {
+    console.error("Tickets save error:", error.message);
+    res.status(500).json({ error: "Could not save Tickets settings." });
+  }
+});
+
+
+
+app.get("/api/leveling", async (req,res)=>{
+ try{
+  const guildId=String(req.query.guildId||"");
+  if(!allowedGuild(req,guildId)) return res.status(403).json({error:"Access denied"});
+  const [cr,rr]=await Promise.all([
+   discordRequest(`/guilds/${guildId}/channels`),
+   discordRequest(`/guilds/${guildId}/roles`)
+  ]);
+  if(!cr.ok||!rr.ok) return res.status(400).json({error:"Could not load server data"});
+  const channels=(await cr.json()).filter(c=>c.type===0||c.type===5).map(c=>({id:c.id,name:c.name}));
+  const roles=(await rr.json()).filter(r=>!r.managed&&r.name!=="@everyone").map(r=>({id:r.id,name:r.name}));
+  const config=(readSettings()[guildId]||{}).leveling||{};
+  res.json({channels,roles,enabled:config.enabled!==false,xpMin:config.xpMin||15,xpMax:config.xpMax||25,cooldown:config.cooldown||60,channelId:config.channelId||"",message:config.message||"Congratulations {user}! You reached level {level}.",rewardLevel:config.rewardLevel||5,rewardRole:config.rewardRole||""});
+ }catch(e){console.error("Leveling load:",e.message);res.status(500).json({error:"Could not load Leveling settings"});}
+});
+
+app.post("/api/leveling",async(req,res)=>{
+ try{
+  const guildId=String(req.body.guildId||"");
+  if(!allowedGuild(req,guildId)) return res.status(403).json({error:"Access denied"});
+  const b=req.body,min=Number(b.xpMin),max=Number(b.xpMax),cool=Number(b.cooldown),level=Number(b.rewardLevel);
+  const channelId=String(b.channelId||""),roleId=String(b.rewardRole||""),message=String(b.message||"");
+  if(typeof b.enabled!=="boolean"||!Number.isInteger(min)||min<1||min>100||!Number.isInteger(max)||max<min||max>100||!Number.isInteger(cool)||cool<5||cool>3600||!Number.isInteger(level)||level<1||level>100||message.length>1000)
+   return res.status(400).json({error:"Please check the XP, cooldown, reward and message values."});
+  const [cr,rr]=await Promise.all([discordRequest(`/guilds/${guildId}/channels`),discordRequest(`/guilds/${guildId}/roles`)]);
+  if(!cr.ok||!rr.ok) return res.status(400).json({error:"Could not verify server data"});
+  const channels=await cr.json(),roles=await rr.json();
+  if(channelId&&!channels.some(c=>c.id===channelId&&(c.type===0||c.type===5))) return res.status(400).json({error:"Invalid announcement channel"});
+  if(roleId&&!roles.some(r=>r.id===roleId&&!r.managed&&r.name!=="@everyone")) return res.status(400).json({error:"Invalid reward role"});
+  const settings=readSettings();settings[guildId]=settings[guildId]||{};
+  settings[guildId].leveling={enabled:b.enabled,xpMin:min,xpMax:max,cooldown:cool,channelId,message,rewardLevel:level,rewardRole:roleId};
+  const tmp=SETTINGS_FILE+".tmp";fs.writeFileSync(tmp,JSON.stringify(settings,null,2));fs.renameSync(tmp,SETTINGS_FILE);
+  res.json({success:true,message:"Leveling settings saved successfully."});
+ }catch(e){console.error("Leveling save:",e.message);res.status(500).json({error:"Could not save Leveling settings"});}
+});
+
+
+app.get("/api/suggestions", async (req,res)=>{
+ try{
+  const guildId=String(req.query.guildId||"");
+  if(!allowedGuild(req,guildId)) return res.status(403).json({error:"Access denied"});
+  const [cr,rr]=await Promise.all([
+   discordRequest(`/guilds/${guildId}/channels`),
+   discordRequest(`/guilds/${guildId}/roles`)
+  ]);
+  if(!cr.ok||!rr.ok) return res.status(400).json({error:"Could not load server data"});
+  const channels=(await cr.json()).filter(c=>c.type===0||c.type===5).map(c=>({id:c.id,name:c.name}));
+  const roles=(await rr.json()).filter(r=>!r.managed&&r.name!=="@everyone").map(r=>({id:r.id,name:r.name}));
+  const c=(readSettings()[guildId]||{}).suggestions||{};
+  res.json({channels,roles,enabled:c.enabled!==false,suggestionChannel:c.suggestionChannel||"",reviewChannel:c.reviewChannel||"",approvedChannel:c.approvedChannel||"",rejectedChannel:c.rejectedChannel||"",staffRole:c.staffRole||"",statusMessage:c.statusMessage||"Thank you for your suggestion!"});
+ }catch(e){console.error("Suggestions load:",e.message);res.status(500).json({error:"Could not load Suggestions settings"});}
+});
+
+app.post("/api/suggestions",async(req,res)=>{
+ try{
+  const guildId=String(req.body.guildId||"");
+  if(!allowedGuild(req,guildId)) return res.status(403).json({error:"Access denied"});
+  const b=req.body;
+  const fields=["suggestionChannel","reviewChannel","approvedChannel","rejectedChannel"];
+  const ids=Object.fromEntries(fields.map(k=>[k,String(b[k]||"")]));
+  const roleId=String(b.staffRole||"");
+  const statusMessage=String(b.statusMessage||"");
+  if(typeof b.enabled!=="boolean"||statusMessage.length>1000)
+   return res.status(400).json({error:"Please check the settings and status message."});
+  const [cr,rr]=await Promise.all([
+   discordRequest(`/guilds/${guildId}/channels`),
+   discordRequest(`/guilds/${guildId}/roles`)
+  ]);
+  if(!cr.ok||!rr.ok) return res.status(400).json({error:"Could not verify server data"});
+  const channels=await cr.json(),roles=await rr.json();
+  for(const [key,id] of Object.entries(ids)){
+   if(id&&!channels.some(c=>c.id===id&&(c.type===0||c.type===5)))
+    return res.status(400).json({error:"Invalid channel selected: "+key});
+  }
+  if(roleId&&!roles.some(r=>r.id===roleId&&!r.managed&&r.name!=="@everyone"))
+   return res.status(400).json({error:"Invalid staff role"});
+  const settings=readSettings();
+  settings[guildId]=settings[guildId]||{};
+  settings[guildId].suggestions={enabled:b.enabled,...ids,staffRole:roleId,statusMessage};
+  const tmp=SETTINGS_FILE+".tmp";
+  fs.writeFileSync(tmp,JSON.stringify(settings,null,2));
+  fs.renameSync(tmp,SETTINGS_FILE);
+  res.json({success:true,message:"Suggestions settings saved successfully."});
+ }catch(e){console.error("Suggestions save:",e.message);res.status(500).json({error:"Could not save Suggestions settings"});}
+});
+
+
+app.get("/api/custom-commands", (req,res)=>{
+  try{
+    const guildId=String(req.query.guildId||"");
+    if(!allowedGuild(req,guildId)) return res.status(403).json({error:"Access denied"});
+    const commands=(readSettings()[guildId]||{}).customCommands||[];
+    res.json({commands});
+  }catch(e){
+    console.error("Custom Commands load:",e.message);
+    res.status(500).json({error:"Could not load Custom Commands"});
+  }
+});
+
+app.post("/api/custom-commands",(req,res)=>{
+  try{
+    const guildId=String(req.body.guildId||"");
+    if(!allowedGuild(req,guildId)) return res.status(403).json({error:"Access denied"});
+    const commands=req.body.commands;
+    if(!Array.isArray(commands)||commands.length>25)
+      return res.status(400).json({error:"Maximum 25 commands allowed."});
+
+    const clean=[];
+    const triggers=new Set();
+
+    for(const item of commands){
+      const trigger=String(item.trigger||"").trim().toLowerCase();
+      const response=String(item.response||"").trim();
+      if(!/^[!/?][a-z0-9_-]{1,31}$/.test(trigger))
+        return res.status(400).json({error:"Invalid trigger: "+trigger});
+      if(!response||response.length>2000)
+        return res.status(400).json({error:"Response must be 1–2000 characters."});
+      if(triggers.has(trigger))
+        return res.status(400).json({error:"Duplicate trigger: "+trigger});
+      triggers.add(trigger);
+      clean.push({trigger,response,enabled:item.enabled!==false});
+    }
+
+    const settings=readSettings();
+    settings[guildId]=settings[guildId]||{};
+    settings[guildId].customCommands=clean;
+    const tmp=SETTINGS_FILE+".tmp";
+    fs.writeFileSync(tmp,JSON.stringify(settings,null,2));
+    fs.renameSync(tmp,SETTINGS_FILE);
+    res.json({success:true,message:"Custom Commands saved successfully."});
+  }catch(e){
+    console.error("Custom Commands save:",e.message);
+    res.status(500).json({error:"Could not save Custom Commands"});
+  }
+});
+
+
+app.get("/api/autoroles",async(req,res)=>{
+ try{
+  const guildId=String(req.query.guildId||"");
+  if(!allowedGuild(req,guildId))return res.status(403).json({error:"Access denied"});
+  const rr=await discordRequest(`/guilds/${guildId}/roles`);
+  if(!rr.ok)return res.status(400).json({error:"Could not load server roles"});
+  const roles=(await rr.json()).filter(r=>!r.managed&&r.name!=="@everyone").map(r=>({id:r.id,name:r.name}));
+  const c=(readSettings()[guildId]||{}).autoroles||{};
+  res.json({roles,enabled:c.enabled!==false,roleIds:c.roleIds||[]});
+ }catch(e){
+  console.error("Autoroles load:",e.message);
+  res.status(500).json({error:"Could not load Autoroles"});
+ }
+});
+
+app.post("/api/autoroles",async(req,res)=>{
+ try{
+  const guildId=String(req.body.guildId||"");
+  if(!allowedGuild(req,guildId))return res.status(403).json({error:"Access denied"});
+  const b=req.body;
+  if(typeof b.enabled!=="boolean"||!Array.isArray(b.roleIds)||b.roleIds.length>10)
+   return res.status(400).json({error:"Select up to 10 roles."});
+  const roleIds=[...new Set(b.roleIds.map(String))];
+  const rr=await discordRequest(`/guilds/${guildId}/roles`);
+  if(!rr.ok)return res.status(400).json({error:"Could not verify server roles"});
+  const roles=await rr.json();
+  if(roleIds.some(id=>!roles.some(r=>r.id===id&&!r.managed&&r.name!=="@everyone")))
+   return res.status(400).json({error:"Invalid role selected"});
+  const settings=readSettings();
+  settings[guildId]=settings[guildId]||{};
+  settings[guildId].autoroles={enabled:b.enabled,roleIds};
+  const tmp=SETTINGS_FILE+".tmp";
+  fs.writeFileSync(tmp,JSON.stringify(settings,null,2));
+  fs.renameSync(tmp,SETTINGS_FILE);
+  res.json({success:true,message:"Autoroles settings saved successfully."});
+ }catch(e){
+  console.error("Autoroles save:",e.message);
+  res.status(500).json({error:"Could not save Autoroles"});
+ }
+});
+
+
+app.get("/api/general-settings",(req,res)=>{
+ try{
+  const guildId=String(req.query.guildId||"");
+  if(!allowedGuild(req,guildId))return res.status(403).json({error:"Access denied"});
+  const c=(readSettings()[guildId]||{}).generalSettings||{};
+  res.json({prefix:c.prefix||"!",language:c.language||"English",timezone:c.timezone||"Asia/Kolkata",commandsEnabled:c.commandsEnabled!==false});
+ }catch(e){
+  console.error("General settings load:",e.message);
+  res.status(500).json({error:"Could not load General Settings"});
+ }
+});
+
+app.post("/api/general-settings",(req,res)=>{
+ try{
+  const guildId=String(req.body.guildId||"");
+  if(!allowedGuild(req,guildId))return res.status(403).json({error:"Access denied"});
+  const b=req.body;
+  const prefix=String(b.prefix||"").trim();
+  const language=String(b.language||"");
+  const timezone=String(b.timezone||"");
+  if(!/^[!?.$-]{1,3}$/.test(prefix)||!["English","Hindi"].includes(language)||!["Asia/Kolkata","UTC","Europe/London","America/New_York"].includes(timezone)||typeof b.commandsEnabled!=="boolean")
+   return res.status(400).json({error:"Please check the settings."});
+  const settings=readSettings();
+  settings[guildId]=settings[guildId]||{};
+  settings[guildId].generalSettings={prefix,language,timezone,commandsEnabled:b.commandsEnabled};
+  const tmp=SETTINGS_FILE+".tmp";
+  fs.writeFileSync(tmp,JSON.stringify(settings,null,2));
+  fs.renameSync(tmp,SETTINGS_FILE);
+  res.json({success:true,message:"General Settings saved successfully."});
+ }catch(e){
+  console.error("General settings save:",e.message);
+  res.status(500).json({error:"Could not save General Settings"});
+ }
+});
+
+
+app.get("/api/global-settings",async(req,res)=>{
+ try{
+  const guildId=String(req.query.guildId||"");
+  if(!allowedGuild(req,guildId))return res.status(403).json({error:"Access denied"});
+  const [cr,rr]=await Promise.all([
+   discordRequest(`/guilds/${guildId}/channels`),
+   discordRequest(`/guilds/${guildId}/roles`)
+  ]);
+  if(!cr.ok||!rr.ok)return res.status(400).json({error:"Could not load server channels or roles."});
+  const channels=(await cr.json()).filter(c=>[0,2,4,5,13,15,16].includes(c.type)).map(c=>({id:c.id,name:c.name,type:c.type}));
+  const roles=(await rr.json()).filter(r=>!r.managed&&r.name!=="@everyone").map(r=>({id:r.id,name:r.name}));
+  const c=(readSettings()[guildId]||{}).globalSettings||{};
+  res.json({
+   channels,roles,
+   ignoreOverwriteChannels:c.ignoreOverwriteChannels||[],
+   ignoredChannels:c.ignoredChannels||[],
+   ignoreOverwriteRoles:c.ignoreOverwriteRoles||[],
+   ignoredRoles:c.ignoredRoles||[],
+   botChannels:c.botChannels||[],
+   botManagerRole:c.botManagerRole||"",
+   modOnly:!!c.modOnly,
+   allowElevatedRoles:!!c.allowElevatedRoles
+  });
+ }catch(e){
+  console.error("Global Settings load:",e.message);
+  res.status(500).json({error:"Could not load Global Settings"});
+ }
+});
+
+app.post("/api/global-settings",async(req,res)=>{
+ try{
+  const guildId=String(req.body.guildId||"");
+  if(!allowedGuild(req,guildId))return res.status(403).json({error:"Access denied"});
+  const b=req.body;
+  const fields=["ignoreOverwriteChannels","ignoredChannels","ignoreOverwriteRoles","ignoredRoles","botChannels"];
+  for(const f of fields){
+   if(!Array.isArray(b[f])||b[f].length>100)return res.status(400).json({error:"Invalid selection: "+f});
+  }
+  if(typeof b.modOnly!=="boolean"||typeof b.allowElevatedRoles!=="boolean")
+   return res.status(400).json({error:"Invalid toggle setting."});
+  const roleId=String(b.botManagerRole||"");
+  const [cr,rr]=await Promise.all([
+   discordRequest(`/guilds/${guildId}/channels`),
+   discordRequest(`/guilds/${guildId}/roles`)
+  ]);
+  if(!cr.ok||!rr.ok)return res.status(400).json({error:"Could not verify server selections."});
+  const channels=await cr.json();
+  const roles=await rr.json();
+  const channelIds=new Set(channels.filter(c=>[0,2,4,5,13,15,16].includes(c.type)).map(c=>c.id));
+  const roleIds=new Set(roles.filter(r=>!r.managed&&r.name!=="@everyone").map(r=>r.id));
+  for(const f of ["ignoreOverwriteChannels","ignoredChannels","botChannels"]){
+   b[f]=[...new Set(b[f].map(String))];
+   if(b[f].some(id=>!channelIds.has(id)))return res.status(400).json({error:"Invalid channel selection."});
+  }
+  for(const f of ["ignoreOverwriteRoles","ignoredRoles"]){
+   b[f]=[...new Set(b[f].map(String))];
+   if(b[f].some(id=>!roleIds.has(id)))return res.status(400).json({error:"Invalid role selection."});
+  }
+  if(roleId&&!roleIds.has(roleId))return res.status(400).json({error:"Invalid Bot Manager Role."});
+  const settings=readSettings();
+  settings[guildId]=settings[guildId]||{};
+  settings[guildId].globalSettings={
+   ignoreOverwriteChannels:b.ignoreOverwriteChannels,
+   ignoredChannels:b.ignoredChannels,
+   ignoreOverwriteRoles:b.ignoreOverwriteRoles,
+   ignoredRoles:b.ignoredRoles,
+   botChannels:b.botChannels,
+   botManagerRole:roleId,
+   modOnly:b.modOnly,
+   allowElevatedRoles:b.allowElevatedRoles
+  };
+  const tmp=SETTINGS_FILE+".tmp";
+  fs.writeFileSync(tmp,JSON.stringify(settings,null,2));
+  fs.renameSync(tmp,SETTINGS_FILE);
+  res.json({success:true,message:"Global Settings saved successfully."});
+ }catch(e){
+  console.error("Global Settings save:",e.message);
+  res.status(500).json({error:"Could not save Global Settings"});
+ }
+});
+
+const GIVEAWAY_DURATIONS = ["10m", "1h", "6h", "12h", "1d", "3d", "7d"];
+
+app.get("/api/giveaways", async (req, res) => {
+  try {
+    const guildId = String(req.query.guildId || "");
+    if (!allowedGuild(req, guildId)) {
+      return res.status(403).json({ error: "You cannot manage this server." });
+    }
+    if (!BOT_TOKEN) {
+      return res.status(500).json({ error: "Bot token is not configured." });
+    }
+
+    const response = await discordRequest(`/guilds/${guildId}/channels`);
+    if (!response.ok) {
+      return res.status(400).json({ error: "Bot cannot load this server's channels." });
+    }
+
+    const channels = (await response.json())
+      .filter(c => c.type === 0 || c.type === 5)
+      .map(c => ({ id: c.id, name: c.name }));
+
+    const saved = (readSettings()[guildId] || {}).giveaways || {};
+    res.json({
+      channels,
+      settings: {
+        channelId: saved.channelId || "",
+        prize: saved.prize || "",
+        winners: saved.winners || 1,
+        duration: saved.duration || "1d",
+        description: saved.description || "",
+        host: saved.host || ""
+      }
+    });
+  } catch (error) {
+    console.error("Giveaways load error:", error.message);
+    res.status(500).json({ error: "Could not load Giveaway settings." });
+  }
+});
+
+app.post("/api/giveaways", async (req, res) => {
+  try {
+    const guildId = String(req.body.guildId || "");
+    const channelId = String(req.body.channelId || "");
+    const { prize, winners, duration, description = "", host = "" } = req.body;
+
+    if (!allowedGuild(req, guildId)) {
+      return res.status(403).json({ error: "You cannot manage this server." });
+    }
+    if (!BOT_TOKEN) {
+      return res.status(500).json({ error: "Bot token is not configured." });
+    }
+    if (!/^\d{17,20}$/.test(channelId)) {
+      return res.status(400).json({ error: "Choose a valid giveaway channel." });
+    }
+    if (typeof prize !== "string" || !prize.trim() || prize.length > 100) {
+      return res.status(400).json({ error: "Prize must be between 1 and 100 characters." });
+    }
+    if (!Number.isInteger(Number(winners)) || Number(winners) < 1 || Number(winners) > 20) {
+      return res.status(400).json({ error: "Winner count must be between 1 and 20." });
+    }
+    if (!GIVEAWAY_DURATIONS.includes(duration)) {
+      return res.status(400).json({ error: "Choose a valid giveaway duration." });
+    }
+    if (typeof description !== "string" || description.length > 1000 ||
+        typeof host !== "string" || host.length > 80) {
+      return res.status(400).json({ error: "Description or host name is too long." });
+    }
+
+    const response = await discordRequest(`/guilds/${guildId}/channels`);
+    if (!response.ok) {
+      return res.status(400).json({ error: "Bot cannot verify this server's channels." });
+    }
+    const channels = await response.json();
+    if (!channels.some(c => c.id === channelId && (c.type === 0 || c.type === 5))) {
+      return res.status(400).json({ error: "Choose a text channel from this server." });
+    }
+
+    const settings = readSettings();
+    settings[guildId] = settings[guildId] || {};
+    settings[guildId].giveaways = {
+      channelId,
+      prize: prize.trim(),
+      winners: Number(winners),
+      duration,
+      description: description.trim(),
+      host: host.trim()
+    };
+
+    const tempFile = SETTINGS_FILE + ".tmp";
+    fs.writeFileSync(tempFile, JSON.stringify(settings, null, 2));
+    fs.renameSync(tempFile, SETTINGS_FILE);
+
+    res.json({ success: true, message: "Giveaway settings saved successfully." });
+  } catch (error) {
+    console.error("Giveaways save error:", error.message);
+    res.status(500).json({ error: "Could not save Giveaway settings." });
+  }
+});
+
+
+app.get("/api/economy", (req,res)=>{
+  try{
+    const guildId=String(req.query.guildId||"");
+    if(!allowedGuild(req,guildId)) return res.status(403).json({error:"Access denied."});
+    const saved=(readSettings()[guildId]||{}).economy||{};
+    res.json({
+      enabled:saved.enabled!==false,
+      startingBalance:saved.startingBalance??1000,
+      dailyReward:saved.dailyReward??500,
+      workMin:saved.workMin??100,
+      workMax:saved.workMax??500,
+      workCooldown:saved.workCooldown??60,
+      currency:saved.currency||"Coins",
+      bankEnabled:saved.bankEnabled!==false
+    });
+  }catch(e){
+    console.error("Economy load:",e.message);
+    res.status(500).json({error:"Could not load Economy settings."});
+  }
+});
+
+app.post("/api/economy",(req,res)=>{
+  try{
+    const guildId=String(req.body.guildId||"");
+    const b=req.body;
+    if(!allowedGuild(req,guildId)) return res.status(403).json({error:"Access denied."});
+    const start=Number(b.startingBalance),daily=Number(b.dailyReward);
+    const min=Number(b.workMin),max=Number(b.workMax),cool=Number(b.workCooldown);
+    const currency=typeof b.currency==="string"?b.currency.trim():"";
+    if(typeof b.enabled!=="boolean"||typeof b.bankEnabled!=="boolean")
+      return res.status(400).json({error:"Invalid enable settings."});
+    if(!Number.isInteger(start)||start<0||start>1000000000)
+      return res.status(400).json({error:"Starting balance must be 0 to 1,000,000,000."});
+    if(!Number.isInteger(daily)||daily<0||daily>10000000)
+      return res.status(400).json({error:"Daily reward must be 0 to 10,000,000."});
+    if(!Number.isInteger(min)||!Number.isInteger(max)||min<0||max>10000000||min>max)
+      return res.status(400).json({error:"Check the work reward minimum and maximum."});
+    if(!Number.isInteger(cool)||cool<5||cool>86400)
+      return res.status(400).json({error:"Work cooldown must be 5 to 86400 seconds."});
+    if(!currency||currency.length>12)
+      return res.status(400).json({error:"Currency name must be 1 to 12 characters."});
+    const settings=readSettings();
+    settings[guildId]=settings[guildId]||{};
+    settings[guildId].economy={
+      enabled:b.enabled,startingBalance:start,dailyReward:daily,
+      workMin:min,workMax:max,workCooldown:cool,
+      currency,bankEnabled:b.bankEnabled
+    };
+    const tmp=SETTINGS_FILE+".tmp";
+    fs.writeFileSync(tmp,JSON.stringify(settings,null,2));
+    fs.renameSync(tmp,SETTINGS_FILE);
+    res.json({success:true,message:"Economy settings saved successfully."});
+  }catch(e){
+    console.error("Economy save:",e.message);
+    res.status(500).json({error:"Could not save Economy settings."});
+  }
+});
+
+app.get("/api/announcements", async (req, res) => {
+  try {
+    const guildId = String(req.query.guildId || "");
+    if (!allowedGuild(req, guildId)) {
+      return res.status(403).json({ error: "Access denied." });
+    }
+    if (!BOT_TOKEN) {
+      return res.status(500).json({ error: "Bot token is not configured." });
+    }
+
+    const response = await discordRequest(`/guilds/${guildId}/channels`);
+    if (!response.ok) {
+      return res.status(400).json({ error: "Bot cannot load this server's channels." });
+    }
+
+    const channels = (await response.json())
+      .filter(c => c.type === 0 || c.type === 5)
+      .map(c => ({ id: c.id, name: c.name }));
+
+    res.json({ channels });
+  } catch (error) {
+    console.error("Announcements load error:", error.message);
+    res.status(500).json({ error: "Could not load announcement channels." });
+  }
+});
+
+app.post("/api/announcements", async (req, res) => {
+  try {
+    const guildId = String(req.body.guildId || "");
+    const channelId = String(req.body.channelId || "");
+    const title = typeof req.body.title === "string" ? req.body.title.trim() : "";
+    const message = typeof req.body.message === "string" ? req.body.message.trim() : "";
+    const everyone = req.body.everyone === true;
+
+    if (!allowedGuild(req, guildId)) {
+      return res.status(403).json({ error: "Access denied." });
+    }
+    if (!BOT_TOKEN) {
+      return res.status(500).json({ error: "Bot token is not configured." });
+    }
+    if (!/^\d{17,20}$/.test(channelId)) {
+      return res.status(400).json({ error: "Choose a valid channel." });
+    }
+    if (!title || title.length > 256) {
+      return res.status(400).json({ error: "Title is required and must be under 256 characters." });
+    }
+    if (!message || message.length > 4000) {
+      return res.status(400).json({ error: "Message is required and must be under 4000 characters." });
+    }
+
+    const channelsResponse = await discordRequest(`/guilds/${guildId}/channels`);
+    if (!channelsResponse.ok) {
+      return res.status(400).json({ error: "Bot cannot load this server's channels." });
+    }
+
+    const channels = await channelsResponse.json();
+    const channel = channels.find(c =>
+      c.id === channelId && (c.type === 0 || c.type === 5)
+    );
+
+    if (!channel) {
+      return res.status(400).json({ error: "Choose a text channel from the selected server." });
+    }
+
+    const sendResponse = await fetch(
+      `https://discord.com/api/v10/channels/${channelId}/messages`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: "Bot " + BOT_TOKEN,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          content: everyone ? "@everyone" : undefined,
+          embeds: [{
+            title,
+            description: message,
+            color: 0x2B2D31,
+            footer: { text: "HR GOD MARKET" },
+            timestamp: new Date().toISOString()
+          }],
+          allowed_mentions: {
+            parse: everyone ? ["everyone"] : []
+          }
+        })
+      }
+    );
+
+    if (!sendResponse.ok) {
+      const errorData = await sendResponse.json().catch(() => ({}));
+      console.error("Announcement Discord API error:", sendResponse.status, errorData);
+      return res.status(sendResponse.status === 403 ? 403 : 400).json({
+        error: sendResponse.status === 403
+          ? "Bot needs permission to view the channel, send messages and embed links. Check @everyone permission too if pinging."
+          : "Discord could not send the announcement. Check the channel and bot permissions."
+      });
+    }
+
+    const sent = await sendResponse.json();
+    res.json({
+      success: true,
+      message: "Announcement sent successfully.",
+      messageId: sent.id,
+      channelId
+    });
+  } catch (error) {
+    console.error("Announcement send error:", error.message);
+    res.status(500).json({ error: "Could not send announcement." });
+  }
+});
 
 app.get("/api/reaction-roles", async (req, res) => {
   try {

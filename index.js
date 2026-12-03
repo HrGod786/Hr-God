@@ -23,6 +23,7 @@ const client = new Client({
   partials: [Partials.Message, Partials.Channel, Partials.Reaction, Partials.User],
   intents: [
     GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildInvites,
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.MessageContent,
     GatewayIntentBits.GuildMembers,
@@ -46,6 +47,64 @@ function loadSettings() {
     settings = JSON.parse(fs.readFileSync(file, "utf8"));
   } catch (error) {
     console.log("Settings reload error:", error.message);
+  }
+}
+
+const inviteCache = new Map();
+const levelingCooldowns = new Map();
+
+function getInviteTracker(guildId) {
+  settings[guildId] ||= {};
+  settings[guildId].inviteTracker ||= {
+    totalByInviter: {},
+    activeByInviter: {},
+    joinedByMember: {}
+  };
+  return settings[guildId].inviteTracker;
+}
+
+async function refreshGuildInvites(guild) {
+  try {
+    const invites = await guild.invites.fetch();
+    inviteCache.set(
+      guild.id,
+      new Map(invites.map(invite => [invite.code, {
+        uses: invite.uses || 0,
+        inviterId: invite.inviter?.id || null
+      }]))
+    );
+    console.log(`Invite cache ready: ${guild.name}`);
+  } catch (error) {
+    console.log(`Invite cache error (${guild.name}):`, error.message);
+  }
+}
+
+async function detectUsedInvite(guild) {
+  try {
+    const previous = inviteCache.get(guild.id) || new Map();
+    const currentInvites = await guild.invites.fetch();
+    let usedInvite = null;
+
+    for (const invite of currentInvites.values()) {
+      const oldUses = previous.get(invite.code)?.uses || 0;
+      if ((invite.uses || 0) > oldUses && invite.inviter?.id) {
+        usedInvite = invite;
+        break;
+      }
+    }
+
+    inviteCache.set(
+      guild.id,
+      new Map(currentInvites.map(invite => [invite.code, {
+        uses: invite.uses || 0,
+        inviterId: invite.inviter?.id || null
+      }]))
+    );
+
+    return usedInvite;
+  } catch (error) {
+    console.log(`Invite detection error (${guild.name}):`, error.message);
+    return null;
   }
 }
 
@@ -187,12 +246,93 @@ const commands = [
     .setDescription("Show Hr-God bot help menu"),
 
   new SlashCommandBuilder()
+    .setName("purge")
+    .setDescription("Delete multiple messages from this channel")
+    .addIntegerOption(o =>
+      o.setName("amount")
+        .setDescription("Number of messages to delete (1-100)")
+        .setMinValue(1)
+        .setMaxValue(100)
+        .setRequired(true))
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
+
+  new SlashCommandBuilder()
     .setName("avatar")
     .setDescription("View your or another member's avatar")
     .addUserOption(o =>
       o.setName("user")
         .setDescription("Select a member")
-        .setRequired(false))
+        .setRequired(false)),
+
+  new SlashCommandBuilder()
+    .setName("lock")
+    .setDescription("Lock a text channel")
+    .addChannelOption(o => o.setName("channel").setDescription("Channel to lock").addChannelTypes(ChannelType.GuildText).setRequired(false))
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels),
+
+  new SlashCommandBuilder()
+    .setName("unlock")
+    .setDescription("Unlock a text channel")
+    .addChannelOption(o => o.setName("channel").setDescription("Channel to unlock").addChannelTypes(ChannelType.GuildText).setRequired(false))
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels),
+
+  new SlashCommandBuilder()
+    .setName("slowmode")
+    .setDescription("Set channel slowmode")
+    .addIntegerOption(o => o.setName("seconds").setDescription("Slowmode seconds (0-21600)").setMinValue(0).setMaxValue(21600).setRequired(true))
+    .addChannelOption(o => o.setName("channel").setDescription("Target text channel").addChannelTypes(ChannelType.GuildText).setRequired(false))
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels),
+
+  new SlashCommandBuilder()
+    .setName("nickname")
+    .setDescription("Change a member's nickname")
+    .addUserOption(o => o.setName("user").setDescription("Member").setRequired(true))
+    .addStringOption(o => o.setName("nickname").setDescription("New nickname").setMaxLength(32).setRequired(true))
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageNicknames),
+
+  new SlashCommandBuilder()
+    .setName("userinfo")
+    .setDescription("View a member's information")
+    .addUserOption(o => o.setName("user").setDescription("Member").setRequired(false))
+,
+  new SlashCommandBuilder()
+    .setName("invite")
+    .setDescription("Get the HR GOD BOT invite link"),
+
+  new SlashCommandBuilder()
+    .setName("softban")
+    .setDescription("Softban a server member")
+    .addUserOption(o => o.setName("user").setDescription("Member to softban").setRequired(true))
+    .addStringOption(o => o.setName("reason").setDescription("Reason").setRequired(false))
+    .addIntegerOption(o => o.setName("delete_days").setDescription("Days of messages to delete (0-7)").setMinValue(0).setMaxValue(7).setRequired(false))
+    .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers),
+
+  new SlashCommandBuilder()
+    .setName("role")
+    .setDescription("Give a role to a member")
+    .addUserOption(o => o.setName("user").setDescription("Member").setRequired(true))
+    .addRoleOption(o => o.setName("role").setDescription("Role to give").setRequired(true))
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles),
+
+  new SlashCommandBuilder()
+    .setName("removerole")
+    .setDescription("Remove a role from a member")
+    .addUserOption(o => o.setName("user").setDescription("Member").setRequired(true))
+    .addRoleOption(o => o.setName("role").setDescription("Role to remove").setRequired(true))
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles),
+
+  new SlashCommandBuilder()
+    .setName("suggest")
+    .setDescription("Submit a suggestion for this server")
+    .addStringOption(o =>
+      o.setName("idea")
+        .setDescription("Write your suggestion")
+        .setMaxLength(1000)
+        .setRequired(true)),
+  new SlashCommandBuilder()
+    .setName("serverinfo")
+    .setDescription("View server information"),
+
 ];
 
 const permissionMap = {
@@ -210,7 +350,16 @@ const permissionMap = {
   kick: PermissionFlagsBits.KickMembers,
   mute: PermissionFlagsBits.ModerateMembers,
   unmute: PermissionFlagsBits.ModerateMembers,
-  unban: PermissionFlagsBits.BanMembers
+  unban: PermissionFlagsBits.BanMembers,
+  purge: PermissionFlagsBits.ManageMessages,
+  lock: PermissionFlagsBits.ManageChannels,
+  unlock: PermissionFlagsBits.ManageChannels,
+  slowmode: PermissionFlagsBits.ManageChannels,
+  nickname: PermissionFlagsBits.ManageNicknames,
+  userinfo: PermissionFlagsBits.ViewChannel,
+  softban: PermissionFlagsBits.BanMembers,
+  role: PermissionFlagsBits.ManageRoles,
+  removerole: PermissionFlagsBits.ManageRoles
 };
 
 async function registerCommands(guild) {
@@ -226,13 +375,13 @@ async function registerCommands(guild) {
 
 client.once("ready", async () => {
   console.log(`Hr-God online as ${client.user.tag}`);
-
   for (const guild of client.guilds.cache.values()) {
     try {
       await registerCommands(guild);
     } catch (error) {
       console.log("Command registration error:", error.message);
     }
+    await refreshGuildInvites(guild);
   }
 });
 
@@ -242,6 +391,15 @@ client.on("guildCreate", async guild => {
   } catch (error) {
     console.log(error.message);
   }
+  await refreshGuildInvites(guild);
+});
+
+client.on("inviteCreate", invite => {
+  if (invite.guild) refreshGuildInvites(invite.guild);
+});
+
+client.on("inviteDelete", invite => {
+  if (invite.guild) refreshGuildInvites(invite.guild);
 });
 
 client.on("interactionCreate", async interaction => {
@@ -252,12 +410,12 @@ client.on("interactionCreate", async interaction => {
       fields: [
         { name: "🛡️ Moderation", value: "Ban, Kick, Mute, Unmute, Warn, Warnings, Clearwarns, Unban" },
         { name: "👋 Welcome & Leave", value: "Setwelcome, Setleave, Testwelcome, Testleave" },
-        { name: "⚙️ Server Management", value: "Setmodlogs, Reactionrole, Announce" }
+        { name: "⚙️ Server Management", value: "Setmodlogs, Reactionrole, Announce, Invite, Serverinfo" }
       ]
     },
     moderation: {
       title: "🛡️ Moderation Commands",
-      description: "`/ban` — Ban a member\n`/kick` — Kick a member\n`/mute` — Timeout a member\n`/unmute` — Remove timeout\n`/warn` — Give a warning\n`/warnings` — View warnings\n`/clearwarns` — Clear warnings\n`/unban` — Remove a ban"
+      description: "`/ban` — Ban a member\n`/kick` — Kick a member\n`/mute` — Timeout a member\n`/unmute` — Remove timeout\n`/warn` — Give a warning\n`/warnings` — View warnings\n`/clearwarns` — Clear warnings\n`/unban` — Remove a ban\n`/purge` — Delete messages\n`/lock` — Lock a channel\n`/unlock` — Unlock a channel\n`/slowmode` — Set slowmode\n`/nickname` — Change a nickname\n`/userinfo` — View user information\n`/softban` — Softban a member\n`/role` — Give a role\n`/removerole` — Remove a role"
     },
     welcome: {
       title: "👋 Welcome & Leave",
@@ -291,10 +449,132 @@ client.on("interactionCreate", async interaction => {
     });
   }
 
+  if (
+    interaction.isButton() &&
+    (interaction.customId.startsWith("suggest_approve:") ||
+     interaction.customId.startsWith("suggest_reject:"))
+  ) {
+    loadSettings();
+    try {
+      const [action, targetGuildId, messageId] = interaction.customId.split(":");
+
+      if (targetGuildId !== interaction.guildId || !interaction.guild) {
+        return interaction.reply({ content: "Invalid suggestion.", ephemeral: true });
+      }
+
+      const reviewConfig = settings[targetGuildId]?.suggestions || {};
+      const hasStaffRole = reviewConfig.staffRole &&
+        interaction.member?.roles?.cache?.has(reviewConfig.staffRole);
+      const hasManagePermission = interaction.memberPermissions?.has(
+        PermissionFlagsBits.ManageGuild
+      );
+
+      if (!hasStaffRole && !hasManagePermission) {
+        return interaction.reply({
+          content: "You need the configured staff role or Manage Server permission to review suggestions.",
+          ephemeral: true
+        });
+      }
+
+      const reviewMessage = interaction.message;
+      const reviewEmbed = reviewMessage.embeds[0];
+      if (!reviewEmbed) {
+        return interaction.reply({ content: "Suggestion review data is missing.", ephemeral: true });
+      }
+      const footerId = reviewEmbed.footer?.text?.replace("Suggestion ID: ", "");
+
+      if (
+        interaction.message.channelId !== reviewConfig.reviewChannel ||
+        footerId !== messageId
+      ) {
+        return interaction.reply({
+          content: "Invalid suggestion review message.",
+          ephemeral: true
+        });
+      }
+
+        if (reviewEmbed.title !== "📝 Suggestion Pending Review") {
+          return interaction.reply({
+            content: "This suggestion has already been reviewed.",
+            ephemeral: true
+          });
+        }
+
+      const approved = action === "suggest_approve";
+      const destinationId = approved
+        ? reviewConfig.approvedChannel
+        : reviewConfig.rejectedChannel;
+      const destination = destinationId
+        ? interaction.guild.channels.cache.get(destinationId)
+        : null;
+
+      if (approved && (!destination || !destination.isTextBased())) {
+        return interaction.reply({
+          content: "Please configure a valid Approved Suggestions channel first.",
+          ephemeral: true
+        });
+      }
+
+      const resultEmbed = EmbedBuilder.from(reviewEmbed)
+        .setColor(approved ? 0x2ECC71 : 0xE74C3C)
+        .setTitle(approved ? "✅ Suggestion Approved" : "❌ Suggestion Rejected")
+        .addFields({ name: "Reviewed by", value: `<@${interaction.user.id}>` })
+        .setTimestamp();
+
+      if (approved && destination) {
+        const approvedEmbed = new EmbedBuilder()
+          .setColor(0x2ECC71)
+          .setTitle("✅ Approved Suggestion")
+          .setDescription(reviewEmbed.description || "No suggestion text")
+          .addFields({ name: "Suggested by", value: reviewEmbed.fields?.[0]?.value || "Unknown" })
+          .setFooter({ text: "HR GOD BOT • Approved Suggestion" })
+          .setTimestamp();
+
+        await destination.send({
+          embeds: [approvedEmbed],
+          allowedMentions: { parse: [] }
+        });
+      } else if (!approved && destination?.isTextBased()) {
+        await destination.send({
+          embeds: [resultEmbed],
+          allowedMentions: { parse: [] }
+        });
+      }
+
+      await interaction.update({
+        embeds: [resultEmbed],
+        components: []
+      });
+    } catch (error) {
+      console.error("Suggestion review error:", error.message);
+      const response = {
+        content: "Could not process this suggestion review. Please try again.",
+        ephemeral: true
+      };
+      if (interaction.replied || interaction.deferred) {
+        await interaction.followUp(response).catch(() => {});
+      } else {
+        await interaction.reply(response).catch(() => {});
+      }
+    }
+  }
+
   if (!interaction.isChatInputCommand()) return;
   if (!interaction.guild) return;
 
-  const command = interaction.commandName;
+  loadSettings();
+const command = interaction.commandName;
+const moderationCommandNames = ["warn", "warnings", "clearwarns", "mute", "unmute", "kick", "ban", "unban"];
+
+if (
+  moderationCommandNames.includes(command) &&
+  settings[interaction.guildId]?.moderationCommands?.[command] === false
+) {
+  return interaction.reply({
+    content: `❌ The /${command} command is disabled by this server's administrators.`,
+    ephemeral: true
+  });
+}
 
   if (command === "help") {
     return interaction.reply({
@@ -329,7 +609,7 @@ client.on("interactionCreate", async interaction => {
 
   const requiredPermission = permissionMap[command];
 
-  if (!requiredPermission ||
+  if (requiredPermission &&
       !interaction.memberPermissions?.has(requiredPermission)) {
     return interaction.reply({
       content: "❌ You don't have permission to use this command.",
@@ -340,7 +620,275 @@ client.on("interactionCreate", async interaction => {
   const guildId = interaction.guildId;
   if (!settings[guildId]) settings[guildId] = {};
 
+
   try {
+    if (command === "suggest") {
+      const config = settings[guildId].suggestions || {};
+
+      if (config.enabled === false) {
+        return interaction.reply({
+          content: "Suggestions are currently disabled in this server.",
+          ephemeral: true
+        });
+      }
+
+      const idea = interaction.options.getString("idea", true).trim();
+      if (!idea) {
+        return interaction.reply({
+          content: "Please enter a suggestion.",
+          ephemeral: true
+        });
+      }
+
+      const suggestionChannel = interaction.guild.channels.cache.get(config.suggestionChannel);
+      const reviewChannel = interaction.guild.channels.cache.get(config.reviewChannel);
+
+      if (!suggestionChannel?.isTextBased() || !reviewChannel?.isTextBased()) {
+        return interaction.reply({
+          content: "Please configure valid Suggestion and Review channels in the dashboard.",
+          ephemeral: true
+        });
+      }
+
+      const embed = new EmbedBuilder()
+        .setColor(0x5865F2)
+        .setTitle("💡 New Server Suggestion")
+        .setDescription(idea)
+        .setAuthor({
+          name: interaction.user.tag,
+          iconURL: interaction.user.displayAvatarURL()
+        })
+        .setFooter({ text: "HR GOD BOT • Suggestion" })
+        .setTimestamp();
+
+      const posted = await suggestionChannel.send({
+        embeds: [embed],
+        allowedMentions: { parse: [] }
+      });
+
+      await Promise.all([
+        posted.react("👍").catch(() => null),
+        posted.react("👎").catch(() => null)
+      ]);
+
+      const reviewRow = new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+          .setCustomId(`suggest_approve:${guildId}:${posted.id}`)
+          .setLabel("Approve")
+          .setEmoji("✅")
+          .setStyle(ButtonStyle.Success),
+        new ButtonBuilder()
+          .setCustomId(`suggest_reject:${guildId}:${posted.id}`)
+          .setLabel("Reject")
+          .setEmoji("❌")
+          .setStyle(ButtonStyle.Danger)
+      );
+
+      const reviewEmbed = new EmbedBuilder()
+        .setColor(0xF1C40F)
+        .setTitle("📝 Suggestion Pending Review")
+        .setDescription(idea)
+        .addFields(
+          { name: "Suggested by", value: `<@${interaction.user.id}>`, inline: true },
+          { name: "Suggestion", value: `[Open suggestion](${posted.url})`, inline: true }
+        )
+        .setFooter({ text: `Suggestion ID: ${posted.id}` })
+        .setTimestamp();
+
+      await reviewChannel.send({
+        embeds: [reviewEmbed],
+        components: [reviewRow],
+        allowedMentions: { parse: [] }
+      });
+
+      return interaction.reply({
+        content: config.statusMessage || "Thank you! Your suggestion has been submitted for review.",
+        ephemeral: true
+      });
+    }
+
+    if (command === "invite") {
+      const url = "https://discord.com/oauth2/authorize?client_id=1577219271019331584&scope=bot%20applications.commands&permissions=1099780148294";
+      const row = new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+          .setLabel("Add HR GOD BOT")
+          .setStyle(ButtonStyle.Link)
+          .setURL(url)
+      );
+      return interaction.reply({
+        content: "🤖 **Invite HR GOD BOT**\nClick the button below to add the bot to your server.",
+        components: [row],
+        ephemeral: true
+      });
+    }
+
+    if (command === "serverinfo") {
+      const guild = interaction.guild;
+      const embed = new EmbedBuilder()
+        .setColor(0x5865F2)
+        .setTitle(`📊 ${guild.name}`)
+        .setThumbnail(guild.iconURL({ size: 256 }))
+        .addFields(
+          { name: "Server ID", value: guild.id },
+          { name: "Members", value: String(guild.memberCount), inline: true },
+          { name: "Owner ID", value: guild.ownerId, inline: true },
+          { name: "Created", value: `<t:${Math.floor(guild.createdTimestamp / 1000)}:D>`, inline: true },
+          { name: "Text Channels", value: String(guild.channels.cache.filter(c => c.type === ChannelType.GuildText).size), inline: true },
+          { name: "Roles", value: String(guild.roles.cache.size), inline: true }
+        )
+        .setFooter({ text: "HR GOD BOT • Server Info" });
+      return interaction.reply({ embeds: [embed] });
+    }
+
+    if (command === "softban") {
+      const user = interaction.options.getUser("user");
+      const reason = interaction.options.getString("reason") || `Softban by ${interaction.user.tag}`;
+      const days = interaction.options.getInteger("delete_days") ?? 1;
+
+      if (user.id === interaction.user.id || user.id === client.user.id ||
+          user.id === interaction.guild.ownerId) {
+        return interaction.reply({ content: "❌ You cannot softban this user.", ephemeral: true });
+      }
+
+      const member = await interaction.guild.members.fetch(user.id).catch(() => null);
+      if (member && !member.bannable) {
+        return interaction.reply({ content: "❌ I cannot ban this member. Check role hierarchy and permissions.", ephemeral: true });
+      }
+
+      await interaction.guild.members.ban(user.id, {
+        deleteMessageSeconds: days * 86400,
+        reason
+      });
+      await interaction.guild.members.unban(user.id, `Softban completed: ${reason}`);
+      await sendModLog(interaction.guild, "Member Softbanned", `${user.tag} (${user.id})`, interaction.user.tag, reason, `Deleted messages: ${days} day(s)`);
+      return interaction.reply({ content: `✅ ${user.tag} has been softbanned.`, ephemeral: true });
+    }
+
+    if (command === "role" || command === "removerole") {
+      const user = interaction.options.getUser("user");
+      const role = interaction.options.getRole("role");
+      const member = await interaction.guild.members.fetch(user.id).catch(() => null);
+      const botMember = interaction.guild.members.me;
+
+      if (!member) {
+        return interaction.reply({ content: "❌ Member not found in this server.", ephemeral: true });
+      }
+      if (!role || role.id === interaction.guild.id || role.managed || !role.editable) {
+        return interaction.reply({ content: "❌ I cannot manage that role. Check my role hierarchy.", ephemeral: true });
+      }
+      if (!botMember?.permissions.has(PermissionFlagsBits.ManageRoles)) {
+        return interaction.reply({ content: "❌ I need the Manage Roles permission.", ephemeral: true });
+      }
+
+      if (command === "role") {
+        if (member.roles.cache.has(role.id)) {
+          return interaction.reply({ content: `ℹ️ ${user.tag} already has ${role.name}.`, ephemeral: true });
+        }
+        await member.roles.add(role, `Role added by ${interaction.user.tag}`);
+        return interaction.reply({ content: `✅ Added ${role} to ${user.tag}.` });
+      } else {
+        if (!member.roles.cache.has(role.id)) {
+          return interaction.reply({ content: `ℹ️ ${user.tag} does not have ${role.name}.`, ephemeral: true });
+        }
+        await member.roles.remove(role, `Role removed by ${interaction.user.tag}`);
+        return interaction.reply({ content: `✅ Removed ${role} from ${user.tag}.` });
+      }
+    }
+
+    if (command === "lock" || command === "unlock") {
+    const channel = interaction.options.getChannel("channel") || interaction.channel;
+    if (!channel || !channel.permissionOverwrites) {
+      return interaction.reply({ content: "❌ Invalid channel.", ephemeral: true });
+    }
+
+    const locked = command === "lock";
+    await channel.permissionOverwrites.edit(interaction.guild.roles.everyone, {
+      SendMessages: locked ? false : null
+    });
+
+    return interaction.reply({
+      content: `${locked ? "🔒" : "🔓"} ${channel} has been ${locked ? "locked" : "unlocked"}.`
+    });
+  }
+
+  if (command === "slowmode") {
+    const seconds = interaction.options.getInteger("seconds");
+    const channel = interaction.options.getChannel("channel") || interaction.channel;
+
+    if (!channel || typeof channel.setRateLimitPerUser !== "function") {
+      return interaction.reply({ content: "❌ Invalid text channel.", ephemeral: true });
+    }
+
+    await channel.setRateLimitPerUser(seconds);
+    return interaction.reply({
+      content: `⏱️ Slowmode in ${channel} set to ${seconds} seconds.`
+    });
+  }
+
+  if (command === "nickname") {
+    const user = interaction.options.getUser("user");
+    const nickname = interaction.options.getString("nickname");
+    const member = await interaction.guild.members.fetch(user.id).catch(() => null);
+
+    if (!member) {
+      return interaction.reply({ content: "❌ Member not found in this server.", ephemeral: true });
+    }
+    if (user.id === interaction.guild.ownerId || user.id === client.user.id) {
+      return interaction.reply({ content: "❌ I cannot change this member's nickname.", ephemeral: true });
+    }
+    if (!member.manageable) {
+      return interaction.reply({ content: "❌ I cannot manage this member. Check role hierarchy.", ephemeral: true });
+    }
+
+    await member.setNickname(nickname);
+    return interaction.reply({ content: `✅ Nickname updated for ${user.tag}.` });
+  }
+
+  if (command === "userinfo") {
+    const user = interaction.options.getUser("user") || interaction.user;
+    const member = await interaction.guild.members.fetch(user.id).catch(() => null);
+    const embed = new EmbedBuilder()
+      .setColor(0x5865F2)
+      .setTitle(`👤 User Information: ${user.tag}`)
+      .setThumbnail(user.displayAvatarURL({ size: 256 }))
+      .addFields(
+        { name: "User ID", value: user.id },
+        { name: "Bot Account", value: user.bot ? "Yes" : "No", inline: true },
+        { name: "Account Created", value: `<t:${Math.floor(user.createdTimestamp / 1000)}:D>`, inline: true },
+        { name: "Joined Server", value: member?.joinedTimestamp ? `<t:${Math.floor(member.joinedTimestamp / 1000)}:D>` : "Not a server member", inline: true }
+      )
+      .setFooter({ text: "HR GOD BOT • User Info" });
+
+    return interaction.reply({ embeds: [embed], ephemeral: true });
+  }
+
+  if (command === "purge") {
+      const amount = interaction.options.getInteger("amount");
+      const channel = interaction.channel;
+      const botMember = interaction.guild.members.me;
+
+      if (!channel || typeof channel.bulkDelete !== "function") {
+        return interaction.reply({
+          content: "❌ This channel does not support message purging.",
+          ephemeral: true
+        });
+      }
+
+      if (!botMember?.permissionsIn(channel).has(PermissionFlagsBits.ManageMessages)) {
+        return interaction.reply({
+          content: "❌ I need Manage Messages permission in this channel.",
+          ephemeral: true
+        });
+      }
+
+      const deleted = await channel.bulkDelete(amount, true);
+
+      return interaction.reply({
+        content: `✅ Successfully deleted ${deleted.size} message(s). Messages older than 14 days are skipped.`,
+        ephemeral: true
+      });
+    }
+
     if (command === "warn") {
       const user = interaction.options.getUser("user");
       const reason = interaction.options.getString("reason");
@@ -589,13 +1137,77 @@ client.on("guildMemberAdd", async member => {
   loadSettings();
 
   const config = settings[member.guild.id] || {};
+
+  // Automatically assign this server's configured autoroles.
+  const autoroles = config.autoroles;
+  if (autoroles?.enabled === true && Array.isArray(autoroles.roleIds)) {
+    try {
+      const botMember = member.guild.members.me;
+      if (botMember) {
+        const validRoles = autoroles.roleIds
+          .map(id => member.guild.roles.cache.get(id))
+          .filter(role =>
+            role &&
+            !role.managed &&
+            role.id !== member.guild.id &&
+            role.position < botMember.roles.highest.position
+          );
+
+        if (validRoles.length) {
+          await member.roles.add(validRoles, "Automatic role assignment");
+        }
+      }
+    } catch (error) {
+      console.error("Autoroles assignment error:", error.message);
+    }
+  }
+  const trackerEnabled = config.inviteTrackerEnabled === true;
+  const trackTotal = config.trackTotalInvites !== false;
+  const trackActive = config.trackActiveInvites !== false;
+  const showInviter = config.showInviterName !== false;
+
+  let inviterId = null;
+  let inviteDetails = "";
+
+  // Always refresh invite usage cache, even while tracking is disabled.
+  const usedInvite = await detectUsedInvite(member.guild);
+
+  if (trackerEnabled && usedInvite?.inviter?.id) {
+    inviterId = usedInvite.inviter.id;
+    const tracker = getInviteTracker(member.guild.id);
+
+    if (trackTotal) {
+      tracker.totalByInviter[inviterId] =
+        (Number(tracker.totalByInviter[inviterId]) || 0) + 1;
+    }
+
+    if (trackActive) {
+      tracker.activeByInviter[inviterId] =
+        (Number(tracker.activeByInviter[inviterId]) || 0) + 1;
+      tracker.joinedByMember[member.id] = inviterId;
+    }
+
+    saveSettings();
+
+    const details = [];
+    if (showInviter) details.push(`📨 **Invited By:** <@${inviterId}>`);
+    if (trackTotal) {
+      details.push(`🎟️ **Total Invites:** ${tracker.totalByInviter[inviterId] || 0}`);
+    }
+    if (trackActive) {
+      details.push(`👥 **Active Invites:** ${tracker.activeByInviter[inviterId] || 0}`);
+    }
+
+    if (details.length) inviteDetails = "\n\n" + details.join("\n");
+  }
+
   const channel = member.guild.channels.cache.get(config.welcome);
   if (!channel || !channel.isTextBased()) return;
 
   const message = formatMemberMessage(
     config.welcomeMessage || "👋 Welcome {user} to **{server}**! ❤️",
     member
-  );
+  ) + inviteDetails;
 
   const bannerName = config.welcomeBanner
     ? path.basename(String(config.welcomeBanner))
@@ -606,11 +1218,23 @@ client.on("guildMemberAdd", async member => {
 
   const payload = {
     content: message,
-    allowedMentions: { users: [member.id], parse: [] }
+    allowedMentions: {
+      users: [member.id, showInviter && trackerEnabled ? inviterId : null].filter(Boolean),
+      parse: []
+    }
   };
 
   if (bannerPath && fs.existsSync(bannerPath)) {
-    payload.files = [bannerPath];
+    const accentColor = /^#[0-9a-fA-F]{6}$/.test(config.bannerColor || "")
+      ? parseInt(config.bannerColor.slice(1), 16)
+      : 0x171722;
+
+    payload.files = [{ attachment: bannerPath, name: bannerName }];
+    payload.embeds = [
+      new EmbedBuilder()
+        .setColor(accentColor)
+        .setImage(`attachment://${bannerName}`)
+    ];
   }
 
   channel.send(payload)
@@ -620,8 +1244,23 @@ client.on("guildMemberAdd", async member => {
 client.on("guildMemberRemove", async member => {
   loadSettings();
 
+  const tracker = settings[member.guild.id]?.inviteTracker;
+  const inviterId = tracker?.joinedByMember?.[member.id];
+
+  // Decrement previously tracked active invites even if tracking is now OFF.
+  if (inviterId) {
+    tracker.activeByInviter[inviterId] = Math.max(
+      0,
+      (Number(tracker.activeByInviter[inviterId]) || 0) - 1
+    );
+
+    delete tracker.joinedByMember[member.id];
+    saveSettings();
+  }
+
   const config = settings[member.guild.id] || {};
   const channel = member.guild.channels.cache.get(config.leave);
+
   if (!channel || !channel.isTextBased()) return;
 
   const message = formatMemberMessage(
@@ -681,6 +1320,223 @@ client.on("messageCreate", async message => {
   loadSettings();
 
   const member = message.member;
+
+  if (message.content.trim().toLowerCase().startsWith("!clear")) {
+    const match = message.content.trim().match(/^!clear\\s+(\\d+)$/i);
+
+    if (!match) {
+      await message.reply("Usage: `!clear 10` (1-99 messages)");
+      return;
+    }
+
+    if (!member || (!member.permissions.has(PermissionFlagsBits.ManageMessages) &&
+        !member.permissions.has(PermissionFlagsBits.Administrator))) {
+      await message.reply("You need Manage Messages permission to use this command.");
+      return;
+    }
+
+    const botMember = message.guild.members.me;
+    if (!botMember?.permissionsIn(message.channel).has(PermissionFlagsBits.ManageMessages)) {
+      await message.reply("Bot ko Manage Messages permission chahiye.");
+      return;
+    }
+
+    const amount = Number(match[1]);
+    if (amount < 1 || amount > 99) {
+      await message.reply("Please enter a number between 1 and 99.");
+      return;
+    }
+
+    try {
+      const deleted = await message.channel.bulkDelete(amount + 1, true);
+      const notice = await message.channel.send(
+        "Cleared " + Math.max(0, deleted.size - 1) + " message(s)."
+      );
+      setTimeout(() => notice.delete().catch(() => {}), 5000);
+    } catch (error) {
+      console.error("Clear command error:", error);
+      await message.channel.send("Messages delete nahi ho sake. Bot permissions check karo.");
+    }
+    return;
+  }
+  const customCommands = settings[message.guild.id]?.customCommands;
+  if (Array.isArray(customCommands)) {
+    const commandText = message.content.trim().toLowerCase();
+    const customCommand = customCommands.find(
+      item => item.enabled !== false &&
+        String(item.trigger).toLowerCase() === commandText
+    );
+
+    if (customCommand) {
+      await message.channel.send({
+        content: String(customCommand.response).slice(0, 2000),
+        allowedMentions: { parse: [] }
+      });
+      return;
+    }
+  }
+
+  // Economy commands: balance, daily, work, deposit and withdraw
+  const economyConfig = settings[message.guild.id]?.economy || {};
+  if (economyConfig.enabled !== false) {
+    const economyCommand = message.content.trim().match(/^!(balance|daily|work|deposit|withdraw)(?:\s+(\d+))?$/i);
+
+    if (economyCommand) {
+      const action = economyCommand[1].toLowerCase();
+      const amount = Number(economyCommand[2] || 0);
+      settings[message.guild.id] ||= {};
+      const economyData = settings[message.guild.id].economyData ||= {};
+      const account = economyData[message.author.id] ||= {
+        wallet: Number(economyConfig.startingBalance ?? 1000),
+        bank: 0,
+        dailyAt: 0,
+        workAt: 0
+      };
+
+      account.wallet = Math.max(0, Number(account.wallet) || 0);
+      account.bank = Math.max(0, Number(account.bank) || 0);
+      const currency = String(economyConfig.currency || "Coins");
+
+      if (action === "balance") {
+        await message.reply(
+          `💰 **Your Balance**\nWallet: **${account.wallet.toLocaleString()} ${currency}**` +
+          (economyConfig.bankEnabled !== false
+            ? `\nBank: **${account.bank.toLocaleString()} ${currency}**`
+            : "")
+        );
+        return;
+      }
+
+      if (action === "daily") {
+        const remaining = 86400000 - (Date.now() - Number(account.dailyAt || 0));
+        if (remaining > 0) {
+          const hours = Math.floor(remaining / 3600000);
+          const minutes = Math.ceil((remaining % 3600000) / 60000);
+          await message.reply(`⏳ Daily reward available in ${hours}h ${minutes}m.`);
+          return;
+        }
+        const reward = Math.max(0, Number(economyConfig.dailyReward) || 0);
+        account.wallet += reward;
+        account.dailyAt = Date.now();
+        saveSettings();
+        await message.reply(`🎁 Daily reward claimed: **${reward.toLocaleString()} ${currency}**`);
+        return;
+      }
+
+      if (action === "work") {
+        const cooldown = Math.max(5, Number(economyConfig.workCooldown) || 60) * 1000;
+        const remaining = cooldown - (Date.now() - Number(account.workAt || 0));
+        if (remaining > 0) {
+          await message.reply(`⏳ You can work again in ${Math.ceil(remaining / 1000)} seconds.`);
+          return;
+        }
+        const min = Math.max(0, Number(economyConfig.workMin) || 0);
+        const max = Math.max(min, Number(economyConfig.workMax) || min);
+        const reward = Math.floor(Math.random() * (max - min + 1)) + min;
+        account.wallet += reward;
+        account.workAt = Date.now();
+        saveSettings();
+        await message.reply(`💼 Work completed! You earned **${reward.toLocaleString()} ${currency}**`);
+        return;
+      }
+
+      if (economyConfig.bankEnabled === false) {
+        await message.reply("🏦 Bank is disabled in this server.");
+        return;
+      }
+
+      if (!Number.isSafeInteger(amount) || amount < 1) {
+        await message.reply(`Usage: \`!${action} <amount>\``);
+        return;
+      }
+
+      if (action === "deposit") {
+        if (amount > account.wallet) {
+          await message.reply("❌ You don't have enough coins in your wallet.");
+          return;
+        }
+        account.wallet -= amount;
+        account.bank += amount;
+      } else {
+        if (amount > account.bank) {
+          await message.reply("❌ You don't have enough coins in your bank.");
+          return;
+        }
+        account.bank -= amount;
+        account.wallet += amount;
+      }
+
+      saveSettings();
+      await message.reply(`✅ ${action === "deposit" ? "Deposited" : "Withdrew"} **${amount.toLocaleString()} ${currency}**.`);
+      return;
+    }
+  }
+
+  // Per-server XP and level system
+  const levelingConfig = settings[message.guild.id]?.leveling || {};
+  if (levelingConfig.enabled !== false) {
+    const now = Date.now();
+    const cooldownKey = message.guild.id + ":" + message.author.id;
+    const cooldownMs = Math.max(5, Number(levelingConfig.cooldown) || 60) * 1000;
+    const lastXp = levelingCooldowns.get(cooldownKey) || 0;
+
+    if (now - lastXp >= cooldownMs) {
+      const minXp = Math.max(1, Number(levelingConfig.xpMin) || 15);
+      const maxXp = Math.max(minXp, Number(levelingConfig.xpMax) || 25);
+      const earnedXp = Math.floor(Math.random() * (maxXp - minXp + 1)) + minXp;
+
+      settings[message.guild.id] ||= {};
+      const levelData = settings[message.guild.id].levelingData ||= {};
+      const userData = levelData[message.author.id] ||= { xp: 0, level: 0 };
+      const oldLevel = Math.floor(Math.sqrt(Math.max(0, userData.xp) / 100));
+
+      userData.xp = Math.max(0, Number(userData.xp) || 0) + earnedXp;
+      const newLevel = Math.floor(Math.sqrt(userData.xp / 100));
+      userData.level = newLevel;
+
+      levelingCooldowns.set(cooldownKey, now);
+      saveSettings();
+
+      if (newLevel > oldLevel) {
+        const rewardLevel = Math.max(1, Number(levelingConfig.rewardLevel) || 5);
+        const rewardRoleId = levelingConfig.rewardRole;
+
+        if (rewardRoleId && oldLevel < rewardLevel && newLevel >= rewardLevel) {
+          try {
+            const role = message.guild.roles.cache.get(rewardRoleId);
+            const botMember = message.guild.members.me;
+            if (
+              role && !role.managed &&
+              role.position < botMember.roles.highest.position &&
+              !message.member.roles.cache.has(role.id)
+            ) {
+              await message.member.roles.add(role, "Level reward");
+            }
+          } catch (error) {
+            console.error("Level reward role error:", error.message);
+          }
+        }
+
+        const levelMessage = String(
+          levelingConfig.message ||
+          "Congratulations {user}! You reached level {level}."
+        )
+          .replace(/\\{user\\}/g, `<@${message.author.id}>`)
+          .replace(/\\{level\\}/g, String(newLevel))
+          .replace(/\\{xp\\}/g, String(userData.xp));
+
+        const targetChannel =
+          message.guild.channels.cache.get(levelingConfig.channelId) ||
+          message.channel;
+
+        await targetChannel.send({
+          content: levelMessage.slice(0, 2000),
+          allowedMentions: { users: [message.author.id], parse: [] }
+        }).catch(error => console.error("Level-up message error:", error.message));
+      }
+    }
+  }
+
   if (!member || member.permissions.has(PermissionFlagsBits.ManageMessages) ||
       member.permissions.has(PermissionFlagsBits.Administrator)) return;
 

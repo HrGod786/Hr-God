@@ -55,6 +55,301 @@ h1{font-size:27px;margin:0}
 .brand-logo{display:flex;align-items:center;gap:10px}
 .brand-logo img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #9b65ff}
 .logo.brand-logo{justify-content:center}
+
+/* HR GOD PREMIUM DESIGN */
+:root{
+ --bg:#090b14;--panel:#111525;--panel2:#171d30;
+ --line:#252d45;--text:#f4f5ff;--muted:#929bb5;
+ --purple:#8b5cf6;--blue:#5578ff;
+}
+html{scroll-behavior:smooth}
+body{
+ background:radial-gradient(ellipse at 75% -15%,#282052 0%,transparent 38%),
+ linear-gradient(145deg,#090b14,#0c1020 65%,#101326);
+ color:var(--text);font-family:Inter,"Segoe UI",Arial,sans-serif;
+ min-height:100vh;letter-spacing:.1px
+}
+button,input,select,textarea{font:inherit}
+button{transition:background .2s,border-color .2s,transform .2s,box-shadow .2s}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+ outline:2px solid #9b7bff;outline-offset:2px
+}
+#login{background:radial-gradient(ellipse at 50% 35%,#292052 0%,transparent 55%)}
+.login-card{
+ background:linear-gradient(145deg,#171d31,#101525);
+ border:1px solid #343454;border-radius:24px;padding:42px 34px;
+ box-shadow:0 25px 80px #0008,0 0 45px #7954df18;
+}
+.logo{letter-spacing:3px}
+.muted{color:var(--muted)}
+.primary{
+ background:linear-gradient(110deg,var(--purple),var(--blue));
+ color:#fff;border:1px solid #a28aff55;border-radius:12px;
+ padding:13px 20px;box-shadow:0 8px 24px #7055ed30;
+}
+.primary:hover{filter:brightness(1.12);transform:translateY(-1px);box-shadow:0 10px 28px #7055ed55}
+#app{background:transparent}
+.sidebar{
+ width:250px;background:linear-gradient(180deg,#111729f5,#0d1220f8);
+ border-right:1px solid #29314b;padding:20px 15px;
+ box-shadow:12px 0 40px #0003;z-index:20;backdrop-filter:blur(18px)
+}
+.brand{font-size:21px;letter-spacing:1.5px}
+.brand-logo img{border:2px solid #9b7bff;box-shadow:0 0 18px #8b5cf655}
+.menu-toggle{background:#202943;border:1px solid #394768;border-radius:12px}
+.menu-toggle:hover{background:#303c60}
+.side-menu{display:block;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.server{
+ margin:20px 0;background:linear-gradient(135deg,#1a2340,#171a30);
+ border:1px solid #303b60;border-radius:14px;padding:14px
+}
+.server select,select,input,textarea{
+ background:#0c1221!important;color:var(--text)!important;
+ border:1px solid #303a57!important;border-radius:10px!important;
+ padding:11px 12px!important;max-width:100%
+}
+input::placeholder,textarea::placeholder{color:#68738f}
+select:focus,input:focus,textarea:focus{border-color:#8b70f5!important;box-shadow:0 0 0 3px #8b5cf622}
+.nav-title{
+ color:#7885a7;font-size:10px;font-weight:800;
+ letter-spacing:1.7px;margin:23px 10px 9px
+}
+.nav{
+ color:#aab3cc;border:1px solid transparent;border-radius:10px;
+ padding:11px 12px;margin:3px 0;font-size:13px;font-weight:600;
+ transition:all .18s ease
+}
+.nav:hover{background:#202943;color:#fff;border-color:#344365;transform:translateX(2px)}
+.nav.active{
+ background:linear-gradient(100deg,#744de533,#5275ff20);
+ color:#fff;border-color:#705de966;
+ box-shadow:inset 3px 0 #9b7bff
+}
+.main{margin-left:250px;padding:32px;max-width:1500px}
+.top{
+ padding:4px 0 20px;border-bottom:1px solid #252d45;
+ margin-bottom:25px
+}
+h1{font-size:29px;font-weight:800;letter-spacing:-.6px}
+h2,h3{color:#f0f2ff}
+.top button,.btn{
+ background:#1c2740;color:#e9edff;border:1px solid #344364;
+ border-radius:10px;padding:10px 15px
+}
+.top button:hover,.btn:hover{background:#29395c;border-color:#6479bd}
+.cards{gap:17px;margin:24px 0}
+.card,.section{
+ background:linear-gradient(145deg,#171e32,#111728);
+ border:1px solid #2a3552;border-radius:16px;
+ box-shadow:0 12px 30px #0002
+}
+.card{padding:22px;position:relative;overflow:hidden}
+.card:before{
+ content:"";position:absolute;right:-35px;top:-45px;
+ width:110px;height:110px;border-radius:50%;
+ background:#7958e522;filter:blur(5px)
+}
+.card small{color:#9ca8c7;font-weight:600;letter-spacing:.3px}
+.card h2{font-size:29px;font-weight:800}
+.section{padding:23px;margin-top:18px}
+.section h2{font-size:19px;font-weight:750}
+.item{color:#c1c9df;border-color:#29334c}
+.item:last-child{border:0}
+.logout{color:#ff858e!important}
+.log-event{background:#151d30;border:1px solid #28334f;border-radius:11px;padding:13px;margin:8px 0}
+.arRole{border-radius:10px}
+.ccTrigger,.ccResponse{border-radius:9px}
+.ccDelete,.deleteReactionRole{
+ background:#3b1d30!important;color:#ff9da8!important;
+ border:1px solid #743449!important;border-radius:9px!important
+}
+button:active{transform:scale(.98)}
+/* Mobile layout */
+@media(max-width:700px){
+ .sidebar{width:100%;position:relative;top:auto;bottom:auto;padding:13px 14px}
+ .brand{display:inline-block}
+ .server{margin:12px 0}
+ .side-menu{display:none}
+ .side-menu.open{display:block}
+ .side-menu .nav{display:block;width:100%;padding:11px 13px}
+ .nav-title{margin-top:17px}
+ .main{margin:0;padding:19px 15px}
+ .cards{grid-template-columns:1fr;gap:12px}
+ .top{align-items:center;gap:10px}
+ h1{font-size:24px}
+ .section{padding:17px}
+ .login-card{padding:30px 22px}
+}
+@media(min-width:701px){
+ .menu-toggle{display:none}
+ .side-menu{display:block!important}
+}
+
+
+/* HR GOD SETTINGS PAGE FINISHING */
+.section{
+  position:relative;
+  margin:20px 0;
+  padding:24px;
+  background:linear-gradient(145deg,#171e32,#111728);
+  border:1px solid #2d3856;
+  border-radius:16px;
+}
+.section > h2{
+  font-size:18px;
+  font-weight:750;
+  letter-spacing:.1px;
+  margin:0 0 10px;
+  padding-bottom:13px;
+  border-bottom:1px solid #29334c;
+}
+.section > p{
+  font-size:13px;
+  line-height:1.65;
+  margin:8px 0 17px;
+  color:#9da8c3;
+}
+.section label{
+  display:block;
+  color:#dce2f5;
+  font-size:13px;
+  font-weight:650;
+  margin:17px 0 8px;
+}
+.section select,
+.section textarea,
+.section input:not([type="checkbox"]):not([type="file"]){
+  display:block;
+  width:100%!important;
+  max-width:100%;
+  margin:8px 0 18px!important;
+  padding:12px 14px!important;
+  background:#0c1323!important;
+  border:1px solid #303d5c!important;
+  border-radius:10px!important;
+  color:#f3f5ff!important;
+  font-size:14px;
+}
+.section textarea{
+  min-height:115px;
+  line-height:1.6;
+  resize:vertical;
+}
+.section input[type="file"]{
+  display:block;
+  width:100%;
+  padding:13px!important;
+  margin:12px 0!important;
+  background:#0c1323!important;
+  border:1px dashed #52628c!important;
+  border-radius:11px!important;
+  color:#cbd4ec!important;
+}
+.section label:has(input[type="checkbox"]){
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-height:48px;
+  padding:11px 14px;
+  margin:10px 0;
+  background:#121b2e;
+  border:1px solid #2c3958;
+  border-radius:11px;
+  color:#dce3f7;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+  transition:.2s ease;
+}
+.section label:has(input[type="checkbox"]):hover{
+  background:#1b2843;
+  border-color:#7665c8;
+}
+.section input[type="checkbox"]{
+  appearance:auto;
+  -webkit-appearance:auto;
+  accent-color:#9270ff;
+  width:18px!important;
+  height:18px!important;
+  min-width:18px;
+  margin:0!important;
+  padding:0!important;
+  cursor:pointer;
+}
+.section .primary{
+  width:auto;
+  min-width:175px;
+  max-width:260px;
+  margin:14px 0 8px;
+  padding:12px 20px;
+}
+.section .item{
+  background:#10192b;
+  border:1px solid #293653;
+  border-radius:10px;
+  padding:14px;
+  margin:10px 0;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+}
+.section button:disabled{
+  opacity:.6;
+  cursor:wait;
+  transform:none;
+}
+.section #welcomeBannerPreview{
+  border-color:#354263!important;
+  border-radius:13px!important;
+}
+.section #bannerStatus,
+.section #welcomeStatus{
+  font-size:13px;
+  margin-top:10px;
+}
+@media(max-width:700px){
+  .section{padding:17px;margin:15px 0;border-radius:14px}
+  .section > h2{font-size:17px}
+  .section .primary{width:100%;max-width:none}
+  .section label:has(input[type="checkbox"]){min-height:46px}
+}
+
+
+/* Functional premium ON/OFF switches */
+.section label.setting-toggle{
+ display:flex;align-items:center;justify-content:space-between;gap:16px;
+ padding:14px 16px;margin:14px 0;border:1px solid var(--line);
+ border-radius:12px;background:rgba(255,255,255,.035);cursor:pointer;
+}
+.setting-toggle strong{display:block;color:var(--text);font-size:14px}
+.setting-toggle small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.switch{position:relative;display:inline-flex;flex-shrink:0;width:48px;height:27px}
+.switch input{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important}
+.switch-slider{position:absolute;inset:0;border-radius:30px;background:#454b5c;transition:.2s}
+.switch-slider:before{content:"";position:absolute;width:19px;height:19px;left:4px;top:4px;
+ border-radius:50%;background:white;transition:.2s}
+.switch input:checked+.switch-slider{background:linear-gradient(110deg,var(--purple),var(--blue))}
+.switch input:checked+.switch-slider:before{transform:translateX(21px)}
+.switch input:focus-visible+.switch-slider{outline:2px solid var(--blue);outline-offset:3px}
+.section select:disabled{opacity:.45;cursor:not-allowed}
+
+
+/* MODERATION COMMAND SWITCH GRID */
+.moderation-command-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin-top:16px;
+}
+.moderation-command-grid .setting-toggle{
+  margin:0;
+  min-width:0;
+}
+@media(max-width:600px){
+  .moderation-command-grid{
+    grid-template-columns:1fr;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -202,6 +497,28 @@ function showPage(page){
   renderModeration(page);
  }else if(page==='Reaction Roles'){
   renderReactionRoles();
+ }else if(page==='Announcements'){
+  renderAnnouncements();
+ }else if(page==='Logs'){
+  renderLogs();
+ }else if(page==='Tickets'){
+  renderTickets();
+ }else if(page==='Giveaways'){
+  renderGiveaways();
+ }else if(page==='Leveling'){
+  renderLeveling();
+ }else if(page==='Economy'){
+  renderEconomy();
+ }else if(page==='Suggestions'){
+  renderSuggestions();
+ }else if(page==='Server Stats'){
+  renderServerStats();
+ }else if(page==='Settings'){
+  renderGlobalSettings();
+ }else if(page==='Autoroles'){
+  renderAutoroles();
+ }else if(page==='Custom Commands'){
+  renderCustomCommands();
  }else if(page==='Premium'){
   renderPremium();
  }else{
@@ -351,6 +668,964 @@ async function renderReactionRoles(){
  }catch(error){
   content.innerHTML='<div class="section">Error: '+escapeHTML(error.message)+'</div>';
  }
+}
+
+
+async function renderAnnouncements(){
+ const content=document.getElementById('content');
+ const guildId=document.getElementById('serverSelect').value;
+
+ if(!guildId){
+  content.innerHTML='<div class="section">Please select a server first.</div>';
+  return;
+ }
+
+ content.innerHTML='<div class="section">Loading announcement channels...</div>';
+
+ try{
+  const response=await fetch('/api/announcements?guildId='+encodeURIComponent(guildId));
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error||'Could not load channels.');
+
+  const channelOptions=data.channels.map(c=>
+   `<option value="${escapeHTML(c.id)}">#${escapeHTML(c.name)}</option>`
+  ).join('');
+
+  content.innerHTML=`
+   <div class="section">
+    <h2>✉ Create Announcement</h2>
+    <p class="muted">Send a professional announcement to your Discord server.</p>
+
+    <label>Announcement Channel</label>
+    <select id="annChannel" style="width:100%;padding:12px;margin:10px 0 20px;background:#101019;color:white;border:1px solid #333;border-radius:8px">
+     <option value="">Select channel</option>${channelOptions}
+    </select>
+
+    <label>Announcement Title</label>
+    <input id="annTitle" maxlength="256" placeholder="Enter announcement title"
+     style="width:100%;padding:12px;margin:10px 0 20px;background:#101019;color:white;border:1px solid #333;border-radius:8px">
+
+    <label>Announcement Message</label>
+    <textarea id="annMessage" maxlength="4000" rows="6" placeholder="Write your announcement here..."
+     style="width:100%;padding:12px;margin:10px 0 10px;background:#101019;color:white;border:1px solid #333;border-radius:8px;resize:vertical"></textarea>
+    <p class="muted"><span id="annCount">0</span>/4000 characters</p>
+
+    <label style="display:flex;align-items:center;gap:10px;margin:16px 0">
+     <input id="annEveryone" type="checkbox" style="width:18px;height:18px">
+     Ping @everyone
+    </label>
+    <p class="muted">Only enable this when the announcement is important. Discord channel permissions must allow the bot to mention everyone.</p>
+
+    <div class="item" style="margin:18px 0">
+     <h3>✦ Live Preview</h3>
+     <div style="background:#171722;padding:16px;border-radius:8px;border-left:4px solid #5865F2">
+      <p id="annPreviewPing" style="color:#f0b232;margin:0 0 8px"></p>
+      <h3 id="annPreviewTitle" style="margin:0 0 10px">Announcement Title</h3>
+      <p id="annPreviewMessage" style="white-space:pre-wrap;margin:0">Your announcement message will appear here.</p>
+      <p class="muted" style="margin:14px 0 0">HR GOD MARKET</p>
+     </div>
+    </div>
+
+    <button id="sendAnnouncement" class="primary">SEND ANNOUNCEMENT</button>
+    <p id="annStatus" class="muted"></p>
+   </div>`;
+
+  const title=document.getElementById('annTitle');
+  const message=document.getElementById('annMessage');
+  const everyone=document.getElementById('annEveryone');
+
+  function updateAnnouncementPreview(){
+   document.getElementById('annPreviewTitle').textContent=title.value||'Announcement Title';
+   document.getElementById('annPreviewMessage').textContent=message.value||'Your announcement message will appear here.';
+   document.getElementById('annPreviewPing').textContent=everyone.checked?'@everyone':'';
+   document.getElementById('annCount').textContent=message.value.length;
+  }
+
+  title.addEventListener('input',updateAnnouncementPreview);
+  message.addEventListener('input',updateAnnouncementPreview);
+  everyone.addEventListener('change',updateAnnouncementPreview);
+
+  document.getElementById('sendAnnouncement').addEventListener('click',async()=>{
+   const button=document.getElementById('sendAnnouncement');
+   const status=document.getElementById('annStatus');
+   const channelId=document.getElementById('annChannel').value;
+   const announcementTitle=title.value.trim();
+   const announcementMessage=message.value.trim();
+
+   if(!channelId||!announcementTitle||!announcementMessage){
+    status.textContent='Please select a channel and fill in the title and message.';
+    return;
+   }
+
+   if(everyone.checked&&!confirm('This will ping everyone in the server. Continue?')){
+    return;
+   }
+
+   button.disabled=true;
+   button.textContent='SENDING...';
+   status.textContent='';
+
+   try{
+    const sendResponse=await fetch('/api/announcements',{
+     method:'POST',
+     headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({
+      guildId,
+      channelId,
+      title:announcementTitle,
+      message:announcementMessage,
+      everyone:everyone.checked
+     })
+    });
+
+    const result=await sendResponse.json();
+    if(!sendResponse.ok) throw new Error(result.error||'Announcement failed.');
+
+    status.textContent='✓ '+result.message;
+    title.value='';
+    message.value='';
+    everyone.checked=false;
+    updateAnnouncementPreview();
+   }catch(error){
+    status.textContent='Error: '+error.message;
+   }finally{
+    button.disabled=false;
+    button.textContent='SEND ANNOUNCEMENT';
+   }
+  });
+
+ }catch(error){
+  content.innerHTML='<div class="section">Error: '+escapeHTML(error.message)+'</div>';
+ }
+}
+
+
+async function renderLogs(){
+ const content=document.getElementById('content');
+ const selected=document.getElementById('serverSelect');
+ const guildId=selected.value;
+ const server=selected.options[selected.selectedIndex]?.text||'No server selected';
+
+ if(!guildId){
+  content.innerHTML='<div class="section">Please select a server first.</div>';
+  return;
+ }
+
+ const groups={
+  Members:{memberJoin:'Member Join',memberLeave:'Member Leave'},
+  Messages:{messageDelete:'Message Delete',messageEdit:'Message Edit'},
+  Moderation:{ban:'Member Ban',unban:'Member Unban'},
+  Roles:{roleCreate:'Role Create',roleDelete:'Role Delete',roleUpdate:'Role Update'},
+  Channels:{channelCreate:'Channel Create',channelDelete:'Channel Delete'},
+  Voice:{voiceJoin:'Voice Join',voiceLeave:'Voice Leave'}
+ };
+
+ content.innerHTML='<div class="section"><h2>Loading Logs Settings...</h2></div>';
+
+ try{
+  const response=await fetch('/api/logs?guildId='+encodeURIComponent(guildId));
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error||'Could not load Logs settings.');
+
+  const channelOptions=data.channels.map(channel=>
+   `<option value="${escapeHTML(channel.id)}" ${channel.id===data.channelId?'selected':''}>#${escapeHTML(channel.name)}</option>`
+  ).join('');
+
+  const groupHTML=Object.entries(groups).map(([group,events])=>`
+   <div class="section" style="margin-top:14px">
+    <h3>${group}</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px">
+     ${Object.entries(events).map(([key,label])=>`
+      <label style="display:flex;align-items:center;gap:9px;padding:10px;border:1px solid var(--border,#444);border-radius:8px">
+       <input type="checkbox" class="log-event" data-event="${key}" ${data.events[key]!==false?'checked':''}>
+       <span>${label}</span>
+      </label>
+     `).join('')}
+    </div>
+   </div>
+  `).join('');
+
+  content.innerHTML=`
+   <div class="section">
+    <h2>Logs Settings</h2>
+    <p class="muted">Selected server: ${escapeHTML(server)}</p>
+    <label for="logsChannel"><b>Log Channel</b></label>
+    <select id="logsChannel" style="display:block;width:100%;max-width:420px;margin:10px 0 18px;padding:10px">
+     <option value="">Select a log channel</option>
+     ${channelOptions}
+    </select>
+    <p class="muted">Choose which events you want to log in this server.</p>
+   </div>
+   ${groupHTML}
+   <div class="section" style="margin-top:14px">
+    <button id="saveLogs" class="primary">SAVE LOG SETTINGS</button>
+    <p id="logsStatus" class="muted" style="margin-top:12px"></p>
+    <p class="muted">These are saved preferences. Live event logging requires bot event integration.</p>
+   </div>
+  `;
+
+  const saveButton=document.getElementById('saveLogs');
+  const status=document.getElementById('logsStatus');
+
+  saveButton.addEventListener('click',async()=>{
+   const channelId=document.getElementById('logsChannel').value;
+   const events={};
+   document.querySelectorAll('.log-event').forEach(input=>{
+    events[input.dataset.event]=input.checked;
+   });
+
+   saveButton.disabled=true;
+   saveButton.textContent='SAVING...';
+   status.textContent='';
+
+   try{
+    const saveResponse=await fetch('/api/logs',{
+     method:'POST',
+     headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({guildId,channelId,events})
+    });
+    const result=await saveResponse.json();
+    if(!saveResponse.ok) throw new Error(result.error||'Could not save Logs settings.');
+    status.textContent='✓ '+result.message;
+   }catch(error){
+    status.textContent='Error: '+error.message;
+   }finally{
+    saveButton.disabled=false;
+    saveButton.textContent='SAVE LOG SETTINGS';
+   }
+  });
+ }catch(error){
+  content.innerHTML='<div class="section">Error: '+escapeHTML(error.message)+'</div>';
+ }
+}
+
+
+async function renderTickets(){
+ const content=document.getElementById('content');
+ const selected=document.getElementById('serverSelect');
+ const guildId=selected.value;
+ const server=selected.options[selected.selectedIndex]?.text||'No server selected';
+
+ if(!guildId){
+  content.innerHTML='<div class="section">Please select a server first.</div>';
+  return;
+ }
+
+ content.innerHTML='<div class="section"><h2>Loading Tickets Settings...</h2></div>';
+
+ try{
+  const response=await fetch('/api/tickets?guildId='+encodeURIComponent(guildId));
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error||'Could not load Tickets settings.');
+
+  const optionList=(items,selectedId,placeholder)=>`
+   <option value="">${placeholder}</option>
+   ${items.map(item=>`<option value="${escapeHTML(item.id)}" ${item.id===selectedId?'selected':''}>${escapeHTML(item.name)}</option>`).join('')}
+  `;
+
+  content.innerHTML=`
+   <div class="section">
+    <h2>🎫 Tickets Settings</h2>
+    <p class="muted">Selected server: ${escapeHTML(server)}</p>
+    <p class="muted">Configure the ticket system separately for this server.</p>
+   </div>
+   <div class="section" style="margin-top:14px">
+    <h3>Ticket Setup</h3>
+    <label><b>Ticket Category</b></label>
+    <select id="ticketCategory" style="display:block;width:100%;max-width:440px;margin:8px 0 16px;padding:10px">
+     ${optionList(data.categories,data.settings.categoryId,'Select ticket category')}
+    </select>
+
+    <label><b>Support Log Channel</b></label>
+    <select id="ticketLogChannel" style="display:block;width:100%;max-width:440px;margin:8px 0 16px;padding:10px">
+     ${optionList(data.channels,data.settings.logChannelId,'Select support log channel')}
+    </select>
+
+    <label><b>Ticket Panel Channel</b></label>
+    <select id="ticketPanelChannel" style="display:block;width:100%;max-width:440px;margin:8px 0 16px;padding:10px">
+     ${optionList(data.channels,data.settings.panelChannelId,'Select ticket panel channel')}
+    </select>
+
+    <label><b>Support Staff Role</b></label>
+    <select id="ticketStaffRole" style="display:block;width:100%;max-width:440px;margin:8px 0 16px;padding:10px">
+     ${optionList(data.roles,data.settings.staffRoleId,'Select staff role')}
+    </select>
+
+    <label for="ticketCreateMessage"><b>Ticket Create Message</b></label>
+    <textarea id="ticketCreateMessage" maxlength="1000" rows="4" style="display:block;width:100%;max-width:600px;margin:8px 0 16px;padding:10px">${escapeHTML(data.settings.createMessage)}</textarea>
+
+    <button id="saveTickets" class="primary">SAVE TICKET SETTINGS</button>
+    <p id="ticketsStatus" class="muted" style="margin-top:12px"></p>
+   </div>
+   <div class="section" style="margin-top:14px">
+    <h3>Coming in Bot Integration</h3>
+    <p class="muted">Ticket creation button, private ticket channels, claim, close and transcript actions require the bot event integration. Saving these settings does not publish a ticket panel yet.</p>
+   </div>
+  `;
+
+  const button=document.getElementById('saveTickets');
+  const status=document.getElementById('ticketsStatus');
+
+  button.addEventListener('click',async()=>{
+   const payload={
+    guildId,
+    categoryId:document.getElementById('ticketCategory').value,
+    logChannelId:document.getElementById('ticketLogChannel').value,
+    panelChannelId:document.getElementById('ticketPanelChannel').value,
+    staffRoleId:document.getElementById('ticketStaffRole').value,
+    createMessage:document.getElementById('ticketCreateMessage').value
+   };
+
+   button.disabled=true;
+   button.textContent='SAVING...';
+   status.textContent='';
+
+   try{
+    const saveResponse=await fetch('/api/tickets',{
+     method:'POST',
+     headers:{'Content-Type':'application/json'},
+     body:JSON.stringify(payload)
+    });
+    const result=await saveResponse.json();
+    if(!saveResponse.ok) throw new Error(result.error||'Could not save Tickets settings.');
+    status.textContent='✓ '+result.message;
+   }catch(error){
+    status.textContent='Error: '+error.message;
+   }finally{
+    button.disabled=false;
+    button.textContent='SAVE TICKET SETTINGS';
+   }
+  });
+ }catch(error){
+  content.innerHTML='<div class="section">Error: '+escapeHTML(error.message)+'</div>';
+ }
+}
+
+
+
+async function renderLeveling(){
+ const content=document.getElementById('content'),sel=document.getElementById('serverSelect'),guildId=sel.value;
+ if(!guildId){content.innerHTML='<div class="section">Please select a server first.</div>';return;}
+ content.innerHTML='<div class="section">Loading Leveling settings...</div>';
+ try{
+  const response=await fetch('/api/leveling?guildId='+encodeURIComponent(guildId)),data=await response.json();
+  if(!response.ok)throw new Error(data.error||'Could not load settings');
+  const channels=data.channels.map(c=>`<option value="${escapeHTML(c.id)}" ${c.id===data.channelId?'selected':''}>#${escapeHTML(c.name)}</option>`).join('');
+  const roles=data.roles.map(r=>`<option value="${escapeHTML(r.id)}" ${r.id===data.rewardRole?'selected':''}>${escapeHTML(r.name)}</option>`).join('');
+  content.innerHTML=`
+   <div class="section"><h2>⭐ Leveling System</h2><label><input id="lvEnabled" type="checkbox" ${data.enabled?'checked':''}> Enable Leveling</label></div>
+   <div class="section"><h2>XP Settings</h2><label>Minimum XP</label><input id="lvMin" type="number" min="1" max="100" value="${data.xpMin}"><label>Maximum XP</label><input id="lvMax" type="number" min="1" max="100" value="${data.xpMax}"><label>Cooldown (seconds)</label><input id="lvCool" type="number" min="5" max="3600" value="${data.cooldown}"></div>
+   <div class="section"><h2>Level-Up Announcement</h2><label>Channel</label><select id="lvChannel"><option value="">Disabled</option>${channels}</select><label>Message</label><textarea id="lvMessage" rows="4" maxlength="1000">${escapeHTML(data.message)}</textarea><p class="muted">Placeholders: {user}, {level}</p></div>
+   <div class="section"><h2>Level Reward</h2><label>Reward Level</label><input id="lvRewardLevel" type="number" min="1" max="100" value="${data.rewardLevel}"><label>Reward Role</label><select id="lvRole"><option value="">No reward role</option>${roles}</select></div>
+   <div class="section"><button id="lvSave" class="primary">SAVE LEVELING SETTINGS</button><p id="lvStatus" class="muted"></p></div>
+   <div class="section"><p class="muted">Settings save here. Live XP tracking and automatic rewards still require bot integration.</p></div>`;
+  document.getElementById('lvSave').addEventListener('click',async()=>{
+   const btn=document.getElementById('lvSave'),status=document.getElementById('lvStatus');btn.disabled=true;btn.textContent='SAVING...';
+   try{
+    const r=await fetch('/api/leveling',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({guildId,enabled:document.getElementById('lvEnabled').checked,xpMin:Number(document.getElementById('lvMin').value),xpMax:Number(document.getElementById('lvMax').value),cooldown:Number(document.getElementById('lvCool').value),channelId:document.getElementById('lvChannel').value,message:document.getElementById('lvMessage').value,rewardLevel:Number(document.getElementById('lvRewardLevel').value),rewardRole:document.getElementById('lvRole').value})});
+    const result=await r.json();if(!r.ok)throw new Error(result.error||'Save failed');status.textContent='✓ '+result.message;
+   }catch(e){status.textContent='Error: '+e.message;}finally{btn.disabled=false;btn.textContent='SAVE LEVELING SETTINGS';}
+  });
+ }catch(e){content.innerHTML='<div class="section">Error: '+escapeHTML(e.message)+'</div>';}
+}
+
+async function renderGiveaways(){
+ const content=document.getElementById('content');
+ const selected=document.getElementById('serverSelect');
+ const guildId=selected.value;
+ const server=selected.options[selected.selectedIndex]?.text||'No server selected';
+
+ if(!guildId){
+  content.innerHTML='<div class="section">Please select a server first.</div>';
+  return;
+ }
+
+ content.innerHTML='<div class="section"><h2>Loading Giveaway Settings...</h2></div>';
+
+ try{
+  const response=await fetch('/api/giveaways?guildId='+encodeURIComponent(guildId));
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error||'Could not load Giveaway settings.');
+
+  const channelOptions=data.channels.map(c=>
+   `<option value="${escapeHTML(c.id)}" ${c.id===data.settings.channelId?'selected':''}>#${escapeHTML(c.name)}</option>`
+  ).join('');
+
+  const durations=[
+   ['10m','10 Minutes'],['1h','1 Hour'],['6h','6 Hours'],
+   ['12h','12 Hours'],['1d','1 Day'],['3d','3 Days'],['7d','7 Days']
+  ];
+
+  content.innerHTML=`
+   <div class="section">
+    <h2>🎁 Giveaways Settings</h2>
+    <p class="muted">Selected server: ${escapeHTML(server)}</p>
+    <p class="muted">Configure giveaway defaults for this server.</p>
+   </div>
+   <div class="section" style="margin-top:14px">
+    <h3>Giveaway Setup</h3>
+    <label><b>Giveaway Channel</b></label>
+    <select id="giveawayChannel" style="display:block;width:100%;max-width:440px;margin:8px 0 16px;padding:10px">
+     <option value="">Select giveaway channel</option>
+     ${channelOptions}
+    </select>
+
+    <label for="giveawayPrize"><b>Prize Name</b></label>
+    <input id="giveawayPrize" maxlength="100" value="${escapeHTML(data.settings.prize)}" placeholder="Enter giveaway prize" style="display:block;width:100%;max-width:440px;margin:8px 0 16px;padding:10px">
+
+    <label for="giveawayWinners"><b>Number of Winners</b></label>
+    <input id="giveawayWinners" type="number" min="1" max="20" value="${data.settings.winners}" style="display:block;width:100%;max-width:180px;margin:8px 0 16px;padding:10px">
+
+    <label for="giveawayDuration"><b>Giveaway Duration</b></label>
+    <select id="giveawayDuration" style="display:block;width:100%;max-width:440px;margin:8px 0 16px;padding:10px">
+     ${durations.map(([value,label])=>`<option value="${value}" ${data.settings.duration===value?'selected':''}>${label}</option>`).join('')}
+    </select>
+
+    <label for="giveawayHost"><b>Host / Sponsor Name (Optional)</b></label>
+    <input id="giveawayHost" maxlength="80" value="${escapeHTML(data.settings.host)}" placeholder="Enter host name" style="display:block;width:100%;max-width:440px;margin:8px 0 16px;padding:10px">
+
+    <label for="giveawayDescription"><b>Giveaway Description</b></label>
+    <textarea id="giveawayDescription" maxlength="1000" rows="4" placeholder="Write giveaway details..." style="display:block;width:100%;max-width:600px;margin:8px 0 16px;padding:10px">${escapeHTML(data.settings.description)}</textarea>
+
+    <button id="saveGiveaway" class="primary">SAVE GIVEAWAY SETTINGS</button>
+    <p id="giveawayStatus" class="muted" style="margin-top:12px"></p>
+   </div>
+   <div class="section" style="margin-top:14px">
+    <h3>Bot Integration</h3>
+    <p class="muted">These are saved giveaway defaults. Starting giveaways, entry buttons, automatic ending and winner selection require bot integration. Saving will not start a giveaway.</p>
+   </div>
+  `;
+
+  const button=document.getElementById('saveGiveaway');
+  const status=document.getElementById('giveawayStatus');
+
+  button.addEventListener('click',async()=>{
+   const payload={
+    guildId,
+    channelId:document.getElementById('giveawayChannel').value,
+    prize:document.getElementById('giveawayPrize').value,
+    winners:Number(document.getElementById('giveawayWinners').value),
+    duration:document.getElementById('giveawayDuration').value,
+    host:document.getElementById('giveawayHost').value,
+    description:document.getElementById('giveawayDescription').value
+   };
+
+   button.disabled=true;
+   button.textContent='SAVING...';
+   status.textContent='';
+
+   try{
+    const saveResponse=await fetch('/api/giveaways',{
+     method:'POST',
+     headers:{'Content-Type':'application/json'},
+     body:JSON.stringify(payload)
+    });
+    const result=await saveResponse.json();
+    if(!saveResponse.ok) throw new Error(result.error||'Could not save Giveaway settings.');
+    status.textContent='✓ '+result.message;
+   }catch(error){
+    status.textContent='Error: '+error.message;
+   }finally{
+    button.disabled=false;
+    button.textContent='SAVE GIVEAWAY SETTINGS';
+   }
+  });
+ }catch(error){
+  content.innerHTML='<div class="section">Error: '+escapeHTML(error.message)+'</div>';
+ }
+}
+
+
+async function renderEconomy(){
+ const content=document.getElementById('content');
+ const selected=document.getElementById('serverSelect');
+ const guildId=selected.value;
+ const server=selected.options[selected.selectedIndex]?.text||'No server selected';
+ if(!guildId){
+  content.innerHTML='<div class="section">Please select a server first.</div>';
+  return;
+ }
+ content.innerHTML='<div class="section">Loading Economy settings...</div>';
+ try{
+  const response=await fetch('/api/economy?guildId='+encodeURIComponent(guildId));
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error||'Could not load Economy settings.');
+  content.innerHTML=`
+   <div class="section">
+    <h2>💰 Economy Settings</h2>
+    <p class="muted">Selected server: ${escapeHTML(server)}</p>
+    <label><input id="ecoEnabled" type="checkbox" ${data.enabled?'checked':''}> Enable Economy</label>
+   </div>
+   <div class="section">
+    <h3>Starting Balance</h3>
+    <label>New Member Starting Balance</label>
+    <input id="ecoStart" type="number" min="0" max="1000000000" value="${data.startingBalance}">
+   </div>
+   <div class="section">
+    <h3>Daily Reward</h3>
+    <label>Daily Claim Reward</label>
+    <input id="ecoDaily" type="number" min="0" max="10000000" value="${data.dailyReward}">
+   </div>
+   <div class="section">
+    <h3>Work Rewards</h3>
+    <label>Minimum Work Reward</label>
+    <input id="ecoMin" type="number" min="0" max="10000000" value="${data.workMin}">
+    <label>Maximum Work Reward</label>
+    <input id="ecoMax" type="number" min="0" max="10000000" value="${data.workMax}">
+    <label>Work Cooldown (seconds)</label>
+    <input id="ecoCooldown" type="number" min="5" max="86400" value="${data.workCooldown}">
+   </div>
+   <div class="section">
+    <h3>Currency & Bank</h3>
+    <label>Currency Name</label>
+    <input id="ecoCurrency" maxlength="12" value="${escapeHTML(data.currency)}" placeholder="Coins">
+    <label><input id="ecoBank" type="checkbox" ${data.bankEnabled?'checked':''}> Enable Bank</label>
+   </div>
+   <div class="section">
+    <button id="ecoSave" class="primary">SAVE ECONOMY SETTINGS</button>
+    <p id="ecoStatus" class="muted"></p>
+   </div>
+   <div class="section">
+    <p class="muted">These settings are saved for this server. Actual balance, daily claims, work commands and bank features require bot integration.</p>
+   </div>`;
+  document.getElementById('ecoSave').addEventListener('click',async()=>{
+   const button=document.getElementById('ecoSave');
+   const status=document.getElementById('ecoStatus');
+   button.disabled=true;
+   button.textContent='SAVING...';
+   try{
+    const r=await fetch('/api/economy',{
+     method:'POST',
+     headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({
+      guildId,
+      enabled:document.getElementById('ecoEnabled').checked,
+      startingBalance:Number(document.getElementById('ecoStart').value),
+      dailyReward:Number(document.getElementById('ecoDaily').value),
+      workMin:Number(document.getElementById('ecoMin').value),
+      workMax:Number(document.getElementById('ecoMax').value),
+      workCooldown:Number(document.getElementById('ecoCooldown').value),
+      currency:document.getElementById('ecoCurrency').value,
+      bankEnabled:document.getElementById('ecoBank').checked
+     })
+    });
+    const result=await r.json();
+    if(!r.ok) throw new Error(result.error||'Save failed.');
+    status.textContent='✓ '+result.message;
+   }catch(e){status.textContent='Error: '+e.message;}
+   finally{
+    button.disabled=false;
+    button.textContent='SAVE ECONOMY SETTINGS';
+   }
+  });
+ }catch(e){
+  content.innerHTML='<div class="section">Error: '+escapeHTML(e.message)+'</div>';
+ }
+}
+
+
+
+
+
+
+async function renderGlobalSettings(){
+ const content=document.getElementById('content');
+ const selected=document.getElementById('serverSelect');
+ const guildId=selected.value;
+ const server=selected.options[selected.selectedIndex]?.text||'No server selected';
+ if(!guildId){content.innerHTML='<div class="section">Please select a server first.</div>';return;}
+ content.innerHTML='<div class="section">Loading Global Settings...</div>';
+ try{
+  const r=await fetch('/api/global-settings?guildId='+encodeURIComponent(guildId));
+  const data=await r.json();
+  if(!r.ok)throw new Error(data.error||'Could not load settings.');
+
+  const makeOptions=(items,chosen)=>items.map(x=>'<option value="'+escapeHTML(x.id)+'" '+(chosen.includes(x.id)?'selected':'')+'>'+escapeHTML(x.name)+'</option>').join('');
+  const channelSelect=(id,label,chosen)=>'<label>'+label+'</label><select id="'+id+'" multiple size="5" style="width:100%;min-height:110px">'+makeOptions(data.channels,chosen)+'</select><p class="muted">Hold Ctrl or use multi-select on your device to select multiple items.</p>';
+  const roleSelect=(id,label,chosen)=>'<label>'+label+'</label><select id="'+id+'" multiple size="5" style="width:100%;min-height:110px">'+makeOptions(data.roles,chosen)+'</select><p class="muted">You can select multiple roles.</p>';
+
+  content.innerHTML=`
+   <div class="section">
+    <h2>🌐 Global Settings</h2>
+    <p class="muted">Selected server: ${escapeHTML(server)}</p>
+    <p class="muted">These settings are stored separately for each server.</p>
+   </div>
+   <div class="section">
+    <h3>Ignore Overwrites</h3>
+    ${channelSelect('gsIgnoreChannels','Ignore overwrites in channels/categories',data.ignoreOverwriteChannels)}
+    ${roleSelect('gsIgnoreRoles','Roles that ignore overwrites',data.ignoreOverwriteRoles)}
+   </div>
+   <div class="section">
+    <h3>Ignored Channels & Roles</h3>
+    ${channelSelect('gsIgnoredChannels','Ignored channels/categories',data.ignoredChannels)}
+    ${roleSelect('gsIgnoredRoles','Ignored roles',data.ignoredRoles)}
+   </div>
+   <div class="section">
+    <h3>Bot Access</h3>
+    ${channelSelect('gsBotChannels','Bot Channels',data.botChannels)}
+    <label>Bot Manager Role</label>
+    <select id="gsManagerRole" style="width:100%">
+     <option value="">No bot manager selected</option>
+     ${makeOptions(data.roles,data.botManagerRole?[data.botManagerRole]:[])}
+    </select>
+    <label style="display:block;margin-top:14px"><input id="gsModOnly" type="checkbox" ${data.modOnly?'checked':''}> Entire bot mod only</label>
+    <label style="display:block;margin-top:14px"><input id="gsElevated" type="checkbox" ${data.allowElevatedRoles?'checked':''}> Allow bot to assign roles with elevated permissions</label>
+    <button class="btn" id="gsGlobalSave" type="button">SAVE GLOBAL SETTINGS</button>
+    <p class="muted" id="gsGlobalStatus" aria-live="polite"></p>
+   </div>
+   <div class="section"><p class="muted">Saving stores these preferences. They will affect bot command permissions only after bot-side integration.</p></div>`;
+
+  const getSelected=id=>Array.from(document.getElementById(id).selectedOptions).map(o=>o.value);
+  document.getElementById('gsGlobalSave').onclick=async()=>{
+   const btn=document.getElementById('gsGlobalSave');
+   const status=document.getElementById('gsGlobalStatus');
+   btn.disabled=true;btn.textContent='SAVING...';
+   try{
+    const body={
+     guildId,
+     ignoreOverwriteChannels:getSelected('gsIgnoreChannels'),
+     ignoredChannels:getSelected('gsIgnoredChannels'),
+     ignoreOverwriteRoles:getSelected('gsIgnoreRoles'),
+     ignoredRoles:getSelected('gsIgnoredRoles'),
+     botChannels:getSelected('gsBotChannels'),
+     botManagerRole:document.getElementById('gsManagerRole').value,
+     modOnly:document.getElementById('gsModOnly').checked,
+     allowElevatedRoles:document.getElementById('gsElevated').checked
+    };
+    const response=await fetch('/api/global-settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const result=await response.json();
+    if(!response.ok)throw new Error(result.error||'Save failed.');
+    status.textContent='✓ '+result.message;
+   }catch(e){status.textContent='Error: '+e.message;}
+   finally{btn.disabled=false;btn.textContent='SAVE GLOBAL SETTINGS';}
+  };
+ }catch(e){
+  content.innerHTML='<div class="section">Error: '+escapeHTML(e.message)+'</div>';
+ }
+}
+
+async function renderGeneralSettings(){
+ const content=document.getElementById('content');
+ const selected=document.getElementById('serverSelect');
+ const guildId=selected.value;
+ const server=selected.options[selected.selectedIndex]?.text||'No server selected';
+ if(!guildId){content.innerHTML='<div class="section">Please select a server first.</div>';return;}
+ content.innerHTML='<div class="section">Loading General Settings...</div>';
+ try{
+  const r=await fetch('/api/general-settings?guildId='+encodeURIComponent(guildId));
+  const data=await r.json();
+  if(!r.ok)throw new Error(data.error||'Could not load settings.');
+  content.innerHTML=`
+   <div class="section">
+    <h2>⚙ General Settings</h2>
+    <p class="muted">Selected server: ${escapeHTML(server)}</p>
+    <label>Command Prefix</label>
+    <input id="gsPrefix" maxlength="3" value="${escapeHTML(data.prefix)}" placeholder="!">
+    <p class="muted">Example: !help</p>
+   </div>
+   <div class="section">
+    <h3>Bot Preferences</h3>
+    <label>Bot Language</label>
+    <select id="gsLanguage">
+     <option value="English" ${data.language==='English'?'selected':''}>English</option>
+     <option value="Hindi" ${data.language==='Hindi'?'selected':''}>Hindi</option>
+    </select>
+    <label>Server Timezone</label>
+    <select id="gsTimezone">
+     ${['Asia/Kolkata','UTC','Europe/London','America/New_York'].map(x=>`<option value="${x}" ${data.timezone===x?'selected':''}>${x}</option>`).join('')}
+    </select>
+    <label style="display:block;margin-top:15px"><input id="gsCommands" type="checkbox" ${data.commandsEnabled?'checked':''}> Enable Bot Commands</label>
+    <button class="btn" id="gsSave" type="button">SAVE GENERAL SETTINGS</button>
+    <p class="muted" id="gsStatus" aria-live="polite"></p>
+   </div>
+   <div class="section"><p class="muted">These preferences are saved per server. Existing bot commands will use them only after bot-side integration.</p></div>`;
+  document.getElementById('gsSave').onclick=async()=>{
+   const b=document.getElementById('gsSave');
+   const status=document.getElementById('gsStatus');
+   b.disabled=true;b.textContent='SAVING...';
+   try{
+    const r=await fetch('/api/general-settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({guildId,prefix:document.getElementById('gsPrefix').value,language:document.getElementById('gsLanguage').value,timezone:document.getElementById('gsTimezone').value,commandsEnabled:document.getElementById('gsCommands').checked})});
+    const result=await r.json();
+    if(!r.ok)throw new Error(result.error||'Save failed.');
+    status.textContent='✓ '+result.message;
+   }catch(e){status.textContent='Error: '+e.message;}
+   finally{b.disabled=false;b.textContent='SAVE GENERAL SETTINGS';}
+  };
+ }catch(e){content.innerHTML='<div class="section">Error: '+escapeHTML(e.message)+'</div>';}
+}
+
+async function renderAutoroles(){
+ const content=document.getElementById('content');
+ const selected=document.getElementById('serverSelect');
+ const guildId=selected.value;
+ const server=selected.options[selected.selectedIndex]?.text||'No server selected';
+ if(!guildId){content.innerHTML='<div class="section">Please select a server first.</div>';return;}
+ content.innerHTML='<div class="section">Loading Autoroles...</div>';
+ try{
+  const r=await fetch('/api/autoroles?guildId='+encodeURIComponent(guildId));
+  const data=await r.json();
+  if(!r.ok)throw new Error(data.error||'Could not load roles.');
+  const selectedIds=new Set(data.roleIds||[]);
+  content.innerHTML=`
+   <div class="section">
+    <h2>👥 Autoroles Settings</h2>
+    <p class="muted">Selected server: ${escapeHTML(server)}</p>
+    <label><input type="checkbox" id="arEnabled" ${data.enabled?'checked':''}> Enable Autoroles</label>
+   </div>
+   <div class="section">
+    <h3>Roles for New Members</h3>
+    <p class="muted">Choose up to 10 roles to assign when a member joins.</p>
+    <div id="arRoleList"></div>
+    <p class="muted" id="arCount"></p>
+    <button class="btn" id="arSave" type="button">SAVE AUTOROLES</button>
+    <p class="muted" id="arStatus" aria-live="polite"></p>
+   </div>
+   <div class="section">
+    <p class="muted">Note: Saving stores your settings. Automatic role assignment requires bot integration and suitable role permissions.</p>
+   </div>`;
+  const list=document.getElementById('arRoleList');
+  list.innerHTML=data.roles.map(role=>`
+   <label style="display:block;padding:9px;margin:5px 0" class="item">
+    <input type="checkbox" class="arRole" value="${escapeHTML(role.id)}" ${selectedIds.has(role.id)?'checked':''}>
+    ${escapeHTML(role.name)}
+   </label>`).join('')||'<p class="muted">No assignable roles found.</p>';
+  const count=()=>document.getElementById('arCount').textContent=
+   list.querySelectorAll('.arRole:checked').length+' / 10 roles selected';
+  list.addEventListener('change',e=>{
+   if(!e.target.classList.contains('arRole'))return;
+   if(list.querySelectorAll('.arRole:checked').length>10){
+    e.target.checked=false;
+    document.getElementById('arStatus').textContent='Maximum 10 roles allowed.';
+   }
+   count();
+  });
+  count();
+  document.getElementById('arSave').onclick=async()=>{
+   const b=document.getElementById('arSave');
+   const status=document.getElementById('arStatus');
+   const roleIds=[...list.querySelectorAll('.arRole:checked')].map(x=>x.value);
+   b.disabled=true;b.textContent='SAVING...';
+   try{
+    const r=await fetch('/api/autoroles',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({guildId,enabled:document.getElementById('arEnabled').checked,roleIds})});
+    const result=await r.json();
+    if(!r.ok)throw new Error(result.error||'Save failed.');
+    status.textContent='✓ '+result.message;
+   }catch(e){status.textContent='Error: '+e.message;}
+   finally{b.disabled=false;b.textContent='SAVE AUTOROLES';}
+  };
+ }catch(e){content.innerHTML='<div class="section">Error: '+escapeHTML(e.message)+'</div>';}
+}
+
+async function renderCustomCommands(){
+ const content=document.getElementById('content');
+ const selected=document.getElementById('serverSelect');
+ const guildId=selected.value;
+ const server=selected.options[selected.selectedIndex]?.text||'No server selected';
+ if(!guildId){content.innerHTML='<div class="section">Please select a server first.</div>';return;}
+ content.innerHTML='<div class="section">Loading Custom Commands...</div>';
+ try{
+  const r=await fetch('/api/custom-commands?guildId='+encodeURIComponent(guildId));
+  const data=await r.json();
+  if(!r.ok)throw new Error(data.error||'Could not load settings.');
+  let commands=Array.isArray(data.commands)?data.commands:[];
+  content.innerHTML=`
+   <div class="section">
+    <h2>⌨ Custom Commands Settings</h2>
+    <p class="muted">Selected server: ${escapeHTML(server)}</p>
+    <p class="muted">Create up to 25 commands. Example: !rules</p>
+   </div>
+   <div class="section">
+    <button class="btn" id="ccAdd" type="button">＋ ADD COMMAND</button>
+    <div id="ccList"></div>
+    <p class="muted" id="ccCount"></p>
+    <button class="btn" id="ccSave" type="button">SAVE CUSTOM COMMANDS</button>
+    <p class="muted" id="ccStatus" aria-live="polite"></p>
+   </div>
+   <div class="section"><p class="muted">Discord responses require bot-side integration. Saving here does not activate commands yet.</p></div>`;
+  const list=document.getElementById('ccList');
+  const draw=()=>{
+   list.innerHTML=commands.map((c,i)=>`
+    <div class="item" style="margin:12px 0;padding:14px">
+     <strong>Command ${i+1}</strong>
+     <button type="button" class="btn ccDelete" data-i="${i}">DELETE</button>
+     <label>Trigger</label>
+     <input class="ccTrigger" data-i="${i}" maxlength="33" placeholder="!rules" value="${escapeHTML(c.trigger||'')}">
+     <label>Response</label>
+     <textarea class="ccResponse" data-i="${i}" maxlength="2000" rows="4" placeholder="Write response...">${escapeHTML(c.response||'')}</textarea>
+     <label><input class="ccEnabled" data-i="${i}" type="checkbox" ${c.enabled===false?'':'checked'}> Enable command</label>
+    </div>`).join('');
+   document.getElementById('ccCount').textContent=commands.length+' / 25 commands';
+  };
+  draw();
+  document.getElementById('ccAdd').onclick=()=>{
+   if(commands.length>=25){document.getElementById('ccStatus').textContent='Maximum 25 commands allowed.';return;}
+   commands.push({trigger:'',response:'',enabled:true});draw();
+  };
+  list.addEventListener('input',e=>{
+   const i=Number(e.target.dataset.i);
+   if(!commands[i])return;
+   if(e.target.classList.contains('ccTrigger'))commands[i].trigger=e.target.value;
+   if(e.target.classList.contains('ccResponse'))commands[i].response=e.target.value;
+  });
+  list.addEventListener('change',e=>{
+   const i=Number(e.target.dataset.i);
+   if(commands[i]&&e.target.classList.contains('ccEnabled'))commands[i].enabled=e.target.checked;
+  });
+  list.addEventListener('click',e=>{
+   const b=e.target.closest('.ccDelete');
+   if(!b)return;
+   commands.splice(Number(b.dataset.i),1);draw();
+  });
+  document.getElementById('ccSave').onclick=async()=>{
+   const b=document.getElementById('ccSave');
+   const status=document.getElementById('ccStatus');
+   b.disabled=true;b.textContent='SAVING...';
+   try{
+    const r=await fetch('/api/custom-commands',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({guildId,commands})});
+    const result=await r.json();
+    if(!r.ok)throw new Error(result.error||'Save failed.');
+    status.textContent='✓ '+result.message;
+   }catch(e){status.textContent='Error: '+e.message;}
+   finally{b.disabled=false;b.textContent='SAVE CUSTOM COMMANDS';}
+  };
+ }catch(e){content.innerHTML='<div class="section">Error: '+escapeHTML(e.message)+'</div>';}
+}
+
+async function renderSuggestions(){
+ const content=document.getElementById('content');
+ const selected=document.getElementById('serverSelect');
+ const guildId=selected.value;
+ const server=selected.options[selected.selectedIndex]?.text||'No server selected';
+ if(!guildId){content.innerHTML='<div class="section">Please select a server first.</div>';return;}
+ content.innerHTML='<div class="section">Loading Suggestions settings...</div>';
+ try{
+  const response=await fetch('/api/suggestions?guildId='+encodeURIComponent(guildId));
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error||'Could not load settings.');
+  const makeOptions=(items,current)=>'<option value="">Not selected</option>'+items.map(x=>'<option value="'+escapeHTML(x.id)+'" '+(x.id===current?'selected':'')+'>'+escapeHTML(x.name)+'</option>').join('');
+  content.innerHTML=`
+   <div class="section">
+    <h2>💡 Suggestions Settings</h2>
+    <p class="muted">Selected server: ${escapeHTML(server)}</p>
+    <label><input id="sugEnabled" type="checkbox" ${data.enabled?'checked':''}> Enable Suggestions</label>
+   </div>
+   <div class="section">
+    <h3>Suggestion Channels</h3>
+    <label>Suggestions Channel</label><select id="sugChannel">${makeOptions(data.channels,data.suggestionChannel)}</select>
+    <label>Staff Review Channel</label><select id="sugReview">${makeOptions(data.channels,data.reviewChannel)}</select>
+    <label>Approved Suggestions Channel</label><select id="sugApproved">${makeOptions(data.channels,data.approvedChannel)}</select>
+    <label>Rejected Suggestions Channel</label><select id="sugRejected">${makeOptions(data.channels,data.rejectedChannel)}</select>
+   </div>
+   <div class="section">
+    <h3>Staff Settings</h3>
+    <label>Staff Review Role</label><select id="sugRole">${makeOptions(data.roles,data.staffRole)}</select>
+    <label>Status Message</label><textarea id="sugMessage" maxlength="1000">${escapeHTML(data.statusMessage)}</textarea>
+   </div>
+   <div class="section">
+    <button id="sugSave" class="primary">SAVE SUGGESTIONS SETTINGS</button>
+    <p id="sugStatus" class="muted"></p>
+   </div>
+   <div class="section">
+    <p class="muted">Settings are saved separately for this server. Suggestion submissions, voting and approve/reject actions need bot integration.</p>
+   </div>`;
+  document.getElementById('sugSave').addEventListener('click',async()=>{
+   const button=document.getElementById('sugSave');
+   const status=document.getElementById('sugStatus');
+   button.disabled=true;button.textContent='SAVING...';
+   try{
+    const r=await fetch('/api/suggestions',{
+     method:'POST',headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({
+      guildId,
+      enabled:document.getElementById('sugEnabled').checked,
+      suggestionChannel:document.getElementById('sugChannel').value,
+      reviewChannel:document.getElementById('sugReview').value,
+      approvedChannel:document.getElementById('sugApproved').value,
+      rejectedChannel:document.getElementById('sugRejected').value,
+      staffRole:document.getElementById('sugRole').value,
+      statusMessage:document.getElementById('sugMessage').value
+     })
+    });
+    const result=await r.json();
+    if(!r.ok) throw new Error(result.error||'Save failed.');
+    status.textContent='✓ '+result.message;
+   }catch(e){status.textContent='Error: '+e.message;}
+   finally{button.disabled=false;button.textContent='SAVE SUGGESTIONS SETTINGS';}
+  });
+ }catch(e){content.innerHTML='<div class="section">Error: '+escapeHTML(e.message)+'</div>';}
+}
+
+
+async function renderServerStats(){
+ const content=document.getElementById('content');
+ const selected=document.getElementById('serverSelect');
+ const guildId=selected.value;
+ const server=selected.options[selected.selectedIndex]?.text||'No server selected';
+ if(!guildId){content.innerHTML='<div class="section">Please select a server first.</div>';return;}
+ content.innerHTML='<div class="section">Loading Server Stats...</div>';
+ try{
+  const response=await fetch('/api/server-stats?guildId='+encodeURIComponent(guildId));
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error||'Could not load settings.');
+  content.innerHTML=`
+   <div class="section">
+    <h2>📊 Server Stats Settings</h2>
+    <p class="muted">Selected server: ${escapeHTML(server)}</p>
+    <label><input id="ssEnabled" type="checkbox" ${data.enabled?'checked':''}> Enable Server Stats</label>
+   </div>
+   <div class="section">
+    <h3>Stats Category</h3>
+    <label>Category Name</label>
+    <input id="ssCategory" maxlength="80" value="${escapeHTML(data.categoryName)}">
+   </div>
+   <div class="section">
+    <h3>Counter Names</h3>
+    <label>Total Members Counter</label>
+    <input id="ssMembers" maxlength="80" value="${escapeHTML(data.memberLabel)}">
+    <label>Bots Counter</label>
+    <input id="ssBots" maxlength="80" value="${escapeHTML(data.botLabel)}">
+    <label>Online Members Counter</label>
+    <input id="ssOnline" maxlength="80" value="${escapeHTML(data.onlineLabel)}">
+    <label>Voice Members Counter</label>
+    <input id="ssVoice" maxlength="80" value="${escapeHTML(data.voiceLabel)}">
+   </div>
+   <div class="section">
+    <h3>Update Settings</h3>
+    <label>Update Interval (minutes)</label>
+    <input id="ssInterval" type="number" min="1" max="60" value="${data.updateInterval}">
+   </div>
+   <div class="section">
+    <button id="ssSave" class="primary">SAVE SERVER STATS</button>
+    <p id="ssStatus" class="muted"></p>
+   </div>
+   <div class="section">
+    <p class="muted">These settings are saved per server. Creating counter channels and automatically updating live counts require bot integration.</p>
+   </div>`;
+  document.getElementById('ssSave').addEventListener('click',async()=>{
+   const button=document.getElementById('ssSave');
+   const status=document.getElementById('ssStatus');
+   button.disabled=true;button.textContent='SAVING...';
+   try{
+    const r=await fetch('/api/server-stats',{
+     method:'POST',headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({
+      guildId,
+      enabled:document.getElementById('ssEnabled').checked,
+      categoryName:document.getElementById('ssCategory').value,
+      memberLabel:document.getElementById('ssMembers').value,
+      botLabel:document.getElementById('ssBots').value,
+      onlineLabel:document.getElementById('ssOnline').value,
+      voiceLabel:document.getElementById('ssVoice').value,
+      updateInterval:Number(document.getElementById('ssInterval').value)
+     })
+    });
+    const result=await r.json();
+    if(!r.ok) throw new Error(result.error||'Save failed.');
+    status.textContent='✓ '+result.message;
+   }catch(e){status.textContent='Error: '+e.message;}
+   finally{button.disabled=false;button.textContent='SAVE SERVER STATS';}
+  });
+ }catch(e){content.innerHTML='<div class="section">Error: '+escapeHTML(e.message)+'</div>';}
 }
 
 async function renderPremium(){
@@ -691,17 +1966,26 @@ async function renderModeration(page){
     <div class="section">
      <h2>🛡️ Moderation Logs</h2>
      <p class="muted">Choose where moderation activity should be recorded.</p>
+     <label class="setting-toggle">
+      <span><strong>Moderation Logs</strong><small>Enable or disable moderation log recording</small></span>
+      <span class="switch"><input id="modLogsEnabled" type="checkbox" ${data.modlogs?'checked':''}><span class="switch-slider"></span></span>
+     </label>
      <label>Moderation Log Channel</label>
-     <select id="modLogChannel">
+     <select id="modLogChannel" ${data.modlogs?'':'disabled'}>
       <option value="">Disabled</option>${options}
      </select>
     </div>
     <div class="section">
      <h2>Moderation Commands</h2>
-     <p class="muted">Available permission-protected bot commands:</p>
-     <p>/warn · /warnings · /clearwarns</p>
-     <p>/mute · /unmute · /kick · /ban · /unban</p>
-    </div>
+        <p class="muted">Enable or disable individual commands for this server. Discord permissions still apply.</p>
+        <div class="moderation-command-grid">
+          ${["warn","warnings","clearwarns","mute","unmute","kick","ban","unban"].map(name => `
+            <label class="setting-toggle">
+              <span><strong>/${name}</strong><small>Allow this command</small></span>
+              <span class="switch"><input id="modCmd_${name}" type="checkbox" ${data.moderationCommands?.[name] !== false ? 'checked' : ''}><span class="switch-slider"></span></span>
+            </label>
+          `).join('')}
+        </div></div>
     <div class="section">
      <button id="saveModeration" class="primary">SAVE MODERATION SETTINGS</button>
      <p id="moderationStatus" class="muted"></p>
@@ -711,9 +1995,9 @@ async function renderModeration(page){
     <div class="section">
      <h2>⚙️ AutoMod Protection</h2>
      <p class="muted">Control automatic spam detection.</p>
-     <label style="display:flex;align-items:center;gap:10px;margin:15px 0;">
-      <input id="autoModEnabled" type="checkbox" ${data.automodEnabled?'checked':''}>
-      Enable AutoMod
+     <label class="setting-toggle">
+      <span><strong>Enable AutoMod</strong><small>Automatically detect repeated and spam messages</small></span>
+      <span class="switch"><input id="autoModEnabled" type="checkbox" ${data.automodEnabled?'checked':''}><span class="switch-slider"></span></span>
      </label>
      <label>Spam Message Limit</label>
      <select id="spamLimit">
@@ -729,6 +2013,14 @@ async function renderModeration(page){
     </div>`;
   }
 
+  const modLogsToggle=document.getElementById('modLogsEnabled');
+  if(modLogsToggle){
+   const channelSelect=document.getElementById('modLogChannel');
+   modLogsToggle.addEventListener('change',()=>{
+    channelSelect.disabled=!modLogsToggle.checked;
+   });
+  }
+
   document.getElementById('saveModeration').addEventListener('click',async()=>{
    const button=document.getElementById('saveModeration');
    const status=document.getElementById('moderationStatus');
@@ -738,8 +2030,20 @@ async function renderModeration(page){
 
    try{
     const body={guildId};
+      const commandNames=["warn","warnings","clearwarns","mute","unmute","kick","ban","unban"];
+      body.moderationCommands = page==='Moderation'
+        ? Object.fromEntries(commandNames.map(name => [
+            name, document.getElementById('modCmd_'+name).checked
+          ]))
+        : data.moderationCommands;
     if(page==='Moderation'){
-     body.modlogs=document.getElementById('modLogChannel').value;
+     const logsEnabled=document.getElementById('modLogsEnabled').checked;
+     const selectedChannel=document.getElementById('modLogChannel').value;
+     if(logsEnabled && !selectedChannel){
+      status.textContent='Please select a log channel first.';
+      return;
+     }
+     body.modlogs=logsEnabled?selectedChannel:'';
      body.automodEnabled=data.automodEnabled;
      body.spamLimit=data.spamLimit;
     }else{
@@ -812,8 +2116,21 @@ async function renderWelcome(){
     <p class="muted">Variables: {user}, {username}, {server}, {memberCount}</p>
    </div>
    <div class="section">
+    <h2>🎟️ Invite Tracker</h2>
+    <p class="muted">Choose which invite details this server displays in Welcome messages.</p>
+    <label><input type="checkbox" id="inviteTrackerEnabled"> Enable Invite Tracker</label>
+    <br><br>
+    <label><input type="checkbox" id="trackTotalInvites"> Show Total Invites</label>
+    <br><br>
+    <label><input type="checkbox" id="trackActiveInvites"> Show Active Invites</label>
+    <br><br>
+    <label><input type="checkbox" id="showInviterName"> Show Inviter Name</label>
+   </div>
+   <div class="section">
     <h2>👑 VIP Welcome Banner Studio</h2>
     <p class="muted">Upload your own welcome banner. PNG, JPG or WEBP · Max 2 MB.</p>
+    <label for="bannerColor">Embed Accent Color</label>
+    <input type="color" id="bannerColor" value="${escapeHTML(data.bannerColor || '#171722')}" style="width:100%;height:44px;margin:8px 0 16px;background:#101019;border:1px solid #393950;border-radius:9px">
     <input type="file" id="welcomeBannerFile" accept="image/png,image/jpeg,image/webp"
      style="width:100%;padding:12px;background:#101019;color:white;border:1px solid #393950;border-radius:9px">
     <div id="welcomeBannerPreview" style="margin-top:15px;border:1px solid #393950;border-radius:12px;overflow:hidden;background:#101019;min-height:100px;display:grid;place-items:center">
@@ -833,6 +2150,10 @@ async function renderWelcome(){
 
   document.getElementById('welcomeChannel').value=data.welcome;
   document.getElementById('leaveChannel').value=data.leave;
+  document.getElementById('inviteTrackerEnabled').checked=data.inviteTrackerEnabled === true;
+  document.getElementById('trackTotalInvites').checked=data.trackTotalInvites !== false;
+  document.getElementById('trackActiveInvites').checked=data.trackActiveInvites !== false;
+  document.getElementById('showInviterName').checked=data.showInviterName !== false;
 
   const preview=(template)=>String(template)
    .replace(/\{user\}/g,'@NewMember')
@@ -903,6 +2224,14 @@ async function renderWelcome(){
     const result = await response.json();
     if(!response.ok) throw new Error(result.error || 'Upload failed.');
     status.textContent='✓ Banner uploaded and saved!';
+      if(result.banner){
+        bannerPreview.innerHTML='';
+        const img=document.createElement('img');
+        img.src=result.banner;
+        img.alt='Saved welcome banner';
+        img.style.cssText='width:100%;display:block';
+        bannerPreview.appendChild(img);
+      }
     bannerFile.value='';
    }catch(error){
     status.textContent='Error: '+error.message;
@@ -928,7 +2257,13 @@ async function renderWelcome(){
       welcome:document.getElementById('welcomeChannel').value,
       leave:document.getElementById('leaveChannel').value,
       welcomeMessage:document.getElementById('welcomeMessage').value,
-      leaveMessage:document.getElementById('leaveMessage').value
+      leaveMessage:document.getElementById('leaveMessage').value,
+      inviteTrackerEnabled:document.getElementById('inviteTrackerEnabled').checked,
+      trackTotalInvites:document.getElementById('trackTotalInvites').checked,
+      trackActiveInvites:document.getElementById('trackActiveInvites').checked,
+      showInviterName:document.getElementById('showInviterName').checked,
+        bannerColor:document.getElementById('bannerColor').value,
+        bannerTextColor:data.bannerTextColor || '#ffffff'
      })
     });
     const saved=await result.json();
@@ -971,6 +2306,25 @@ async function logout(){
  localStorage.removeItem('hrGodSelectedGuild');
  localStorage.removeItem('hrGodSelectedGuildName');
  location.reload();
+}
+
+
+// Handle Android/browser Back button safely
+if(!window.__hrGodBackHandler){
+ window.__hrGodBackHandler=true;
+ history.pushState({hrGodDashboard:true},"",location.href);
+ window.addEventListener("popstate",()=>{
+  const menu=document.getElementById("sideMenu");
+  if(menu && menu.classList.contains("open")){
+   menu.classList.remove("open");
+   document.getElementById("menuToggle").setAttribute("aria-expanded","false");
+   history.pushState({hrGodDashboard:true},"",location.href);
+   return;
+  }
+  if(!window.confirm("Do you want to leave the Dashboard?")){
+   history.pushState({hrGodDashboard:true},"",location.href);
+  }
+ });
 }
 
 loadDashboard();
