@@ -92,7 +92,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .sidebar{
  width:250px;background:linear-gradient(180deg,#111729f5,#0d1220f8);
  border-right:1px solid #29314b;padding:20px 15px;
- box-shadow:12px 0 40px #0003;z-index:20;backdrop-filter:blur(18px)
+ box-shadow:12px 0 40px #0003;z-index:20;backdrop-filter:none
 }
 .brand{font-size:21px;letter-spacing:1.5px}
 .brand-logo img{border:2px solid #9b7bff;box-shadow:0 0 18px #8b5cf655}
@@ -350,6 +350,123 @@ button:active{transform:scale(.98)}
   }
 }
 
+
+
+/* HR GOD TOP NAVIGATION REDESIGN */
+.topbar{
+ display:flex;align-items:center;gap:18px;
+ min-height:72px;padding:10px 24px;
+ background:#171e2c;border-bottom:1px solid #35415a;
+ position:sticky;top:0;z-index:90;
+}
+.topbar-brand{font-size:20px;font-weight:850;white-space:nowrap}
+.topbar-brand img{width:39px;height:39px}
+.topbar-links{display:flex;align-items:center;gap:9px;margin-left:auto}
+.topbar-links .nav{
+ width:44px;height:44px;padding:0;margin:0;
+ display:grid;place-items:center;text-align:center;
+ font-size:19px;border-radius:12px;
+}
+.topbar .menu-toggle{
+ display:grid;place-items:center;flex-shrink:0;
+ width:44px;height:44px;font-size:24px;
+}
+@media(min-width:701px){
+ .topbar{margin-left:250px}
+ .topbar .menu-toggle{display:none}
+}
+@media(max-width:700px){
+ .topbar{margin:0;padding:10px 13px;gap:11px}
+ .topbar-brand{font-size:16px;gap:7px}
+ .topbar-brand img{width:34px;height:34px}
+ .topbar-links{gap:3px}
+ .topbar-links .nav{width:34px;height:38px;font-size:15px}
+ .sidebar{
+  width:100%;position:relative;padding:0;
+  border:0;box-shadow:none;background:transparent;
+ }
+ .sidebar .brand-row{display:none}
+ .sidebar>.server{display:block;margin:10px 12px}
+ .side-menu{
+  display:none!important;position:fixed!important;
+  top:70px;left:10px;right:10px;width:auto;
+  max-height:calc(100vh - 85px);overflow-y:auto;
+  padding:15px!important;margin:0!important;
+  background:#111a2d;border:1px solid #394766;
+  border-radius:15px;z-index:110;
+  box-shadow:0 15px 45px #000b;
+ }
+ .side-menu.open{display:block!important}
+ .side-menu .nav{display:block;width:100%;text-align:left}
+ .main{margin:0;padding:18px 14px}
+}
+
+
+/* FIX: FLOATING HAMBURGER MENU */
+@media(max-width:700px){
+ .sidebar .side-menu{
+  position:fixed!important;
+  top:82px!important;
+  left:12px!important;
+  right:12px!important;
+  width:auto!important;
+  max-height:calc(100dvh - 100px)!important;
+  overflow-y:auto!important;
+  z-index:99999!important;
+  margin:0!important;
+ }
+ .sidebar .side-menu:not(.open){
+  display:none!important;
+ }
+ .sidebar .side-menu.open{
+  display:block!important;
+ }
+}
+
+
+/* HR GOD LEFT SIDE DRAWER */
+@media(max-width:700px){
+ .sidebar{
+  overflow:visible!important;
+ }
+ .sidebar .side-menu{
+  position:fixed!important;
+  top:0!important;
+  bottom:0!important;
+  left:0!important;
+  right:auto!important;
+  width:min(290px,85vw)!important;
+  max-height:100dvh!important;
+  height:100dvh!important;
+  overflow-y:auto!important;
+  margin:0!important;
+  padding:24px 15px!important;
+  border-radius:0 18px 18px 0!important;
+  background:#111a2d!important;
+  z-index:200!important;
+  box-shadow:12px 0 40px #000b!important;
+  display:none!important;
+ }
+ .sidebar .side-menu.open{
+  display:block!important;
+ }
+}
+
+
+/* SIMPLE DRAWER OVERLAY - NO BLUR */
+@media(max-width:700px){
+ .sidebar{z-index:200!important}
+ #drawerOverlay{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.60);
+  z-index:150;
+ }
+ #drawerOverlay.open{display:block}
+ .sidebar .side-menu.open{z-index:200!important;pointer-events:auto!important}
+}
+
 </style>
 </head>
 <body>
@@ -364,10 +481,24 @@ button:active{transform:scale(.98)}
 </div>
 
 <div id="app">
+ <header class="topbar">
+  <button class="menu-toggle" id="menuToggle" aria-label="Open settings menu" aria-expanded="false">☰</button>
+  <div class="topbar-brand brand-logo">
+   <img data-bot-avatar alt="Bot DP">
+   <span data-bot-name>HR GOD</span>
+  </div>
+  <nav class="topbar-links">
+   <button class="nav active" data-page="Overview" title="Overview">⌂</button>
+   <button class="nav" data-page="Moderation" title="Moderation">🛡</button>
+   <button class="nav" data-page="Announcements" title="Announcements">▤</button>
+   <button class="nav" data-page="Settings" title="Settings">⚙</button>
+   <button class="nav" data-page="Premium" title="Premium">👑</button>
+  </nav>
+ </header>
+ <div id="drawerOverlay"></div>
  <aside class="sidebar">
   <div class="brand-row">
    <div class="brand brand-logo"><img data-bot-avatar alt="Bot DP"><span data-bot-name>HR GOD</span></div>
-   <button class="menu-toggle" id="menuToggle" aria-label="Open settings menu" aria-expanded="false">⋮</button>
   </div>
   <div class="server">
    <small class="muted">SELECT SERVER</small>
@@ -1673,7 +1804,7 @@ async function renderPremium(){
 
    <div class="section">
     <h2>✦ Choose Your Plan</h2>
-    <div class="item"><h3>30 Days</h3><h2>₹79</h2><p class="muted">One month Premium access</p>
+    <div class="item"><h3>30 Days</h3><h2>₹99</h2><p class="muted">One month Premium access</p>
      ${data.isOwner?'<button class="primary planButton" data-days="30">SELECT 30 DAYS</button>':''}
     </div>
     <div class="item"><h3>90 Days</h3><h2>₹199</h2><p class="muted">Three months Premium access</p>
@@ -1682,15 +1813,7 @@ async function renderPremium(){
     <div class="item" style="border:1px solid #7652b5"><h3>365 Days</h3><h2>₹699</h2><p class="muted">One year Premium access</p>
      ${data.isOwner?'<button class="primary planButton" data-days="365">SELECT 365 DAYS</button>':''}
     </div>
-    <p class="muted">Choose a plan, then scan this QR using PhonePe.</p>
-   </div>
-
-   <div class="section" style="text-align:center">
-    <h2>📱 Scan & Pay with PhonePe</h2>
-    <img src="/phonepe-qr.jpg" alt="PhonePe Payment QR"
-     style="width:100%;max-width:280px;border-radius:14px;background:white;padding:10px">
-    <p class="muted">Scan the same QR for all three Premium plans.</p>
-    <p class="muted">Premium activation happens only after payment verification.</p>
+    <p class="muted">Choose a plan and pay securely using PhonePe.</p>
    </div>
 
    ${data.isOwner ? `
@@ -1817,22 +1940,23 @@ async function renderPremium(){
    button.addEventListener('click',()=>{
     const days = Number(button.dataset.days);
     const plans = {
-     30: {name:'30 Days', price:'₹79'},
+     30: {name:'30 Days', price:'₹99'},
      90: {name:'90 Days', price:'₹199'},
      365: {name:'365 Days', price:'₹699'}
     };
     const plan = plans[days];
     if(!plan) return;
+    const amount = {30:99,90:199,365:699}[days];
+    const upiLink = 'upi://pay?pa=604303648@ibl&pn=NURAISA%20PERWEEN&am=' + amount + '&cu=INR&tn=' + encodeURIComponent('HR GOD BOT ' + plan.name);
 
     content.innerHTML = `
      <div class="section" style="text-align:center">
       <h2>👑 HR GOD PREMIUM PAYMENT</h2>
       <h3>${plan.name} Plan</h3>
       <h1>${plan.price}</h1>
-      <p class="muted">Scan this QR using PhonePe.</p>
-      <img src="/phonepe-qr.jpg" alt="PhonePe Payment QR"
-       style="width:100%;max-width:280px;border-radius:14px;background:white;padding:10px">
-      <p class="muted">Premium activates only after payment verification.</p>
+      <p class="muted">Pay directly using PhonePe.</p>
+<button id="openPhonePe" class="primary" style="width:100%">OPEN PHONEPE TO PAY</button>
+<p class="muted">After payment, return here and submit your transaction reference for verification.</p>
 
       <div style="text-align:left;margin-top:20px">
        <label for="premiumUtr">Transaction ID / UTR</label>
@@ -1851,6 +1975,10 @@ async function renderPremium(){
 
     document.getElementById('backToPlans').addEventListener('click',()=>{
      renderPremium();
+    });
+
+    document.getElementById('openPhonePe').addEventListener('click',()=>{
+     window.location.href = upiLink;
     });
 
     document.getElementById('submitPremiumRequest').addEventListener('click', async ()=>{
@@ -2290,6 +2418,7 @@ function escapeHTML(value){
 document.getElementById('menuToggle').addEventListener('click',()=>{
  const menu=document.getElementById('sideMenu');
  const opened=menu.classList.toggle('open');
+ if(opened){menu.scrollTop=0;menu.parentElement.scrollTop=0;}
  document.getElementById('menuToggle').setAttribute('aria-expanded',String(opened));
 });
 
@@ -2328,6 +2457,27 @@ if(!window.__hrGodBackHandler){
 }
 
 loadDashboard();
+
+const simpleOverlay=document.getElementById('drawerOverlay');
+const simpleMenu=document.getElementById('sideMenu');
+
+document.getElementById('menuToggle').addEventListener('click',()=>{
+ simpleOverlay.classList.toggle('open',simpleMenu.classList.contains('open'));
+});
+
+simpleOverlay.addEventListener('click',()=>{
+ simpleMenu.classList.remove('open');
+ simpleOverlay.classList.remove('open');
+ document.getElementById('menuToggle').setAttribute('aria-expanded','false');
+});
+
+document.querySelectorAll('.side-menu .nav[data-page]').forEach(b=>{
+ b.addEventListener('click',()=>{
+  simpleOverlay.classList.remove('open');
+ });
+});
+
 </script>
+
 </body>
 </html>

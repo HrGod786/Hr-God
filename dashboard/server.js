@@ -26,9 +26,13 @@ function allowedGuild(req, guildId) {
 }
 
 async function discordRequest(url) {
-  return fetch("https://discord.com/api/v10" + url, {
+  const response = await fetch("https://discord.com/api/v10" + url, {
     headers: { Authorization: "Bot " + BOT_TOKEN }
   });
+  if (!response.ok) {
+    console.error("Discord API error:", response.status, url, (await response.clone().text()).slice(0, 500));
+  }
+  return response;
 }
 
 const {
@@ -59,6 +63,10 @@ app.use(session({
 app.use(express.json({ limit: "3mb" }));
 
 app.get("/", (req, res) => res.sendFile(path.join(__dirname, "index.html")));
+
+app.get("/home", (req, res) => {
+  res.sendFile(path.join(__dirname, "home.html"));
+});
 
 app.use(express.static(__dirname));
 
@@ -1517,7 +1525,7 @@ app.post("/api/premium/request", (req, res) => {
   const planDays = Number(req.body.planDays);
   const utr = String(req.body.utr || "").trim();
 
-  const prices = { 30: 79, 90: 199, 365: 699 };
+  const prices = { 30: 99, 90: 199, 365: 699 };
 
   if (!req.session.user || !allowedGuild(req, guildId) || !guild?.owner) {
     return res.status(403).json({ error: "Only the server owner can submit a Premium request." });
@@ -1627,7 +1635,7 @@ app.post("/api/premium/review", (req, res) => {
 
     if (action === "approve") {
       const days = Number(request.planDays);
-      const prices = { 30: 79, 90: 199, 365: 699 };
+      const prices = { 30: 99, 90: 199, 365: 699 };
 
       if (!prices[days] || Number(request.amount) !== prices[days]) {
         return res.status(400).json({ error: "Plan details are invalid." });
