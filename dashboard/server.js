@@ -14,7 +14,7 @@ const {
 require("dotenv").config({ path: path.join(__dirname, "../.env"), override: true });
 
 if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL missing");
-const pgPool = new Pool({ connectionString: process.env.DATABASE_URL });
+const pgPool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } });
 const sessionStore = new PgSession({ pool: pgPool, tableName: "user_sessions", createTableIfMissing: true });
 
 const app = express();
