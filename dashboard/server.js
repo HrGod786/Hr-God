@@ -1020,7 +1020,7 @@ app.get("/api/welcome", async (req, res) => {
       .filter(c => c.type === 0 || c.type === 5)
       .map(c => ({ id: c.id, name: c.name }));
 
-    const config = readSettings()[guildId] || {};
+    const config = await getGuildSettings(guildId) || {};
     res.json({
       channels,
       welcome: config.welcome || "",
@@ -1172,25 +1172,23 @@ app.post("/api/welcome", async (req, res) => {
       return res.status(400).json({ error: "Choose valid text channels for this server." });
     }
 
-    const settings = readSettings();
-    settings[guildId] = settings[guildId] || {};
-    Object.assign(settings[guildId], {
-      welcome: welcome || "",
-      leave: leave || "",
-      welcomeMessage,
-      leaveMessage,
-      ...(leaveBannerUrl ? { leaveBannerUrl } : {}),
-      inviteTrackerEnabled,
-      trackTotalInvites,
-      trackActiveInvites,
-      showInviterName,
-      bannerColor: /^#[0-9a-fA-F]{6}$/.test(req.body.bannerColor) ? req.body.bannerColor : "#171722",
-      bannerTextColor: /^#[0-9a-fA-F]{6}$/.test(req.body.bannerTextColor) ? req.body.bannerTextColor : "#ffffff"
+    await updateGuildSettingsAtomic(guildId, current => {
+      const settings = current || {};
+      Object.assign(settings, {
+        welcome: welcome || "",
+        leave: leave || "",
+        welcomeMessage,
+        leaveMessage,
+        ...(leaveBannerUrl ? { leaveBannerUrl } : {}),
+        inviteTrackerEnabled,
+        trackTotalInvites,
+        trackActiveInvites,
+        showInviterName,
+        bannerColor: /^#[0-9a-fA-F]{6}$/.test(req.body.bannerColor) ? req.body.bannerColor : "#171722",
+        bannerTextColor: /^#[0-9a-fA-F]{6}$/.test(req.body.bannerTextColor) ? req.body.bannerTextColor : "#ffffff"
+      });
+      return settings;
     });
-
-    const tempFile = SETTINGS_FILE + ".tmp";
-    fs.writeFileSync(tempFile, JSON.stringify(settings, null, 2));
-    fs.renameSync(tempFile, SETTINGS_FILE);
 
     res.json({ success: true, message: "Welcome and Leave settings saved." });
   } catch (error) {
