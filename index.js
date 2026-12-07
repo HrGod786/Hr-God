@@ -194,7 +194,14 @@ function startAnnouncementScheduler() {
 let announcementSchedulerRunning = false;
 
 const inviteCache = new Map();
+const inviteTrackingUnavailable = new Set();
 const levelingCooldowns = new Map();
+
+function isInviteAccessError(error) {
+  return error?.code === 50013 ||
+    error?.code === 50001 ||
+    /missing permissions|missing access|50013|50001/i.test(error?.message || "");
+}
 
 function getInviteTracker(guildId) {
   settings[guildId] ||= {};
@@ -216,13 +223,24 @@ async function refreshGuildInvites(guild) {
         inviterId: invite.inviter?.id || null
       }]))
     );
+    inviteTrackingUnavailable.delete(guild.id);
     console.log(`Invite cache ready: ${guild.name}`);
+    return true;
   } catch (error) {
-    console.log(`Invite cache error (${guild.name}):`, error.message);
+    if (isInviteAccessError(error)) {
+      inviteTrackingUnavailable.add(guild.id);
+      inviteCache.delete(guild.id);
+      console.log(`Invite tracking unavailable in ${guild.name}. Other bot features will continue normally.`);
+    } else {
+      console.log(`Invite cache error (${guild.name}):`, error.message);
+    }
+    return false;
   }
 }
 
 async function detectUsedInvite(guild) {
+  if (inviteTrackingUnavailable.has(guild.id)) return null;
+
   try {
     const previous = inviteCache.get(guild.id) || new Map();
     const currentInvites = await guild.invites.fetch();
@@ -246,7 +264,13 @@ async function detectUsedInvite(guild) {
 
     return usedInvite;
   } catch (error) {
-    console.log(`Invite detection error (${guild.name}):`, error.message);
+    if (isInviteAccessError(error)) {
+      inviteTrackingUnavailable.add(guild.id);
+      inviteCache.delete(guild.id);
+      console.log(`Invite tracking unavailable in ${guild.name}. Other bot features will continue normally.`);
+    } else {
+      console.log(`Invite detection error (${guild.name}):`, error.message);
+    }
     return null;
   }
 }
