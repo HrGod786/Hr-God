@@ -467,6 +467,881 @@ button:active{transform:scale(.98)}
  .sidebar .side-menu.open{z-index:200!important;pointer-events:auto!important}
 }
 
+
+/* Premium payment UPI button alignment */
+.payment-app-grid {
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ gap: 16px;
+ margin: 20px 0;
+ align-items: stretch;
+}
+.payment-app-grid .primary {
+ width: 100%;
+ height: 76px;
+ min-width: 0;
+ margin: 0;
+ padding: 10px 8px;
+ box-sizing: border-box;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ text-align: center;
+ line-height: 1.25;
+}
+
+
+/* PREMIUM EXEMPT PICKERS */
+.pm-exempt-section{
+ background:linear-gradient(145deg,#211a3a,#111728 75%)!important;
+ border-color:#655092!important;
+ box-shadow:0 14px 36px #0003!important;
+}
+.pm-exempt-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:16px;
+ margin-top:18px;
+}
+.pm-picker{
+ min-width:0;
+ padding:15px;
+ border:1px solid #453965;
+ border-radius:15px;
+ background:linear-gradient(160deg,#191b30,#101626);
+}
+.pm-picker-heading{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+ margin-bottom:13px;
+}
+.pm-picker-heading strong{display:block;color:#f1edff;font-size:14px}
+.pm-picker-heading small{display:block;color:#929bb8;font-size:11px;margin-top:4px}
+.pm-picker-icon{
+ display:inline-grid;
+ place-items:center;
+ width:31px;height:31px;
+ margin-right:9px;
+ vertical-align:middle;
+ border-radius:10px;
+ color:#e3d5ff;
+ background:linear-gradient(135deg,#7654c9,#394d91);
+}
+.pm-count{
+ flex-shrink:0;
+ padding:5px 9px;
+ border:1px solid #574780;
+ border-radius:20px;
+ color:#d7c5ff;
+ background:#30234c;
+ font-size:10px;
+ font-weight:750;
+}
+.pm-picker input.pm-search{
+ box-sizing:border-box;
+ width:100%!important;
+ margin:0 0 11px!important;
+ padding:11px 12px!important;
+ color:#f4f2ff!important;
+ background:#0b1120!important;
+ border:1px solid #343653!important;
+ border-radius:10px!important;
+}
+.pm-selected{
+ display:flex;
+ flex-wrap:wrap;
+ gap:7px;
+ min-height:38px;
+ align-content:flex-start;
+ padding:9px;
+ margin-bottom:11px;
+ border:1px dashed #454064;
+ border-radius:10px;
+ background:#111426;
+}
+.pm-chip{
+ max-width:100%;
+ padding:6px 9px;
+ border:1px solid #6951a0;
+ border-radius:8px;
+ color:#e5d8ff;
+ background:linear-gradient(120deg,#49346e,#29345e);
+ font-size:11px;
+ overflow-wrap:anywhere;
+ cursor:pointer;
+}
+.pm-empty{align-self:center;color:#77819d;font-size:11px}
+.pm-options{
+ display:flex;
+ flex-direction:column;
+ gap:6px;
+ max-height:220px;
+ overflow-y:auto;
+ padding-right:3px;
+}
+.pm-option{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ width:100%;
+ padding:10px 11px;
+ border:1px solid #2c3550;
+ border-radius:9px;
+ color:#cbd3e9;
+ background:#151d30;
+ text-align:left;
+ font-size:12px;
+ cursor:pointer;
+}
+.pm-option:hover{border-color:#7662b4;background:#202744}
+.pm-option.is-selected{
+ color:#eee5ff;
+ border-color:#7557b5;
+ background:linear-gradient(100deg,#382953,#202b4c);
+}
+.pm-option-mark{
+ display:grid;
+ place-items:center;
+ flex-shrink:0;
+ width:21px;height:21px;
+ border-radius:7px;
+ color:#aab4d0;
+ background:#29334d;
+ font-weight:800;
+}
+.pm-option.is-selected .pm-option-mark{
+ color:white;
+ background:linear-gradient(135deg,#8760d4,#536bd0);
+}
+.pm-no-results{padding:16px 8px;color:#8791aa;text-align:center;font-size:12px}
+.pm-picker-note{margin-top:14px!important;color:#b7a5dc!important;font-size:11px!important}
+@media(max-width:700px){
+ .pm-exempt-grid{grid-template-columns:1fr;gap:12px}
+ .pm-picker{padding:13px}
+ .pm-options{max-height:190px}
+}
+
+
+/* HR GOD PREMIUM PROFILE UPGRADE */
+:root {
+ --purple:#9565ff;
+ --blue:#5578ff;
+ --panel-glass:rgba(20,25,44,.88);
+}
+body {
+ background:
+ radial-gradient(ellipse at 70% 0%,rgba(117,70,220,.19),transparent 42%),
+ radial-gradient(ellipse at 0% 80%,rgba(55,91,190,.10),transparent 35%),
+ #090b14 !important;
+}
+.sidebar {
+ background:linear-gradient(180deg,#11172b,#0b1020) !important;
+ border-right:1px solid #343052 !important;
+}
+.brand-logo img {
+ width:43px;height:43px;
+ border-radius:15px !important;
+ border:2px solid #a47aff !important;
+ box-shadow:0 0 22px #8754ff66;
+}
+.card,.section {
+ background:linear-gradient(145deg,rgba(25,30,51,.97),rgba(15,20,36,.97)) !important;
+ border:1px solid #303653 !important;
+ border-radius:17px !important;
+ box-shadow:0 12px 35px #0003;
+ transition:transform .2s,border-color .2s,box-shadow .2s;
+}
+.card:hover {
+ transform:translateY(-3px);
+ border-color:#795bc0 !important;
+ box-shadow:0 14px 35px #6946c52b;
+}
+.cards {gap:18px !important}
+.card h2 {font-size:29px !important;color:#eee7ff}
+.nav {transition:.2s !important}
+.nav:hover,.nav.active {
+ background:linear-gradient(100deg,#48316f,#26345d) !important;
+ color:#fff !important;
+}
+.primary {
+ background:linear-gradient(110deg,#9258f5,#526ff5) !important;
+}
+.hero-profile {
+ position:relative;
+ display:flex;
+ align-items:center;
+ gap:22px;
+ flex-wrap:wrap;
+ overflow:hidden;
+ padding:27px !important;
+ margin:5px 0 22px !important;
+ background:
+ radial-gradient(ellipse at 90% 10%,#7650bb55,transparent 48%),
+ linear-gradient(120deg,#201a3a,#151e37 65%,#11172b) !important;
+ border:1px solid #7756b5 !important;
+ box-shadow:0 15px 45px #0005,0 0 30px #8855ee18 !important;
+}
+.hero-profile:after {
+ content:"";
+ position:absolute;
+ width:180px;height:180px;
+ right:-65px;bottom:-110px;
+ border:1px solid #b18bff44;
+ border-radius:50%;
+ box-shadow:0 0 0 18px #b18bff09,0 0 0 38px #b18bff07;
+ pointer-events:none;
+}
+.hero-avatar {
+ width:94px;height:94px;
+ border-radius:27px;
+ object-fit:cover;
+ border:3px solid #b18bff;
+ box-shadow:0 0 28px #9763ff77;
+ background:#25213c;
+}
+.hero-profile-info {min-width:180px;flex:1;z-index:1}
+.hero-kicker {
+ color:#b99aff;
+ font-size:11px;
+ font-weight:800;
+ letter-spacing:3px;
+}
+.hero-profile-info h2 {
+ font-size:27px;
+ margin:7px 0;
+ color:#fff;
+}
+.hero-status {
+ display:inline-flex;
+ align-items:center;
+ gap:7px;
+ padding:7px 11px;
+ border:1px solid #4d936d;
+ border-radius:30px;
+ background:#153a2b88;
+ color:#9af0b9;
+ font-size:11px;
+ font-weight:700;
+}
+.hero-status:before {
+ content:"";
+ width:7px;height:7px;
+ background:#50e18a;
+ border-radius:50%;
+ box-shadow:0 0 9px #50e18a;
+}
+.hero-caption {color:#a7afc9;font-size:12px;margin-top:10px}
+@media(max-width:700px) {
+ .hero-profile {padding:20px !important;gap:15px}
+ .hero-avatar {width:76px;height:76px;border-radius:22px}
+ .hero-profile-info h2 {font-size:22px}
+ .cards {gap:12px !important}
+}
+
+
+/* HR GOD PREMIUM SIDEBAR FINISH V2 */
+
+.sidebar {
+  background: linear-gradient(180deg, #11111b 0%, #151322 55%, #101019 100%) !important;
+  border-right: 1px solid rgba(155, 105, 255, .20) !important;
+  padding: 22px 15px !important;
+  scrollbar-width: thin;
+  scrollbar-color: #514078 transparent;
+}
+
+.sidebar .brand-row {
+  padding: 5px 8px 18px;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+  margin-bottom: 18px;
+}
+
+.sidebar .brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 19px;
+  font-weight: 850;
+  letter-spacing: .8px;
+  color: #fff;
+}
+
+.sidebar .brand img {
+  width: 43px;
+  height: 43px;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 2px solid #9865ff;
+  box-shadow: 0 0 18px rgba(142, 83, 255, .28);
+}
+
+.sidebar .server {
+  margin: 16px 0 22px !important;
+  padding: 15px !important;
+  border-radius: 15px !important;
+  background: linear-gradient(135deg, rgba(112,70,190,.19), rgba(35,29,57,.72)) !important;
+  border: 1px solid rgba(160,120,255,.22) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+}
+
+.sidebar .server small {
+  display: block;
+  color: #a99bc9 !important;
+  font-size: 10px !important;
+  font-weight: 800;
+  letter-spacing: 1.7px;
+}
+
+.sidebar #serverSelect {
+  width: 100%;
+  min-height: 43px;
+  margin-top: 11px !important;
+  padding: 10px 12px !important;
+  border-radius: 10px !important;
+  background: #171421 !important;
+  border: 1px solid rgba(170,130,255,.28) !important;
+  color: #f5f0ff !important;
+  font-size: 12px !important;
+  font-weight: 650;
+  outline: none;
+}
+
+.sidebar #serverSelect:focus {
+  border-color: #a77aff !important;
+  box-shadow: 0 0 0 3px rgba(151,99,255,.13);
+}
+
+.side-menu {
+  border-top: 1px solid rgba(255,255,255,.07) !important;
+  padding-top: 13px !important;
+}
+
+.side-menu .nav-title {
+  margin: 23px 10px 10px !important;
+  padding-left: 10px;
+  border-left: 2px solid #9865ff;
+  color: #a99acb !important;
+  font-size: 10px !important;
+  font-weight: 850;
+  letter-spacing: 1.8px;
+  line-height: 1.5;
+}
+
+.side-menu .nav {
+  display: flex !important;
+  align-items: center;
+  min-height: 43px;
+  width: 100%;
+  margin: 3px 0 !important;
+  padding: 11px 13px !important;
+  border: 1px solid transparent !important;
+  border-radius: 11px !important;
+  background: transparent !important;
+  color: #b9b5c8 !important;
+  text-align: left;
+  font-size: 12.5px !important;
+  font-weight: 650;
+  letter-spacing: .12px;
+  line-height: 1.45;
+  transition: background .2s ease, border-color .2s ease, color .2s ease, transform .2s ease !important;
+}
+
+.side-menu .nav:hover {
+  color: #fff !important;
+  background: rgba(139,96,220,.13) !important;
+  border-color: rgba(157,112,255,.16) !important;
+  transform: translateX(3px);
+}
+
+.side-menu .nav.active {
+  color: #fff !important;
+  background: linear-gradient(100deg, rgba(128,77,224,.32), rgba(91,58,155,.13)) !important;
+  border-color: rgba(169,126,255,.35) !important;
+  box-shadow: inset 3px 0 0 #a879ff, 0 5px 16px rgba(0,0,0,.12);
+}
+
+.side-menu .nav.logout {
+  margin-top: 19px !important;
+  color: #ff9aab !important;
+  background: rgba(255,83,112,.06) !important;
+  border-color: rgba(255,83,112,.13) !important;
+}
+
+.side-menu .nav.logout:hover {
+  background: rgba(255,83,112,.14) !important;
+  border-color: rgba(255,83,112,.3) !important;
+}
+
+@media (max-width: 700px) {
+  .sidebar {
+    padding: 13px 14px !important;
+  }
+
+  .sidebar .server {
+    margin: 12px 0 16px !important;
+  }
+
+  .side-menu .nav-title {
+    margin-top: 19px !important;
+  }
+
+  .side-menu .nav {
+    min-height: 42px;
+    font-size: 13px !important;
+  }
+}
+
+
+/* HR GOD GLOBAL SETTINGS PREMIUM FINISH */
+.gs-page{display:flex;flex-direction:column;gap:18px;max-width:1150px;margin:auto}
+.gs-hero{padding:24px!important;border:1px solid rgba(163,120,255,.25)!important;border-radius:18px!important;background:linear-gradient(120deg,rgba(111,67,190,.2),#191725)!important}
+.gs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.gs-card{min-width:0;padding:22px!important;border:1px solid rgba(155,125,210,.2)!important;border-radius:17px!important;background:linear-gradient(145deg,#1b1a29,#14131e)!important}
+.gs-card h3{margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.08);color:#e8dcff}
+.gs-field{margin:18px 0 22px;min-width:0}
+.gs-label{display:block;margin-bottom:10px;color:#e4dafa;font-size:13px;font-weight:750}
+.gs-multi,.gs-single{display:block;box-sizing:border-box;width:100%!important;max-width:100%;min-height:145px;padding:9px!important;border:1px solid rgba(163,125,230,.28)!important;border-radius:12px!important;background:#100f19!important;color:#eee8fa!important}
+.gs-multi option,.gs-single option{padding:8px}
+.gs-single{min-height:46px;margin:9px 0 15px}
+.gs-help{margin:8px 2px 0;color:#9690a8;font-size:11px;line-height:1.6}
+.gs-option{display:block!important;margin:13px 0!important;padding:13px;border:1px solid rgba(255,255,255,.08);border-radius:11px;background:rgba(255,255,255,.025);color:#ded8ed;font-size:12px;line-height:1.7}
+.gs-option input{width:17px;height:17px;margin-right:10px;vertical-align:middle;accent-color:#9b6aff}
+#gsGlobalSave{width:100%;min-height:48px;margin-top:18px;border:0!important;border-radius:12px!important;background:linear-gradient(100deg,#7545d4,#a05cff)!important;color:white!important;font-weight:850}
+.gs-note{padding:15px 19px!important;border:1px solid rgba(155,125,210,.14)!important;border-radius:12px!important;background:rgba(255,255,255,.025)!important}
+@media(max-width:760px){.gs-grid{grid-template-columns:minmax(0,1fr)}.gs-card{padding:17px!important}.gs-hero{padding:18px!important}}
+
+
+/* HR GOD TOPBAR ICON FINISH */
+.topbar .topbar-links {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+}
+
+.topbar .topbar-links .nav {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 44px !important;
+  width: 44px !important;
+  min-width: 44px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 1px solid rgba(170,130,255,.18) !important;
+  border-radius: 13px !important;
+  background: rgba(255,255,255,.035) !important;
+  color: #d8cafa !important;
+  font-size: 21px !important;
+  line-height: 1 !important;
+  text-align: center !important;
+  box-sizing: border-box !important;
+  transition: all .2s ease !important;
+}
+
+.topbar .topbar-links .nav:hover {
+  color: #fff !important;
+  background: rgba(139,96,220,.18) !important;
+  border-color: rgba(169,126,255,.5) !important;
+  transform: translateY(-2px);
+}
+
+.topbar .topbar-links .nav.active {
+  color: #fff !important;
+  background: linear-gradient(145deg, #7545d4, #9b65ed) !important;
+  border-color: rgba(194,160,255,.65) !important;
+  box-shadow: 0 4px 15px rgba(130,75,220,.3) !important;
+}
+
+@media (max-width: 700px) {
+  .topbar .topbar-links {
+    gap: 6px !important;
+  }
+
+  .topbar .topbar-links .nav {
+    flex-basis: 38px !important;
+    width: 38px !important;
+    min-width: 38px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    border-radius: 11px !important;
+    font-size: 19px !important;
+  }
+}
+
+
+/* HR GOD INNER PAGES PREMIUM TYPOGRAPHY */
+#content {
+  font-size: 14px !important;
+}
+
+#content h1 {
+  font-size: 25px !important;
+  font-weight: 850 !important;
+  letter-spacing: .3px;
+}
+
+#content h2 {
+  font-size: 21px !important;
+  font-weight: 800 !important;
+}
+
+#content h3 {
+  font-size: 17px !important;
+  font-weight: 750 !important;
+}
+
+#content h4 {
+  font-size: 15px !important;
+  font-weight: 750 !important;
+}
+
+#content p,
+#content label,
+#content small,
+#content .description,
+#content .subtitle,
+#content .hint,
+#content .muted {
+  font-size: 13.5px !important;
+  line-height: 1.65 !important;
+}
+
+#content input,
+#content select,
+#content textarea,
+#content button {
+  font-size: 14px !important;
+  font-weight: 650 !important;
+}
+
+#content button {
+  letter-spacing: .2px;
+}
+
+#content option {
+  font-size: 14px !important;
+}
+
+#content .section,
+#content .card {
+  line-height: 1.55;
+}
+
+
+/* HR GOD ELITE OVERVIEW REDESIGN */
+#content:has(.hero-profile) {
+  display:flex;
+  flex-direction:column;
+  gap:22px;
+}
+
+#content:has(.hero-profile) .hero-profile {
+  min-height:190px;
+  padding:34px !important;
+  gap:28px;
+  border-radius:24px !important;
+  border:1px solid rgba(172,133,255,.48) !important;
+  background:
+    radial-gradient(ellipse at 90% 5%,#925cff55,transparent 45%),
+    linear-gradient(120deg,#211638,#171d38 65%,#10182d) !important;
+  box-shadow:0 18px 50px #0006,0 0 35px #8955e522 !important;
+}
+
+#content:has(.hero-profile) .hero-avatar {
+  width:112px;
+  height:112px;
+  border-radius:30px;
+  border-width:3px;
+}
+
+#content:has(.hero-profile) .hero-kicker {
+  font-size:13px;
+  letter-spacing:3.5px;
+  font-weight:900;
+}
+
+#content:has(.hero-profile) .hero-profile-info h2 {
+  font-size:36px;
+  font-weight:900;
+  letter-spacing:.5px;
+  margin:12px 0;
+}
+
+#content:has(.hero-profile) .hero-status {
+  font-size:12px;
+  padding:9px 15px;
+  letter-spacing:1px;
+}
+
+#content:has(.hero-profile) .hero-caption {
+  font-size:15px;
+  line-height:1.7;
+  margin-top:13px;
+  color:#c2bdd8;
+}
+
+#content:has(.hero-profile) > .section:not(.hero-profile) {
+  padding:25px !important;
+  min-height:112px;
+  display:flex;
+  align-items:center;
+  gap:22px !important;
+  border-radius:20px !important;
+}
+
+#content:has(.hero-profile) > .section:not(.hero-profile) img {
+  width:82px !important;
+  height:82px !important;
+  border-radius:23px !important;
+  border:2px solid #9c75e9;
+  box-shadow:0 0 20px #8554d944;
+}
+
+#content:has(.hero-profile) > .section:not(.hero-profile) h2 {
+  font-size:24px;
+  font-weight:850;
+  margin:0 0 8px;
+  color:#f4edff;
+}
+
+#content:has(.hero-profile) > .section:not(.hero-profile) p {
+  font-size:14px;
+  line-height:1.6;
+}
+
+#content:has(.hero-profile) .cards {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:20px !important;
+}
+
+#content:has(.hero-profile) .cards .card {
+  min-height:155px;
+  padding:25px !important;
+  border-radius:21px !important;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:12px;
+  background:
+    radial-gradient(ellipse at 100% 0%,#8252bb22,transparent 60%),
+    linear-gradient(145deg,#202039,#141a2d) !important;
+  border:1px solid #51416e !important;
+}
+
+#content:has(.hero-profile) .cards .card small:first-child {
+  font-size:12px;
+  font-weight:850;
+  letter-spacing:1.6px;
+  color:#c0a5ff;
+}
+
+#content:has(.hero-profile) .cards .card h2 {
+  font-size:39px !important;
+  font-weight:900;
+  line-height:1.15;
+  margin:0;
+  color:#fff !important;
+}
+
+#content:has(.hero-profile) .cards .card small:last-child {
+  font-size:13px;
+  color:#aeb5ce;
+}
+
+#content:has(.hero-profile) > .section:last-child {
+  padding:27px !important;
+  border-radius:21px !important;
+}
+
+#content:has(.hero-profile) > .section:last-child h2 {
+  font-size:24px;
+  font-weight:850;
+  color:#eee5ff;
+}
+
+#content:has(.hero-profile) > .section:last-child p {
+  font-size:14px;
+  margin:10px 0 18px;
+}
+
+#content:has(.hero-profile) > .section:last-child .item {
+  font-size:14px;
+  padding:13px 15px;
+  margin-top:9px;
+  border-radius:12px;
+  background:#ffffff07;
+}
+
+@media(max-width:700px) {
+  #content:has(.hero-profile) {gap:15px}
+  #content:has(.hero-profile) .hero-profile {
+    padding:23px !important;
+    gap:17px;
+    min-height:unset;
+  }
+  #content:has(.hero-profile) .hero-avatar {
+    width:85px;
+    height:85px;
+    border-radius:23px;
+  }
+  #content:has(.hero-profile) .hero-profile-info h2 {
+    font-size:29px;
+  }
+  #content:has(.hero-profile) .hero-kicker {
+    font-size:10px;
+    letter-spacing:2px;
+  }
+  #content:has(.hero-profile) .hero-caption {
+    font-size:13px;
+  }
+  #content:has(.hero-profile) .cards {
+    grid-template-columns:1fr;
+    gap:13px !important;
+  }
+  #content:has(.hero-profile) .cards .card {
+    min-height:125px;
+    padding:22px !important;
+  }
+  #content:has(.hero-profile) .cards .card h2 {
+    font-size:35px !important;
+  }
+  #content:has(.hero-profile) > .section:not(.hero-profile) {
+    padding:19px !important;
+    gap:15px !important;
+  }
+  #content:has(.hero-profile) > .section:not(.hero-profile) h2 {
+    font-size:19px;
+  }
+}
+
+
+
+/* HR GOD ELITE MODERATION DESIGN - FINAL */
+
+#content:has(.moderation-command-grid) {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 18px !important;
+}
+
+#content:has(.moderation-command-grid) .section {
+  background: linear-gradient(145deg,#211b35,#111827) !important;
+  border: 1px solid #7652a8 !important;
+  border-radius: 20px !important;
+  padding: 25px !important;
+  margin: 0 !important;
+  box-shadow: 0 10px 30px #0006, 0 0 18px #8955ee18 !important;
+}
+
+#content:has(.moderation-command-grid) .section h2 {
+  color: #eadcff !important;
+  font-size: 23px !important;
+  font-weight: 900 !important;
+  border-bottom: 1px solid #493663 !important;
+  padding-bottom: 14px !important;
+}
+
+#content:has(.moderation-command-grid) .section p.muted {
+  color: #b8b1ce !important;
+  line-height: 1.7 !important;
+}
+
+#content:has(.moderation-command-grid) .setting-toggle {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 15px !important;
+  padding: 17px !important;
+  margin: 12px 0 !important;
+  border: 1px solid #51416e !important;
+  border-radius: 15px !important;
+  background: linear-gradient(120deg,#302344,#1b2034) !important;
+}
+
+#content:has(.moderation-command-grid) .setting-toggle strong {
+  color: #e4d1ff !important;
+  font-size: 16px !important;
+}
+
+#content:has(.moderation-command-grid) .setting-toggle small {
+  color: #aaa9c1 !important;
+  display: block !important;
+  margin-top: 6px !important;
+}
+
+#content:has(.moderation-command-grid) #modLogChannel {
+  width: 100% !important;
+  min-height: 50px !important;
+  background: #111827 !important;
+  color: white !important;
+  border: 1px solid #7652a8 !important;
+  border-radius: 12px !important;
+  padding: 12px !important;
+}
+
+#content:has(.moderation-command-grid) .moderation-command-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+  gap: 14px !important;
+  margin-top: 20px !important;
+}
+
+#content:has(.moderation-command-grid) .moderation-command-grid .setting-toggle {
+  margin: 0 !important;
+  min-height: 82px !important;
+  background: linear-gradient(140deg,#302344,#171d30) !important;
+  border: 1px solid #51416e !important;
+  transition: .2s ease !important;
+}
+
+#content:has(.moderation-command-grid) .moderation-command-grid .setting-toggle:active {
+  border-color: #b18aff !important;
+}
+
+#content:has(.moderation-command-grid) .moderation-command-grid strong {
+  color: #d5baff !important;
+  font-size: 17px !important;
+}
+
+#content:has(.moderation-command-grid) .switch {
+  flex-shrink: 0 !important;
+}
+
+#content:has(.moderation-command-grid) #saveModeration {
+  width: 100% !important;
+  min-height: 55px !important;
+  border-radius: 14px !important;
+  background: linear-gradient(100deg,#7040b5,#a05de8) !important;
+  font-weight: 900 !important;
+  box-shadow: 0 8px 24px #8955ee44 !important;
+}
+
+@media(max-width:700px) {
+  #content:has(.moderation-command-grid) .section {
+    padding: 18px !important;
+  }
+
+  #content:has(.moderation-command-grid) .moderation-command-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+    gap: 10px !important;
+  }
+
+  #content:has(.moderation-command-grid) .moderation-command-grid .setting-toggle {
+    min-height: 90px !important;
+    padding: 12px !important;
+  }
+
+  #content:has(.moderation-command-grid) .moderation-command-grid strong {
+    font-size: 14px !important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -514,6 +1389,8 @@ button:active{transform:scale(.98)}
    <button class="nav" data-page="Welcome">✦ Welcome & Leave</button>
    <button class="nav" data-page="Moderation">🛡 Moderation</button>
    <button class="nav" data-page="AutoMod">⚙ AutoMod</button>
+   <button class="nav" data-page="Bad Words Blocker">🚫 Bad Words Blocker</button>
+   <button class="nav" data-page="Premium Moderation">👑 Premium Moderation</button>
    <button class="nav" data-page="Reaction Roles">◎ Reaction Roles</button>
    <button class="nav" data-page="Announcements">✉ Announcements</button>
    <button class="nav" data-page="Logs">▤ Logs</button>
@@ -624,8 +1501,14 @@ function showPage(page){
   renderOverview();
  }else if(page==='Welcome'){
   renderWelcome();
- }else if(page==='Moderation' || page==='AutoMod'){
+ }else if(page==='Moderation'){
   renderModeration(page);
+ }else if(page==='AutoMod'){
+  renderAutoMod();
+ }else if(page==='Bad Words Blocker'){
+  renderBadWordsBlocker();
+ }else if(page==='Premium Moderation'){
+  renderPremiumModeration();
  }else if(page==='Reaction Roles'){
   renderReactionRoles();
  }else if(page==='Announcements'){
@@ -665,6 +1548,89 @@ function showPage(page){
 
 
 
+
+
+async function renderBadWordsBlocker(){
+ const content=document.getElementById('content');
+ const guildId=document.getElementById('serverSelect').value;
+
+ if(!guildId){
+  content.innerHTML='<div class="section">Please select a server first.</div>';
+  return;
+ }
+
+ content.innerHTML='<div class="section">Loading Bad Words settings...</div>';
+
+ try{
+  const response=await fetch('/api/bad-words?guildId='+encodeURIComponent(guildId));
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error||'Could not load settings.');
+
+  content.innerHTML=`
+   <div class="section" style="background:linear-gradient(135deg,#211638,#11111b);border:1px solid #7652b5">
+    <div style="font-size:30px">🚫</div>
+    <h2 style="margin:8px 0">Bad Words Blocker</h2>
+    <p class="muted">Block words or phrases chosen by your server team. Available on the Free plan.</p>
+    <span style="display:inline-block;padding:6px 12px;border-radius:18px;background:#17452e;color:#a8ffd0;font-weight:700">FREE FEATURE</span>
+   </div>
+
+   <div class="section">
+    <h3>⚙️ Protection Settings</h3>
+    <label style="display:flex;align-items:center;gap:10px;margin:12px 0">
+     <input id="badWordsEnabled" type="checkbox" ${data.enabled?'checked':''}>
+     <b>Enable Bad Words Protection</b>
+    </label>
+    <p class="muted">When enabled, matching messages are deleted and the member receives a short warning.</p>
+   </div>
+
+   <div class="section">
+    <h3>📝 Blocked Words & Phrases</h3>
+    <p class="muted">Enter one word or phrase per line. Maximum 100 entries, 60 characters each.</p>
+    <textarea id="badWordsList" rows="10" maxlength="6100"
+     placeholder="Add one blocked word per line..."
+     style="width:100%;box-sizing:border-box;resize:vertical">${escapeHTML((data.words||[]).join('\n'))}</textarea>
+    <p class="muted">Matching ignores letter case and checks word boundaries to reduce accidental matches.</p>
+    <button class="primary" id="saveBadWords">SAVE SETTINGS</button>
+    <p id="badWordsStatus" class="muted"></p>
+   </div>
+  `;
+
+  document.getElementById('saveBadWords').addEventListener('click',async()=>{
+   const button=document.getElementById('saveBadWords');
+   const status=document.getElementById('badWordsStatus');
+   const words=document.getElementById('badWordsList').value
+    .split(/\r?\n/).map(word=>word.trim()).filter(Boolean);
+   const enabled=document.getElementById('badWordsEnabled').checked;
+
+   if(words.length>100){
+    status.textContent='Maximum 100 words or phrases allowed.';
+    return;
+   }
+
+   button.disabled=true;
+   status.textContent='Saving settings...';
+
+   try{
+    const saveResponse=await fetch('/api/bad-words',{
+     method:'POST',
+     headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({guildId,enabled,words})
+    });
+    const result=await saveResponse.json();
+    if(!saveResponse.ok) throw new Error(result.error||'Save failed.');
+
+    document.getElementById('badWordsList').value=(result.words||[]).join('\n');
+    status.textContent='✅ Bad Words settings saved successfully.';
+   }catch(error){
+    status.textContent='❌ '+error.message;
+   }finally{
+    button.disabled=false;
+   }
+  });
+ }catch(error){
+  content.innerHTML='<div class="section">❌ '+escapeHTML(error.message)+'</div>';
+ }
+}
 
 async function renderReactionRoles(){
  const content=document.getElementById('content');
@@ -802,134 +1768,301 @@ async function renderReactionRoles(){
 }
 
 
+
 async function renderAnnouncements(){
- const content=document.getElementById('content');
- const guildId=document.getElementById('serverSelect').value;
+  const content=document.getElementById('content');
+  const guildId=document.getElementById('serverSelect').value;
 
- if(!guildId){
-  content.innerHTML='<div class="section">Please select a server first.</div>';
-  return;
- }
-
- content.innerHTML='<div class="section">Loading announcement channels...</div>';
-
- try{
-  const response=await fetch('/api/announcements?guildId='+encodeURIComponent(guildId));
-  const data=await response.json();
-  if(!response.ok) throw new Error(data.error||'Could not load channels.');
-
-  const channelOptions=data.channels.map(c=>
-   `<option value="${escapeHTML(c.id)}">#${escapeHTML(c.name)}</option>`
-  ).join('');
-
-  content.innerHTML=`
-   <div class="section">
-    <h2>✉ Create Announcement</h2>
-    <p class="muted">Send a professional announcement to your Discord server.</p>
-
-    <label>Announcement Channel</label>
-    <select id="annChannel" style="width:100%;padding:12px;margin:10px 0 20px;background:#101019;color:white;border:1px solid #333;border-radius:8px">
-     <option value="">Select channel</option>${channelOptions}
-    </select>
-
-    <label>Announcement Title</label>
-    <input id="annTitle" maxlength="256" placeholder="Enter announcement title"
-     style="width:100%;padding:12px;margin:10px 0 20px;background:#101019;color:white;border:1px solid #333;border-radius:8px">
-
-    <label>Announcement Message</label>
-    <textarea id="annMessage" maxlength="4000" rows="6" placeholder="Write your announcement here..."
-     style="width:100%;padding:12px;margin:10px 0 10px;background:#101019;color:white;border:1px solid #333;border-radius:8px;resize:vertical"></textarea>
-    <p class="muted"><span id="annCount">0</span>/4000 characters</p>
-
-    <label style="display:flex;align-items:center;gap:10px;margin:16px 0">
-     <input id="annEveryone" type="checkbox" style="width:18px;height:18px">
-     Ping @everyone
-    </label>
-    <p class="muted">Only enable this when the announcement is important. Discord channel permissions must allow the bot to mention everyone.</p>
-
-    <div class="item" style="margin:18px 0">
-     <h3>✦ Live Preview</h3>
-     <div style="background:#171722;padding:16px;border-radius:8px;border-left:4px solid #5865F2">
-      <p id="annPreviewPing" style="color:#f0b232;margin:0 0 8px"></p>
-      <h3 id="annPreviewTitle" style="margin:0 0 10px">Announcement Title</h3>
-      <p id="annPreviewMessage" style="white-space:pre-wrap;margin:0">Your announcement message will appear here.</p>
-      <p class="muted" style="margin:14px 0 0">HR GOD MARKET</p>
-     </div>
-    </div>
-
-    <button id="sendAnnouncement" class="primary">SEND ANNOUNCEMENT</button>
-    <p id="annStatus" class="muted"></p>
-   </div>`;
-
-  const title=document.getElementById('annTitle');
-  const message=document.getElementById('annMessage');
-  const everyone=document.getElementById('annEveryone');
-
-  function updateAnnouncementPreview(){
-   document.getElementById('annPreviewTitle').textContent=title.value||'Announcement Title';
-   document.getElementById('annPreviewMessage').textContent=message.value||'Your announcement message will appear here.';
-   document.getElementById('annPreviewPing').textContent=everyone.checked?'@everyone':'';
-   document.getElementById('annCount').textContent=message.value.length;
+  if(!guildId){
+    content.innerHTML='<div class="section">Please select a server first.</div>';
+    return;
   }
 
-  title.addEventListener('input',updateAnnouncementPreview);
-  message.addEventListener('input',updateAnnouncementPreview);
-  everyone.addEventListener('change',updateAnnouncementPreview);
+  content.innerHTML='<div class="section">Loading announcements...</div>';
 
-  document.getElementById('sendAnnouncement').addEventListener('click',async()=>{
-   const button=document.getElementById('sendAnnouncement');
-   const status=document.getElementById('annStatus');
-   const channelId=document.getElementById('annChannel').value;
-   const announcementTitle=title.value.trim();
-   const announcementMessage=message.value.trim();
+  try{
+    const response=await fetch('/api/announcements?guildId='+encodeURIComponent(guildId));
+    const data=await response.json();
+    if(!response.ok) throw new Error(data.error||'Could not load announcements.');
 
-   if(!channelId||!announcementTitle||!announcementMessage){
-    status.textContent='Please select a channel and fill in the title and message.';
-    return;
-   }
+    const channels=data.channels||[];
+    const announcements=data.announcements||[];
+    const channelOptions=channels.map(c=>
+      `<option value="${escapeHTML(c.id)}">#${escapeHTML(c.name)}</option>`
+    ).join('');
 
-   if(everyone.checked&&!confirm('This will ping everyone in the server. Continue?')){
-    return;
-   }
+    const pending=announcements.filter(a=>a.status==='pending');
+    const history=announcements.filter(a=>a.status!=='pending');
 
-   button.disabled=true;
-   button.textContent='SENDING...';
-   status.textContent='';
+    function channelName(id){
+      return channels.find(c=>c.id===id)?.name||'Unknown channel';
+    }
 
-   try{
-    const sendResponse=await fetch('/api/announcements',{
-     method:'POST',
-     headers:{'Content-Type':'application/json'},
-     body:JSON.stringify({
-      guildId,
-      channelId,
-      title:announcementTitle,
-      message:announcementMessage,
-      everyone:everyone.checked
-     })
+    function localDate(value){
+      if(!value) return 'Not scheduled';
+      const date=new Date(value);
+      return Number.isNaN(date.getTime())?'Invalid date':date.toLocaleString();
+    }
+
+    function localInputValue(value){
+      const date=new Date(value);
+      if(Number.isNaN(date.getTime())) return '';
+      return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);
+    }
+
+    const pendingHTML=pending.length?pending.map(a=>`
+      <div class="item" style="margin:12px 0;padding:14px">
+        <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+          <strong>${escapeHTML(a.title)}</strong>
+          <span class="muted">PENDING</span>
+        </div>
+        <p class="muted">#${escapeHTML(channelName(a.channelId))} · ${escapeHTML(localDate(a.scheduledAt))}</p>
+        <p style="white-space:pre-wrap">${escapeHTML(a.message)}</p>
+        <p class="muted">${a.everyone?'@everyone enabled':'No everyone ping'}</p>
+        <button class="secondary" data-edit-ann="${escapeHTML(a.id)}">EDIT</button>
+        <button class="secondary" data-cancel-ann="${escapeHTML(a.id)}">CANCEL</button>
+      </div>
+    `).join(''):'<p class="muted">No pending scheduled announcements.</p>';
+
+    const historyHTML=history.length?history.slice().reverse().map(a=>`
+      <div class="item" style="margin:10px 0;padding:12px">
+        <strong>${escapeHTML(a.title)}</strong>
+        <span class="muted"> · ${escapeHTML(String(a.status||'unknown').toUpperCase())}</span>
+        <p class="muted">#${escapeHTML(channelName(a.channelId))} · ${escapeHTML(localDate(a.scheduledAt||a.sentAt||a.updatedAt))}</p>
+        ${a.error?`<p class="muted">Error: ${escapeHTML(a.error)}</p>`:''}
+      </div>
+    `).join(''):'<p class="muted">No announcement history yet.</p>';
+
+    content.innerHTML=`
+      <div class="section">
+        <h2>✉ Create Announcement</h2>
+        <p class="muted">Send now or schedule an announcement for later.</p>
+
+        <label>Announcement Channel</label>
+        <select id="annChannel" style="width:100%;padding:12px;margin:10px 0 20px;background:#101019;color:white;border:1px solid #333;border-radius:8px">
+          <option value="">Select channel</option>${channelOptions}
+        </select>
+
+        <label>Announcement Title</label>
+        <input id="annTitle" maxlength="256" placeholder="Enter announcement title"
+          style="width:100%;padding:12px;margin:10px 0 20px;background:#101019;color:white;border:1px solid #333;border-radius:8px">
+
+        <label>Announcement Message</label>
+        <textarea id="annMessage" maxlength="4000" rows="6" placeholder="Write your announcement here..."
+          style="width:100%;padding:12px;margin:10px 0 10px;background:#101019;color:white;border:1px solid #333;border-radius:8px;resize:vertical"></textarea>
+        <p class="muted"><span id="annCount">0</span>/4000 characters</p>
+
+        <label style="display:flex;align-items:center;gap:10px;margin:16px 0">
+          <input id="annEveryone" type="checkbox" style="width:18px;height:18px">
+          Ping @everyone
+        </label>
+        <p class="muted">Only enable this for important announcements. The bot needs Mention Everyone permission.</p>
+
+        <div class="item" style="margin:18px 0">
+          <h3>✦ Live Preview</h3>
+          <div style="background:#171722;padding:16px;border-radius:8px;border-left:4px solid #5865F2">
+            <p id="annPreviewPing" style="color:#f0b232;margin:0 0 8px"></p>
+            <h3 id="annPreviewTitle" style="margin:0 0 10px">Announcement Title</h3>
+            <p id="annPreviewMessage" style="white-space:pre-wrap;margin:0">Your announcement message will appear here.</p>
+            <p class="muted" style="margin:14px 0 0">HR GOD BOT</p>
+          </div>
+        </div>
+
+        <div id="annScheduleControls">
+          <label>Schedule Date & Time (your device's local time / IST)</label>
+          <input id="annScheduledAt" type="datetime-local"
+            style="width:100%;padding:12px;margin:10px 0 14px;background:#101019;color:white;border:1px solid #333;border-radius:8px">
+          <p class="muted">The bot must be online at the scheduled time. Maximum 365 days ahead.</p>
+        </div>
+
+        <button id="sendAnnouncement" class="primary">SEND NOW</button>
+        <button id="scheduleAnnouncement" class="secondary">SCHEDULE ANNOUNCEMENT</button>
+        <button id="cancelAnnouncementEdit" class="secondary" style="display:none">STOP EDITING</button>
+        <p id="annStatus" class="muted"></p>
+      </div>
+
+      <div class="section">
+        <h2>🕒 Scheduled Announcements</h2>
+        <p class="muted">Manage announcements that have not been sent yet.</p>
+        <div id="annPendingList">${pendingHTML}</div>
+      </div>
+
+      <div class="section">
+        <h2>📋 Announcement History</h2>
+        <div id="annHistoryList">${historyHTML}</div>
+      </div>
+    `;
+
+    const title=document.getElementById('annTitle');
+    const message=document.getElementById('annMessage');
+    const everyone=document.getElementById('annEveryone');
+    const channel=document.getElementById('annChannel');
+    const scheduledAt=document.getElementById('annScheduledAt');
+    const status=document.getElementById('annStatus');
+    const sendButton=document.getElementById('sendAnnouncement');
+    const scheduleButton=document.getElementById('scheduleAnnouncement');
+    const stopEditButton=document.getElementById('cancelAnnouncementEdit');
+    let editingId=null;
+
+    function updatePreview(){
+      document.getElementById('annPreviewTitle').textContent=title.value||'Announcement Title';
+      document.getElementById('annPreviewMessage').textContent=message.value||'Your announcement message will appear here.';
+      document.getElementById('annPreviewPing').textContent=everyone.checked?'@everyone':'';
+      document.getElementById('annCount').textContent=message.value.length;
+    }
+
+    function resetEditor(){
+      editingId=null;
+      title.value='';
+      message.value='';
+      everyone.checked=false;
+      scheduledAt.value='';
+      channel.value='';
+      sendButton.style.display='';
+      sendButton.textContent='SEND NOW';
+      scheduleButton.textContent='SCHEDULE ANNOUNCEMENT';
+      stopEditButton.style.display='none';
+      updatePreview();
+    }
+
+    title.addEventListener('input',updatePreview);
+    message.addEventListener('input',updatePreview);
+    everyone.addEventListener('change',updatePreview);
+
+    stopEditButton.addEventListener('click',()=>{
+      resetEditor();
+      status.textContent='Editing cancelled.';
     });
 
-    const result=await sendResponse.json();
-    if(!sendResponse.ok) throw new Error(result.error||'Announcement failed.');
+    sendButton.addEventListener('click',async()=>{
+      if(editingId){
+        status.textContent='Finish or stop editing before sending immediately.';
+        return;
+      }
 
-    status.textContent='✓ '+result.message;
-    title.value='';
-    message.value='';
-    everyone.checked=false;
-    updateAnnouncementPreview();
-   }catch(error){
-    status.textContent='Error: '+error.message;
-   }finally{
-    button.disabled=false;
-    button.textContent='SEND ANNOUNCEMENT';
-   }
-  });
+      const channelId=channel.value;
+      const announcementTitle=title.value.trim();
+      const announcementMessage=message.value.trim();
 
- }catch(error){
-  content.innerHTML='<div class="section">Error: '+escapeHTML(error.message)+'</div>';
- }
+      if(!channelId||!announcementTitle||!announcementMessage){
+        status.textContent='Select a channel and fill in the title and message.';
+        return;
+      }
+      if(everyone.checked&&!confirm('This will ping everyone in the server. Continue?')) return;
+
+      sendButton.disabled=true;
+      sendButton.textContent='SENDING...';
+      status.textContent='';
+
+      try{
+        const resultResponse=await fetch('/api/announcements',{
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({
+            guildId,channelId,title:announcementTitle,
+            message:announcementMessage,everyone:everyone.checked
+          })
+        });
+        const result=await resultResponse.json();
+        if(!resultResponse.ok) throw new Error(result.error||'Announcement failed.');
+        status.textContent='✓ '+result.message;
+        resetEditor();
+        await renderAnnouncements();
+      }catch(error){
+        status.textContent='Error: '+error.message;
+      }finally{
+        sendButton.disabled=false;
+        sendButton.textContent='SEND NOW';
+      }
+    });
+
+    scheduleButton.addEventListener('click',async()=>{
+      const channelId=channel.value;
+      const announcementTitle=title.value.trim();
+      const announcementMessage=message.value.trim();
+
+      if(!channelId||!announcementTitle||!announcementMessage||!scheduledAt.value){
+        status.textContent='Select a channel, fill in the title/message and choose a date/time.';
+        return;
+      }
+      if(everyone.checked&&!confirm('This scheduled announcement will ping everyone. Continue?')) return;
+
+      const isoTime=new Date(scheduledAt.value).toISOString();
+      scheduleButton.disabled=true;
+      scheduleButton.textContent=editingId?'SAVING...':'SCHEDULING...';
+      status.textContent='';
+
+      try{
+        const editing=Boolean(editingId);
+        const url=editing?'/api/announcements/'+encodeURIComponent(editingId):'/api/announcements/schedule';
+        const resultResponse=await fetch(url,{
+          method:editing?'PUT':'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({
+            guildId,channelId,title:announcementTitle,
+            message:announcementMessage,everyone:everyone.checked,
+            scheduledAt:isoTime
+          })
+        });
+        const result=await resultResponse.json();
+        if(!resultResponse.ok) throw new Error(result.error||'Could not save schedule.');
+        status.textContent='✓ '+result.message;
+        resetEditor();
+        await renderAnnouncements();
+      }catch(error){
+        status.textContent='Error: '+error.message;
+      }finally{
+        scheduleButton.disabled=false;
+        scheduleButton.textContent='SCHEDULE ANNOUNCEMENT';
+      }
+    });
+
+    document.querySelectorAll('[data-edit-ann]').forEach(button=>{
+      button.addEventListener('click',()=>{
+        const item=pending.find(a=>a.id===button.dataset.editAnn);
+        if(!item) return;
+
+        editingId=item.id;
+        channel.value=item.channelId;
+        title.value=item.title;
+        message.value=item.message;
+        everyone.checked=item.everyone===true;
+        scheduledAt.value=localInputValue(item.scheduledAt);
+        sendButton.style.display='none';
+        scheduleButton.textContent='SAVE CHANGES';
+        stopEditButton.style.display='';
+        status.textContent='Editing scheduled announcement.';
+        updatePreview();
+        document.getElementById('annTitle').scrollIntoView({behavior:'smooth',block:'center'});
+      });
+    });
+
+    document.querySelectorAll('[data-cancel-ann]').forEach(button=>{
+      button.addEventListener('click',async()=>{
+        const id=button.dataset.cancelAnn;
+        if(!confirm('Cancel this scheduled announcement?')) return;
+        button.disabled=true;
+
+        try{
+          const resultResponse=await fetch('/api/announcements/'+encodeURIComponent(id)+'?guildId='+encodeURIComponent(guildId),{
+            method:'DELETE'
+          });
+          const result=await resultResponse.json();
+          if(!resultResponse.ok) throw new Error(result.error||'Could not cancel schedule.');
+          await renderAnnouncements();
+        }catch(error){
+          status.textContent='Error: '+error.message;
+          button.disabled=false;
+        }
+      });
+    });
+
+    const minimum=new Date(Date.now()+60000);
+    scheduledAt.min=localInputValue(minimum);
+  }catch(error){
+    content.innerHTML='<div class="section">Error: '+escapeHTML(error.message)+'</div>';
+  }
 }
-
 
 async function renderLogs(){
  const content=document.getElementById('content');
@@ -948,6 +2081,7 @@ async function renderLogs(){
   Moderation:{ban:'Member Ban',unban:'Member Unban'},
   Roles:{roleCreate:'Role Create',roleDelete:'Role Delete',roleUpdate:'Role Update'},
   Channels:{channelCreate:'Channel Create',channelDelete:'Channel Delete'},
+  Profile:{usernameChange:'Username Change',avatarChange:'Avatar Change',nicknameChange:'Nickname Change'},
   Voice:{voiceJoin:'Voice Join',voiceLeave:'Voice Leave'}
  };
 
@@ -957,6 +2091,11 @@ async function renderLogs(){
   const response=await fetch('/api/logs?guildId='+encodeURIComponent(guildId));
   const data=await response.json();
   if(!response.ok) throw new Error(data.error||'Could not load Logs settings.');
+
+  const premiumActive=data.premiumActive===true;
+  const banChannelOptions=data.channels.map(channel=>
+   `<option value="${escapeHTML(channel.id)}" ${channel.id===data.banAnnouncement?.channelId?'selected':''}>#${escapeHTML(channel.name)}</option>`
+  ).join('');
 
   const channelOptions=data.channels.map(channel=>
    `<option value="${escapeHTML(channel.id)}" ${channel.id===data.channelId?'selected':''}>#${escapeHTML(channel.name)}</option>`
@@ -987,19 +2126,112 @@ async function renderLogs(){
     </select>
     <p class="muted">Choose which events you want to log in this server.</p>
    </div>
+
+   <div class="section" style="margin-top:14px">
+    <h3>👑 Custom Ban Announcement</h3>
+    <p class="muted">Customize the banner and announcement shown when a member is banned.</p>
+
+    ${premiumActive ? `
+    <p class="muted">Premium custom Ban Announcement, banner and channel settings.</p>
+
+    <label><b>Ban Announcement Channel</b></label>
+    <select id="banAnnouncementChannel" style="display:block;width:100%;max-width:420px;margin:8px 0 16px;padding:10px">
+     <option value="">Disabled</option>
+     ${banChannelOptions}
+    </select>
+
+    <label><b>Custom Ban Banner</b></label>
+    <p class="muted">PNG, JPG or WEBP · Max 2 MB.</p>
+    <input id="banBannerFileInput" type="file" accept="image/png,image/jpeg,image/webp"
+     style="display:block;width:100%;max-width:600px;margin:8px 0 12px;padding:10px">
+
+    <div id="banBannerPreview" style="margin:10px 0;${data.banAnnouncement?.bannerFile || data.banAnnouncement?.bannerUrl ? 'display:block' : 'display:none'}">
+     ${data.banAnnouncement?.bannerFile
+       ? `<img src="/uploads/${encodeURIComponent(data.banAnnouncement.bannerFile)}" alt="Ban banner" style="width:100%;max-width:600px;max-height:180px;object-fit:cover;border-radius:10px">`
+       : data.banAnnouncement?.bannerUrl
+         ? `<img src="${escapeHTML(data.banAnnouncement.bannerUrl)}" alt="Ban banner" style="width:100%;max-width:600px;max-height:180px;object-fit:cover;border-radius:10px">`
+         : ''}
+    </div>
+
+    <button id="uploadBanBanner" class="primary">UPLOAD BAN BANNER</button>
+    <p id="banBannerStatus" class="muted"></p>
+
+    <label><b>Announcement Title</b></label>
+    <input id="banTitle" maxlength="256"
+     value="${escapeHTML(data.banAnnouncement?.title||'Member Banned')}"
+     style="display:block;width:100%;max-width:600px;margin:8px 0 14px;padding:10px">
+
+    <label><b>Custom Message</b></label>
+    <textarea id="banMessage" maxlength="1500" rows="4"
+     style="display:block;width:100%;max-width:600px;margin:8px 0 10px;padding:10px">${escapeHTML(data.banAnnouncement?.message||'A member has been banned from the server.')}</textarea>
+
+    <p class="muted">Placeholders: {user}, {username}, {userId}, {memberCount}, {server}</p>
+    ` : '<p class="muted">🔒 Custom Ban Announcement, channel and banner upload require active Premium.</p>'}
+   </div>
+
    ${groupHTML}
    <div class="section" style="margin-top:14px">
     <button id="saveLogs" class="primary">SAVE LOG SETTINGS</button>
     <p id="logsStatus" class="muted" style="margin-top:12px"></p>
-    <p class="muted">These are saved preferences. Live event logging requires bot event integration.</p>
+    <p class="muted">Select the events you want HR GOD BOT to record in your log channel.</p>
    </div>
   `;
 
-  const saveButton=document.getElementById('saveLogs');
+
+if(premiumActive){
+ const banFileInput=document.getElementById('banBannerFileInput');
+ const banUploadButton=document.getElementById('uploadBanBanner');
+ const banStatus=document.getElementById('banBannerStatus');
+ const banPreview=document.getElementById('banBannerPreview');
+
+ banUploadButton.addEventListener('click',async()=>{
+  const file=banFileInput.files[0];
+  if(!file){banStatus.textContent='Please select an image first.';return;}
+  if(!['image/png','image/jpeg','image/webp'].includes(file.type)){
+   banStatus.textContent='Choose PNG, JPG or WEBP.';return;
+  }
+  if(file.size>2*1024*1024){banStatus.textContent='Image must be under 2 MB.';return;}
+
+  banUploadButton.disabled=true;
+  banUploadButton.textContent='UPLOADING...';
+  try{
+   const image=await new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=()=>reject(new Error('Could not read image.'));
+    reader.readAsDataURL(file);
+   });
+   const response=await fetch('/api/premium-banner',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({guildId,type:'ban',image})
+   });
+   const result=await response.json();
+   if(!response.ok)throw new Error(result.error||'Upload failed.');
+   banPreview.innerHTML='<img src="'+result.preview+'" alt="Ban banner" style="width:100%;max-width:600px;max-height:180px;object-fit:cover;border-radius:10px">';
+   banPreview.style.display='block';
+   banStatus.textContent='✓ Ban banner uploaded and saved.';
+   banFileInput.value='';
+  }catch(error){
+   banStatus.textContent='Error: '+error.message;
+  }finally{
+   banUploadButton.disabled=false;
+   banUploadButton.textContent='UPLOAD BAN BANNER';
+  }
+ });
+}
+
+const saveButton=document.getElementById('saveLogs');
   const status=document.getElementById('logsStatus');
 
   saveButton.addEventListener('click',async()=>{
    const channelId=document.getElementById('logsChannel').value;
+   const banAnnouncement=premiumActive ? {
+    bannerUrl:'',
+    channelId:document.getElementById('banAnnouncementChannel').value,
+    title:document.getElementById('banTitle').value.trim(),
+    message:document.getElementById('banMessage').value.trim()
+   } : {};
    const events={};
    document.querySelectorAll('.log-event').forEach(input=>{
     events[input.dataset.event]=input.checked;
@@ -1013,7 +2245,7 @@ async function renderLogs(){
     const saveResponse=await fetch('/api/logs',{
      method:'POST',
      headers:{'Content-Type':'application/json'},
-     body:JSON.stringify({guildId,channelId,events})
+     body:JSON.stringify({guildId,channelId,events,banAnnouncement})
     });
     const result=await saveResponse.json();
     if(!saveResponse.ok) throw new Error(result.error||'Could not save Logs settings.');
@@ -1054,14 +2286,21 @@ async function renderTickets(){
    ${items.map(item=>`<option value="${escapeHTML(item.id)}" ${item.id===selectedId?'selected':''}>${escapeHTML(item.name)}</option>`).join('')}
   `;
 
+  const premiumActive=data.premiumActive===true;
+
   content.innerHTML=`
    <div class="section">
     <h2>🎫 Tickets Settings</h2>
     <p class="muted">Selected server: ${escapeHTML(server)}</p>
-    <p class="muted">Configure the ticket system separately for this server.</p>
+    <p class="muted">Configure private support tickets, staff access and transcript logging.</p>
+    <p style="margin-top:12px;color:${premiumActive?'#22c55e':'#f59e0b'}">
+     ${premiumActive?'✓ Premium active — Ticket System unlocked':'🔒 Premium required — Ticket System is in preview mode'}
+    </p>
    </div>
+
    <div class="section" style="margin-top:14px">
     <h3>Ticket Setup</h3>
+
     <label><b>Ticket Category</b></label>
     <select id="ticketCategory" style="display:block;width:100%;max-width:440px;margin:8px 0 16px;padding:10px">
      ${optionList(data.categories,data.settings.categoryId,'Select ticket category')}
@@ -1085,54 +2324,93 @@ async function renderTickets(){
     <label for="ticketCreateMessage"><b>Ticket Create Message</b></label>
     <textarea id="ticketCreateMessage" maxlength="1000" rows="4" style="display:block;width:100%;max-width:600px;margin:8px 0 16px;padding:10px">${escapeHTML(data.settings.createMessage)}</textarea>
 
-    <button id="saveTickets" class="primary">SAVE TICKET SETTINGS</button>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+     <button id="saveTickets" class="primary" ${premiumActive?'':'disabled'}>SAVE TICKET SETTINGS</button>
+     <button id="publishTickets" class="primary" ${premiumActive?'':'disabled'}>PUBLISH TICKET PANEL</button>
+    </div>
+
     <p id="ticketsStatus" class="muted" style="margin-top:12px"></p>
    </div>
+
    <div class="section" style="margin-top:14px">
-    <h3>Coming in Bot Integration</h3>
-    <p class="muted">Ticket creation button, private ticket channels, claim, close and transcript actions require the bot event integration. Saving these settings does not publish a ticket panel yet.</p>
+    <h3>How the Ticket System works</h3>
+    <p class="muted">Members use the published panel to open a private ticket. Support staff can claim tickets. The ticket creator or staff can close a ticket, and its transcript is sent to the configured Support Log Channel.</p>
    </div>
   `;
 
-  const button=document.getElementById('saveTickets');
+  const saveButton=document.getElementById('saveTickets');
+  const publishButton=document.getElementById('publishTickets');
   const status=document.getElementById('ticketsStatus');
 
-  button.addEventListener('click',async()=>{
-   const payload={
-    guildId,
-    categoryId:document.getElementById('ticketCategory').value,
-    logChannelId:document.getElementById('ticketLogChannel').value,
-    panelChannelId:document.getElementById('ticketPanelChannel').value,
-    staffRoleId:document.getElementById('ticketStaffRole').value,
-    createMessage:document.getElementById('ticketCreateMessage').value
-   };
+  const getPayload=()=>({
+   guildId,
+   categoryId:document.getElementById('ticketCategory').value,
+   logChannelId:document.getElementById('ticketLogChannel').value,
+   panelChannelId:document.getElementById('ticketPanelChannel').value,
+   staffRoleId:document.getElementById('ticketStaffRole').value,
+   createMessage:document.getElementById('ticketCreateMessage').value
+  });
 
-   button.disabled=true;
-   button.textContent='SAVING...';
+  async function saveTicketSettings(){
+   const saveResponse=await fetch('/api/tickets',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(getPayload())
+   });
+   const result=await saveResponse.json();
+   if(!saveResponse.ok) throw new Error(result.error||'Could not save Tickets settings.');
+   return result;
+  }
+
+  saveButton.addEventListener('click',async()=>{
+   saveButton.disabled=true;
+   publishButton.disabled=true;
+   saveButton.textContent='SAVING...';
    status.textContent='';
 
    try{
-    const saveResponse=await fetch('/api/tickets',{
-     method:'POST',
-     headers:{'Content-Type':'application/json'},
-     body:JSON.stringify(payload)
-    });
-    const result=await saveResponse.json();
-    if(!saveResponse.ok) throw new Error(result.error||'Could not save Tickets settings.');
+    const result=await saveTicketSettings();
     status.textContent='✓ '+result.message;
    }catch(error){
     status.textContent='Error: '+error.message;
    }finally{
-    button.disabled=false;
-    button.textContent='SAVE TICKET SETTINGS';
+    saveButton.disabled=false;
+    publishButton.disabled=false;
+    saveButton.textContent='SAVE TICKET SETTINGS';
    }
   });
+
+  publishButton.addEventListener('click',async()=>{
+   saveButton.disabled=true;
+   publishButton.disabled=true;
+   publishButton.textContent='PUBLISHING...';
+   status.textContent='Saving settings and publishing panel...';
+
+   try{
+    await saveTicketSettings();
+
+    const publishResponse=await fetch('/api/tickets/publish',{
+     method:'POST',
+     headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({guildId})
+    });
+    const result=await publishResponse.json();
+    if(!publishResponse.ok) throw new Error(result.error||'Could not publish Ticket Panel.');
+
+    status.textContent='✓ '+result.message;
+   }catch(error){
+    status.textContent='Error: '+error.message;
+   }finally{
+    saveButton.disabled=false;
+    publishButton.disabled=false;
+    publishButton.textContent='PUBLISH TICKET PANEL';
+   }
+  });
+
  }catch(error){
   content.innerHTML='<div class="section">Error: '+escapeHTML(error.message)+'</div>';
  }
 }
-
-
 
 async function renderLeveling(){
  const content=document.getElementById('content'),sel=document.getElementById('serverSelect'),guildId=sel.value;
@@ -1146,6 +2424,7 @@ async function renderLeveling(){
   content.innerHTML=`
    <div class="section"><h2>⭐ Leveling System</h2><label><input id="lvEnabled" type="checkbox" ${data.enabled?'checked':''}> Enable Leveling</label></div>
    <div class="section"><h2>XP Settings</h2><label>Minimum XP</label><input id="lvMin" type="number" min="1" max="100" value="${data.xpMin}"><label>Maximum XP</label><input id="lvMax" type="number" min="1" max="100" value="${data.xpMax}"><label>Cooldown (seconds)</label><input id="lvCool" type="number" min="5" max="3600" value="${data.cooldown}"></div>
+   <div class="section"><h2>🎙️ Voice XP</h2><label><input id="lvVoiceEnabled" type="checkbox" ${data.voiceXpEnabled?'checked':''}> Enable Voice XP</label><label>XP per minute (1–50)</label><input id="lvVoiceXp" type="number" min="1" max="50" value="${data.voiceXpPerMinute}"><p class="muted">Minimum 2 eligible human members required. Muted, deafened and AFK members do not earn XP.</p></div>
    <div class="section"><h2>Level-Up Announcement</h2><label>Channel</label><select id="lvChannel"><option value="">Disabled</option>${channels}</select><label>Message</label><textarea id="lvMessage" rows="4" maxlength="1000">${escapeHTML(data.message)}</textarea><p class="muted">Placeholders: {user}, {level}</p></div>
    <div class="section"><h2>Level Reward</h2><label>Reward Level</label><input id="lvRewardLevel" type="number" min="1" max="100" value="${data.rewardLevel}"><label>Reward Role</label><select id="lvRole"><option value="">No reward role</option>${roles}</select></div>
    <div class="section"><button id="lvSave" class="primary">SAVE LEVELING SETTINGS</button><p id="lvStatus" class="muted"></p></div>
@@ -1153,7 +2432,7 @@ async function renderLeveling(){
   document.getElementById('lvSave').addEventListener('click',async()=>{
    const btn=document.getElementById('lvSave'),status=document.getElementById('lvStatus');btn.disabled=true;btn.textContent='SAVING...';
    try{
-    const r=await fetch('/api/leveling',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({guildId,enabled:document.getElementById('lvEnabled').checked,xpMin:Number(document.getElementById('lvMin').value),xpMax:Number(document.getElementById('lvMax').value),cooldown:Number(document.getElementById('lvCool').value),channelId:document.getElementById('lvChannel').value,message:document.getElementById('lvMessage').value,rewardLevel:Number(document.getElementById('lvRewardLevel').value),rewardRole:document.getElementById('lvRole').value})});
+    const r=await fetch('/api/leveling',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({guildId,enabled:document.getElementById('lvEnabled').checked,xpMin:Number(document.getElementById('lvMin').value),xpMax:Number(document.getElementById('lvMax').value),cooldown:Number(document.getElementById('lvCool').value),channelId:document.getElementById('lvChannel').value,message:document.getElementById('lvMessage').value,rewardLevel:Number(document.getElementById('lvRewardLevel').value),rewardRole:document.getElementById('lvRole').value,voiceXpEnabled:document.getElementById('lvVoiceEnabled').checked,voiceXpPerMinute:Number(document.getElementById('lvVoiceXp').value)})});
     const result=await r.json();if(!r.ok)throw new Error(result.error||'Save failed');status.textContent='✓ '+result.message;
    }catch(e){status.textContent='Error: '+e.message;}finally{btn.disabled=false;btn.textContent='SAVE LEVELING SETTINGS';}
   });
@@ -1364,53 +2643,79 @@ async function renderGlobalSettings(){
  const selected=document.getElementById('serverSelect');
  const guildId=selected.value;
  const server=selected.options[selected.selectedIndex]?.text||'No server selected';
- if(!guildId){content.innerHTML='<div class="section">Please select a server first.</div>';return;}
+
+ if(!guildId){
+  content.innerHTML='<div class="section">Please select a server first.</div>';
+  return;
+ }
+
  content.innerHTML='<div class="section">Loading Global Settings...</div>';
+
  try{
   const r=await fetch('/api/global-settings?guildId='+encodeURIComponent(guildId));
   const data=await r.json();
   if(!r.ok)throw new Error(data.error||'Could not load settings.');
 
   const makeOptions=(items,chosen)=>items.map(x=>'<option value="'+escapeHTML(x.id)+'" '+(chosen.includes(x.id)?'selected':'')+'>'+escapeHTML(x.name)+'</option>').join('');
-  const channelSelect=(id,label,chosen)=>'<label>'+label+'</label><select id="'+id+'" multiple size="5" style="width:100%;min-height:110px">'+makeOptions(data.channels,chosen)+'</select><p class="muted">Hold Ctrl or use multi-select on your device to select multiple items.</p>';
-  const roleSelect=(id,label,chosen)=>'<label>'+label+'</label><select id="'+id+'" multiple size="5" style="width:100%;min-height:110px">'+makeOptions(data.roles,chosen)+'</select><p class="muted">You can select multiple roles.</p>';
+
+  const channelSelect=(id,label,chosen)=>'<div class="gs-field"><label class="gs-label">'+label+'</label><select class="gs-multi" id="'+id+'" multiple size="5">'+makeOptions(data.channels,chosen)+'</select><p class="gs-help">Select multiple channels if needed.</p></div>';
+
+  const roleSelect=(id,label,chosen)=>'<div class="gs-field"><label class="gs-label">'+label+'</label><select class="gs-multi" id="'+id+'" multiple size="5">'+makeOptions(data.roles,chosen)+'</select><p class="gs-help">Select multiple roles if needed.</p></div>';
 
   content.innerHTML=`
-   <div class="section">
-    <h2>🌐 Global Settings</h2>
-    <p class="muted">Selected server: ${escapeHTML(server)}</p>
-    <p class="muted">These settings are stored separately for each server.</p>
-   </div>
-   <div class="section">
-    <h3>Ignore Overwrites</h3>
-    ${channelSelect('gsIgnoreChannels','Ignore overwrites in channels/categories',data.ignoreOverwriteChannels)}
-    ${roleSelect('gsIgnoreRoles','Roles that ignore overwrites',data.ignoreOverwriteRoles)}
-   </div>
-   <div class="section">
-    <h3>Ignored Channels & Roles</h3>
-    ${channelSelect('gsIgnoredChannels','Ignored channels/categories',data.ignoredChannels)}
-    ${roleSelect('gsIgnoredRoles','Ignored roles',data.ignoredRoles)}
-   </div>
-   <div class="section">
-    <h3>Bot Access</h3>
-    ${channelSelect('gsBotChannels','Bot Channels',data.botChannels)}
-    <label>Bot Manager Role</label>
-    <select id="gsManagerRole" style="width:100%">
-     <option value="">No bot manager selected</option>
-     ${makeOptions(data.roles,data.botManagerRole?[data.botManagerRole]:[])}
-    </select>
-    <label style="display:block;margin-top:14px"><input id="gsModOnly" type="checkbox" ${data.modOnly?'checked':''}> Entire bot mod only</label>
-    <label style="display:block;margin-top:14px"><input id="gsElevated" type="checkbox" ${data.allowElevatedRoles?'checked':''}> Allow bot to assign roles with elevated permissions</label>
-    <button class="btn" id="gsGlobalSave" type="button">SAVE GLOBAL SETTINGS</button>
-    <p class="muted" id="gsGlobalStatus" aria-live="polite"></p>
-   </div>
-   <div class="section"><p class="muted">Saving stores these preferences. They will affect bot command permissions only after bot-side integration.</p></div>`;
+   <div class="gs-page">
+    <div class="section gs-hero">
+     <h2>🌐 Global Settings</h2>
+     <p class="muted">Selected server: ${escapeHTML(server)}</p>
+     <p class="muted">These settings are stored separately for each server.</p>
+    </div>
+
+    <div class="gs-grid">
+     <div class="section gs-card">
+      <h3>🛡️ Ignore Overwrites</h3>
+      ${channelSelect('gsIgnoreChannels','Ignore overwrites in channels/categories',data.ignoreOverwriteChannels)}
+      ${roleSelect('gsIgnoreRoles','Roles that ignore overwrites',data.ignoreOverwriteRoles)}
+     </div>
+
+     <div class="section gs-card">
+      <h3>🚫 Ignored Channels & Roles</h3>
+      ${channelSelect('gsIgnoredChannels','Ignored channels/categories',data.ignoredChannels)}
+      ${roleSelect('gsIgnoredRoles','Ignored roles',data.ignoredRoles)}
+     </div>
+
+     <div class="section gs-card">
+      <h3>🤖 Bot Access</h3>
+      ${channelSelect('gsBotChannels','Bot Channels',data.botChannels)}
+
+      <div class="gs-field">
+       <label class="gs-label" for="gsManagerRole">Bot Manager Role</label>
+       <select id="gsManagerRole" class="gs-single">
+        <option value="">No bot manager selected</option>
+        ${makeOptions(data.roles,data.botManagerRole?[data.botManagerRole]:[])}
+       </select>
+      </div>
+
+      <label class="gs-option"><input id="gsModOnly" type="checkbox" ${data.modOnly?'checked':''}> Entire bot mod only</label>
+      <label class="gs-option"><input id="gsElevated" type="checkbox" ${data.allowElevatedRoles?'checked':''}> Allow bot to assign roles with elevated permissions</label>
+
+      <button class="btn" id="gsGlobalSave" type="button">SAVE GLOBAL SETTINGS</button>
+      <p class="muted" id="gsGlobalStatus" aria-live="polite"></p>
+     </div>
+    </div>
+
+    <div class="section gs-note">
+     <p class="muted">ℹ️ Saving stores these preferences. They will affect bot command permissions only after bot-side integration.</p>
+    </div>
+   </div>`;
 
   const getSelected=id=>Array.from(document.getElementById(id).selectedOptions).map(o=>o.value);
+
   document.getElementById('gsGlobalSave').onclick=async()=>{
    const btn=document.getElementById('gsGlobalSave');
    const status=document.getElementById('gsGlobalStatus');
-   btn.disabled=true;btn.textContent='SAVING...';
+   btn.disabled=true;
+   btn.textContent='SAVING...';
+
    try{
     const body={
      guildId,
@@ -1423,18 +2728,27 @@ async function renderGlobalSettings(){
      modOnly:document.getElementById('gsModOnly').checked,
      allowElevatedRoles:document.getElementById('gsElevated').checked
     };
-    const response=await fetch('/api/global-settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+
+    const response=await fetch('/api/global-settings',{
+     method:'POST',
+     headers:{'Content-Type':'application/json'},
+     body:JSON.stringify(body)
+    });
+
     const result=await response.json();
     if(!response.ok)throw new Error(result.error||'Save failed.');
     status.textContent='✓ '+result.message;
-   }catch(e){status.textContent='Error: '+e.message;}
-   finally{btn.disabled=false;btn.textContent='SAVE GLOBAL SETTINGS';}
+   }catch(e){
+    status.textContent='Error: '+e.message;
+   }finally{
+    btn.disabled=false;
+    btn.textContent='SAVE GLOBAL SETTINGS';
+   }
   };
  }catch(e){
   content.innerHTML='<div class="section">Error: '+escapeHTML(e.message)+'</div>';
  }
 }
-
 async function renderGeneralSettings(){
  const content=document.getElementById('content');
  const selected=document.getElementById('serverSelect');
@@ -1759,6 +3073,277 @@ async function renderServerStats(){
  }catch(e){content.innerHTML='<div class="section">Error: '+escapeHTML(e.message)+'</div>';}
 }
 
+
+async function renderPremiumModeration(){
+ const content=document.getElementById('content');
+ const selected=document.getElementById('serverSelect');
+ const guildId=selected.value;
+ const server=selected.options[selected.selectedIndex]?.text||'No server selected';
+
+ if(!guildId){
+  content.innerHTML='<div class="section">Please select a server first.</div>';
+  return;
+ }
+
+ content.innerHTML='<div class="section">Loading Premium Moderation settings...</div>';
+
+ try{
+  const [premiumResponse, settingsResponse]=await Promise.all([
+   fetch('/api/premium?guildId='+encodeURIComponent(guildId)),
+   fetch('/api/premium-moderation?guildId='+encodeURIComponent(guildId))
+  ]);
+
+  const premium=await premiumResponse.json();
+  const data=await settingsResponse.json();
+
+  if(!premiumResponse.ok) throw new Error(premium.error||'Could not load Premium status.');
+  if(!settingsResponse.ok) throw new Error(data.error||'Could not load moderation settings.');
+
+  const active=premium.active===true && data.premiumActive===true;
+  const cfg=data.settings||{};
+  const expiry=premium.expiresAt?new Date(premium.expiresAt).toLocaleString():'No expiry recorded';
+  const lock=active?'':'disabled';
+  const channelOptions=(data.channels||[]).map(c=>
+   `<option value="${escapeHTML(c.id)}">${escapeHTML(c.name)}</option>`
+  ).join('');
+  const roleOptions=(data.roles||[]).map(r=>
+   `<option value="${escapeHTML(r.id)}">${escapeHTML(r.name)}</option>`
+  ).join('');
+
+  const toggle=(key,title,desc,checked)=>`
+   <label class="setting-toggle">
+    <span><strong>${title}</strong><small>${desc}</small></span>
+    <span class="switch">
+     <input type="checkbox" data-pm="${key}" ${checked?'checked':''} ${lock}>
+     <span class="switch-slider"></span>
+    </span>
+   </label>`;
+
+  content.innerHTML=`
+   <div class="section" style="background:linear-gradient(135deg,#211638,#11111b);border:1px solid #7652b5">
+    <div style="font-size:30px">🛡️</div>
+    <h2 style="font-size:25px;margin:10px 0">PREMIUM MODERATION SUITE</h2>
+    <p class="muted">Advanced server protection and moderation settings.</p>
+    <div style="display:inline-block;padding:8px 14px;border-radius:20px;background:${active?'#17452e':'#302344'};color:${active?'#a8ffd0':'#d8baff'};font-weight:700">
+     ${active?'PREMIUM ACTIVE':'PREMIUM LOCKED'}
+    </div>
+    <p class="muted" style="margin-top:14px">Server: ${escapeHTML(server)}</p>
+    <p class="muted">Expiry: ${escapeHTML(expiry)}</p>
+   </div>
+
+   ${!active?'<div class="section"><h3>🔒 Premium required</h3><p class="muted">Activate Premium to edit and save these settings. Your existing settings remain preserved.</p></div>':''}
+
+   <div class="section">
+    <h2>✦ Main Protection</h2>
+    ${toggle('enabled','Premium Moderation','Master switch for the Premium protection suite.',cfg.enabled)}
+    ${toggle('antiSpam','Anti-Spam Protection','Detect rapid message flooding and repeated messages.',cfg.antiSpam!==false)}
+    <label>Spam message limit
+     <select data-pm="spamLimit" ${lock}>
+      ${[3,4,5,6,7,8,10,12,15,20].map(n=>`<option value="${n}" ${Number(cfg.spamLimit||6)===n?'selected':''}>${n} messages</option>`).join('')}
+     </select>
+    </label>
+   </div>
+
+   <div class="section">
+    <h2>✦ Invite & Link Protection</h2>
+    ${toggle('antiInvite','Anti-Invite Protection','Detect Discord server invite links.',cfg.antiInvite)}
+    ${toggle('antiLinks','Anti-Link Protection','Enable protection against unwanted external links.',cfg.antiLinks)}
+    <p class="muted">Active Premium protection: enabled checks are enforced by HR GOD BOT when the Premium master switch is ON. Exempt roles and channels are skipped.</p>
+   </div>
+
+   <div class="section">
+    <h2>✦ Caps & Mention Protection</h2>
+    ${toggle('capsProtection','Caps Protection','Configure excessive capital-letter detection.',cfg.capsProtection)}
+    <label>Maximum caps percentage
+     <select data-pm="maxCapsPercent" ${lock}>
+      ${[50,60,65,70,75,80,85,90,95,100].map(n=>`<option value="${n}" ${Number(cfg.maxCapsPercent||75)===n?'selected':''}>${n}%</option>`).join('')}
+     </select>
+    </label>
+    ${toggle('mentionProtection','Mass Mention Protection','Configure excessive user mention detection.',cfg.mentionProtection)}
+    <label>Maximum mentions per message
+     <select data-pm="maxMentions" ${lock}>
+      ${[2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}" ${Number(cfg.maxMentions||5)===n?'selected':''}>${n} mentions</option>`).join('')}
+     </select>
+    </label>
+   </div>
+
+   <div class="section">
+    <h2>✦ Moderation Logs</h2>
+    <label>Premium Moderation Log Channel
+     <select data-pm="logChannelId" ${lock}>
+      <option value="">Use no separate Premium log channel</option>
+      ${channelOptions}
+     </select>
+    </label>
+   </div>
+
+   <div class="section pm-exempt-section">
+    <h2>✦ Trusted Roles & Exemptions</h2>
+    <p class="muted">These exemptions apply only to Premium Moderation. Free AutoMod rules may still apply to these roles and channels.</p>
+    <div class="pm-exempt-grid">
+     <div class="pm-picker" data-picker="exemptRoleIds">
+      <div class="pm-picker-heading">
+       <div><span class="pm-picker-icon">♛</span><strong>Exempt Roles</strong><small>Trusted staff and roles</small></div>
+       <span class="pm-count">0 selected</span>
+      </div>
+      <input class="pm-search" type="search" placeholder="⌕  Search roles..." autocomplete="off" ${lock}>
+      <div class="pm-selected"></div>
+      <div class="pm-options"></div>
+      <select data-pm="exemptRoleIds" multiple style="display:none">${roleOptions}</select>
+     </div>
+     <div class="pm-picker" data-picker="exemptChannelIds">
+      <div class="pm-picker-heading">
+       <div><span class="pm-picker-icon">▤</span><strong>Exempt Channels</strong><small>Channels to skip</small></div>
+       <span class="pm-count">0 selected</span>
+      </div>
+      <input class="pm-search" type="search" placeholder="⌕  Search channels..." autocomplete="off" ${lock}>
+      <div class="pm-selected"></div>
+      <div class="pm-options"></div>
+      <select data-pm="exemptChannelIds" multiple style="display:none">${channelOptions}</select>
+     </div>
+    </div>
+    <p class="pm-picker-note">✦ Select entries from the list. Selected items appear above as removable chips.</p>
+   </div>
+   <div class="section">
+    <div id="pmSaveStatus" class="muted">Review your settings before saving.</div>
+    <button class="primary" id="pmSaveButton" ${active?'':'disabled'}>SAVE PREMIUM MODERATION</button>
+   </div>
+  `;
+
+  const channelSelect=content.querySelector('[data-pm="logChannelId"]');
+  if(channelSelect) channelSelect.value=cfg.logChannelId||'';
+
+  for(const [key,values] of [
+   ['exemptRoleIds',cfg.exemptRoleIds||[]],
+   ['exemptChannelIds',cfg.exemptChannelIds||[]]
+  ]){
+   const el=content.querySelector(`[data-pm="${key}"]`);
+   if(el) Array.from(el.options).forEach(o=>o.selected=values.includes(o.value));
+  }
+
+
+  function renderExemptPicker(key){
+   const picker=content.querySelector(`[data-picker="${key}"]`);
+   const native=content.querySelector(`[data-pm="${key}"]`);
+   if(!picker || !native) return;
+
+   const search=picker.querySelector('.pm-search');
+   const selectedBox=picker.querySelector('.pm-selected');
+   const optionsBox=picker.querySelector('.pm-options');
+   const count=picker.querySelector('.pm-count');
+
+   function draw(){
+    const options=Array.from(native.options);
+    const chosen=options.filter(o=>o.selected);
+    count.textContent=`${chosen.length} selected`;
+    selectedBox.replaceChildren();
+    optionsBox.replaceChildren();
+
+    if(!chosen.length){
+     const empty=document.createElement('span');
+     empty.className='pm-empty';
+     empty.textContent='Nothing selected yet';
+     selectedBox.append(empty);
+    }else{
+     chosen.forEach(option=>{
+      const chip=document.createElement('button');
+      chip.type='button';
+      chip.className='pm-chip';
+      chip.disabled=native.disabled;
+      chip.textContent=option.textContent+' ×';
+      chip.addEventListener('click',()=>{
+       option.selected=false;
+       draw();
+      });
+      selectedBox.append(chip);
+     });
+    }
+
+    const term=search.value.trim().toLocaleLowerCase();
+    const filtered=options.filter(o=>o.textContent.toLocaleLowerCase().includes(term));
+
+    if(!filtered.length){
+     const empty=document.createElement('div');
+     empty.className='pm-no-results';
+     empty.textContent='No matching entries found';
+     optionsBox.append(empty);
+    }else{
+     filtered.forEach(option=>{
+      const item=document.createElement('button');
+      item.type='button';
+      item.className='pm-option'+(option.selected?' is-selected':'');
+      item.disabled=native.disabled;
+      const name=document.createElement('span');
+      name.textContent=option.textContent;
+      const mark=document.createElement('span');
+      mark.className='pm-option-mark';
+      mark.textContent=option.selected?'✓':'+';
+      item.append(name,mark);
+      item.addEventListener('click',()=>{
+       option.selected=!option.selected;
+       draw();
+      });
+      optionsBox.append(item);
+     });
+    }
+   }
+
+   search.addEventListener('input',draw);
+   draw();
+  }
+
+  renderExemptPicker('exemptRoleIds');
+  renderExemptPicker('exemptChannelIds');
+
+  const saveButton=document.getElementById('pmSaveButton');
+  saveButton?.addEventListener('click',async()=>{
+   const status=document.getElementById('pmSaveStatus');
+   const button=document.getElementById('pmSaveButton');
+   const get=key=>content.querySelector(`[data-pm="${key}"]`);
+   const checked=key=>get(key).checked;
+   const value=key=>get(key).value;
+   const selectedValues=key=>Array.from(get(key).selectedOptions).map(o=>o.value);
+
+   const settings={
+    enabled:checked('enabled'),
+    antiSpam:checked('antiSpam'),
+    spamLimit:Number(value('spamLimit')),
+    antiInvite:checked('antiInvite'),
+    antiLinks:checked('antiLinks'),
+    capsProtection:checked('capsProtection'),
+    maxCapsPercent:Number(value('maxCapsPercent')),
+    mentionProtection:checked('mentionProtection'),
+    maxMentions:Number(value('maxMentions')),
+    logChannelId:value('logChannelId'),
+    exemptRoleIds:selectedValues('exemptRoleIds'),
+    exemptChannelIds:selectedValues('exemptChannelIds')
+   };
+
+   button.disabled=true;
+   button.textContent='SAVING...';
+   status.textContent='Saving Premium Moderation settings...';
+
+   try{
+    const response=await fetch('/api/premium-moderation',{
+     method:'POST',
+     headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({guildId,settings})
+    });
+    const result=await response.json();
+    if(!response.ok) throw new Error(result.error||'Save failed.');
+    status.textContent='✓ '+result.message;
+   }catch(error){
+    status.textContent='Error: '+error.message;
+   }finally{
+    button.disabled=false;
+    button.textContent='SAVE PREMIUM MODERATION';
+   }
+  });
+
+ }catch(error){
+  content.innerHTML='<div class="section"><h3>Could not load Premium Moderation</h3><p class="muted">'+escapeHTML(error.message)+'</p></div>';
+ }
+}
 async function renderPremium(){
  const content=document.getElementById('content');
  const selected=document.getElementById('serverSelect');
@@ -1816,7 +3401,21 @@ async function renderPremium(){
     <p class="muted">Choose a plan and pay securely using PhonePe.</p>
    </div>
 
-   ${data.isOwner ? `
+   ${data.isAdmin ? `
+    <div class="section" id="adminPremiumPanel">
+     <h2>🛡️ ADMIN PREMIUM ACTIVATION</h2>
+     <p class="muted">Authorized administrator controls for the selected server.</p>
+     <select id="adminPremiumDays">
+      <option value="30">30 Days</option>
+      <option value="90">90 Days</option>
+      <option value="365">365 Days</option>
+     </select>
+     <button id="adminActivatePremium" class="primary">ACTIVATE PREMIUM</button>
+     <p id="adminPremiumMessage" class="muted"></p>
+    </div>
+   ` : ''}
+
+   ${data.isAdmin ? `
     <div class="section" id="premiumReviewPanel">
      <h2>🛡️ PAYMENT VERIFICATION PANEL</h2>
      <p class="muted">Review submitted Premium payment requests.</p>
@@ -1843,6 +3442,36 @@ async function renderPremium(){
   document.getElementById('openBannerStudio').addEventListener('click',()=>{
    showPage('Welcome');
   });
+
+  const adminActivateButton = document.getElementById('adminActivatePremium');
+  if (adminActivateButton) {
+   adminActivateButton.addEventListener('click', async () => {
+    const days = Number(document.getElementById('adminPremiumDays').value);
+    const message = document.getElementById('adminPremiumMessage');
+
+    if (![30, 90, 365].includes(days)) return;
+    if (!confirm(`Activate ${days} days of Premium for this server?`)) return;
+
+    adminActivateButton.disabled = true;
+    message.textContent = 'Activating Premium...';
+
+    try {
+     const response = await fetch('/api/premium/admin-activate', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({guildId, planDays: days})
+     });
+     const result = await response.json();
+     if (!response.ok) throw new Error(result.error || 'Activation failed.');
+
+     alert(result.message);
+     await renderPremium();
+    } catch (error) {
+     message.textContent = error.message;
+     adminActivateButton.disabled = false;
+    }
+   });
+  }
 
   async function loadPremiumRequests(){
    const list = document.getElementById('premiumRequestsList');
@@ -1954,15 +3583,23 @@ async function renderPremium(){
       <h2>👑 HR GOD PREMIUM PAYMENT</h2>
       <h3>${plan.name} Plan</h3>
       <h1>${plan.price}</h1>
-      <p class="muted">Pay directly using PhonePe.</p>
-<button id="openPhonePe" class="primary" style="width:100%">OPEN PHONEPE TO PAY</button>
-<p class="muted">After payment, return here and submit your transaction reference for verification.</p>
+      <p class="muted">Choose your preferred UPI payment app.</p>
+
+      <div class="payment-app-grid">
+       <button class="primary" data-payment-app="phonepe">💜 PHONEPE</button>
+       <button class="primary" data-payment-app="gpay">🌈 GOOGLE PAY</button>
+       <button class="primary" data-payment-app="paytm">🔵 PAYTM</button>
+       <button class="primary" data-payment-app="other">📱 OTHER UPI APPS</button>
+      </div>
+
+      <p class="muted">After payment, return here and submit your transaction reference for verification.</p>
 
       <div style="text-align:left;margin-top:20px">
        <label for="premiumUtr">Transaction ID / UTR</label>
        <input id="premiumUtr" type="text" maxlength="40"
         placeholder="Enter payment reference"
         style="width:100%;padding:12px;margin:10px 0">
+
        <button id="submitPremiumRequest" class="primary" style="width:100%">
         SUBMIT PAYMENT REQUEST
        </button>
@@ -1977,8 +3614,30 @@ async function renderPremium(){
      renderPremium();
     });
 
-    document.getElementById('openPhonePe').addEventListener('click',()=>{
-     window.location.href = upiLink;
+    const paymentParams = new URLSearchParams({
+     pa: '604303648@ibl',
+     pn: 'NURAISA PERWEEN',
+     am: String(amount),
+     cu: 'INR',
+     tn: 'HR GOD BOT ' + plan.name
+    });
+
+    const paymentQuery = paymentParams.toString();
+
+    const paymentLinks = {
+     phonepe: 'phonepe://pay?' + paymentQuery,
+     gpay: 'tez://upi/pay?' + paymentQuery,
+     paytm: 'paytmmp://pay?' + paymentQuery,
+     other: 'upi://pay?' + paymentQuery
+    };
+
+    content.querySelectorAll('[data-payment-app]').forEach(button=>{
+     button.addEventListener('click',()=>{
+      const app = button.dataset.paymentApp;
+      if(paymentLinks[app]){
+       window.location.href = paymentLinks[app];
+      }
+     });
     });
 
     document.getElementById('submitPremiumRequest').addEventListener('click', async ()=>{
@@ -2047,7 +3706,19 @@ async function renderOverview(){
    ? `<img src="${data.iconUrl}" alt="Server icon" style="width:64px;height:64px;border-radius:18px;object-fit:cover">`
    : '<div style="width:64px;height:64px;border-radius:18px;background:#292238;display:grid;place-items:center;font-size:26px">◆</div>';
 
-  content.innerHTML=`
+  const botAvatar = document.querySelector('[data-bot-avatar]')?.src || '';
+ const botName = document.querySelector('[data-bot-name]')?.textContent || 'HR GOD BOT';
+
+ content.innerHTML=`<div class="section hero-profile">
+   <img class="hero-avatar" src="${botAvatar}" alt="HR GOD BOT Profile Picture">
+   <div class="hero-profile-info">
+    <div class="hero-kicker">OFFICIAL BOT CONTROL CENTER</div>
+    <h2>${escapeHTML(botName)}</h2>
+    <div class="hero-status">PROFILE CONNECTED</div>
+    <div class="hero-caption">Your server management experience, powered by HR GOD BOT.</div>
+   </div>
+  </div>
+
    <div class="section" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
     ${icon}
     <div><h2>${escapeHTML(data.name||fallback)}</h2><p class="muted">Live Discord server overview</p></div>
@@ -2200,6 +3871,181 @@ async function renderModeration(page){
  }
 }
 
+
+async function renderAutoMod(){
+ const content=document.getElementById('content');
+ const guildId=document.getElementById('serverSelect').value;
+
+ if(!guildId){
+  content.innerHTML='<div class="section">Please select a server first.</div>';
+  return;
+ }
+
+ content.innerHTML='<div class="section">Loading AutoMod protection...</div>';
+
+ try{
+  const response=await fetch('/api/automod?guildId='+encodeURIComponent(guildId));
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error||'Could not load AutoMod settings.');
+
+  const channels=Array.isArray(data.channels)?data.channels:[];
+  const channelOptions=(selected)=>'<option value="">Select a channel</option>'+channels.map(c=>
+   `<option value="${escapeHTML(c.id)}" ${c.id===selected?'selected':''}>#${escapeHTML(c.name)}</option>`
+  ).join('');
+
+  const moduleCard=(icon,title,description,id,checked)=>`
+   <div style="padding:15px;border:1px solid #514078;border-radius:12px;background:linear-gradient(145deg,#211a32,#111019)">
+    <label class="setting-toggle">
+     <span><strong>${icon} ${title}</strong><small>${description}</small></span>
+     <span class="switch"><input id="${id}" type="checkbox" ${checked?'checked':''}><span class="switch-slider"></span></span>
+    </label>
+   </div>`;
+
+  content.innerHTML=`
+   <div class="section">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+     <div>
+      <h2>⚙️ AutoMod Protection</h2>
+      <p class="muted">Automatically detect and handle unwanted messages.</p>
+     </div>
+     <span style="padding:7px 12px;border:1px solid #514078;border-radius:20px;background:#211a32;color:#c8a9ff;font-size:12px">HR GOD SECURITY</span>
+    </div>
+    <label class="setting-toggle" style="margin-top:18px">
+     <span><strong>Enable AutoMod</strong><small>Master switch for automatic message protection</small></span>
+     <span class="switch"><input id="autoModEnabled" type="checkbox" ${data.enabled?'checked':''}><span class="switch-slider"></span></span>
+    </label>
+   </div>
+
+   <div class="section">
+    <h2>🛡️ Spam Protection</h2>
+    <p class="muted">Detect rapid messages and repeated messages from the same member.</p>
+    <label>Message Threshold</label>
+    <select id="autoModSpamLimit" style="width:100%;max-width:360px;padding:12px;margin:10px 0;background:#101019;color:white;border:1px solid #393950;border-radius:9px">
+     ${[3,4,5,6,7,8,10,12,15,20].map(n=>`<option value="${n}" ${n===data.spamLimit?'selected':''}>${n} messages in 5 seconds</option>`).join('')}
+    </select>
+    <p class="muted">Repeated identical messages are also detected. Repeat threshold: 3 messages.</p>
+   </div>
+
+   <div class="section">
+    <h2>🔐 Protection Modules</h2>
+    <p class="muted">Enable the protections your server needs. Staff with Manage Messages or Administrator permission are exempt.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:15px">
+     ${moduleCard('📨','Invite Spam','Delete Discord server invite links.','autoModInviteSpam',data.inviteSpamEnabled)}
+     ${moduleCard('🔗','Link Spam','Detect repeated identical links from a member.','autoModLinkSpam',data.linkSpamEnabled)}
+  ${moduleCard('🌐','Block Untrusted Links','Remove links unless their domain is trusted.','autoModUntrustedLinks',data.blockUntrustedLinksEnabled)}
+     ${moduleCard('📢','Mention Spam','Remove messages exceeding the mention limit.','autoModMentionSpam',data.mentionSpamEnabled)}
+     ${moduleCard('📎','Attachment Spam','Remove messages with too many attachments.','autoModAttachmentSpam',data.attachmentSpamEnabled)}
+     ${moduleCard('🔠','Caps Protection','Detect messages with excessive capital letters.','autoModCapsProtection',data.capsProtectionEnabled)}
+     ${moduleCard('🪤','Honeypot','Remove messages posted in your selected honeypot channel.','autoModHoneypot',data.honeypotEnabled)}
+     ${moduleCard('⚠️','Warn System','Record AutoMod violations in the warning records.','autoModWarnSystem',data.warnSystemEnabled)}
+     ${moduleCard('🐢','Slowmode','Apply a per-member message cooldown in one channel.','autoModSlowmode',data.slowmodeEnabled)}
+    </div>
+   </div>
+
+   <div class="section">
+  <h2>🌐 Trusted Domains</h2>
+  <p class="muted">Only domains listed here are allowed when Block Untrusted Links is enabled. Subdomains are also allowed.</p>
+  <label for="autoModTrustedDomains">Trusted domain list</label>
+  <textarea id="autoModTrustedDomains" rows="5" placeholder="youtube.com&#10;discord.com&#10;google.com" style="width:100%;padding:12px;margin-top:8px;background:#101019;color:white;border:1px solid #393950;border-radius:9px;resize:vertical">${escapeHTML((Array.isArray(data.trustedDomains)?data.trustedDomains:[]).join('\n'))}</textarea>
+  <p class="muted" style="font-size:12px">One domain per line or comma-separated. Example: youtube.com</p>
+</div>
+
+<div class="section">
+    <h2>⚙️ Module Configuration</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px">
+     <div>
+      <label>Maximum Mentions</label>
+      <input id="autoModMaxMentions" type="number" min="2" max="10" value="${data.maxMentions}" style="width:100%;padding:11px">
+     </div>
+     <div>
+      <label>Maximum Attachments</label>
+      <input id="autoModMaxAttachments" type="number" min="1" max="10" value="${data.maxAttachments}" style="width:100%;padding:11px">
+     </div>
+     <div>
+      <label>Capital Letters Threshold (%)</label>
+      <input id="autoModMaxCapsPercent" type="number" min="50" max="100" value="${data.maxCapsPercent}" style="width:100%;padding:11px">
+     </div>
+     <div>
+      <label>Minimum Letters for Caps Check</label>
+      <input id="autoModMinCapsLength" type="number" min="5" max="50" value="${data.minCapsLength}" style="width:100%;padding:11px">
+     </div>
+     <div>
+      <label>Slowmode Cooldown (seconds)</label>
+      <input id="autoModSlowmodeSeconds" type="number" min="5" max="300" value="${data.slowmodeSeconds}" style="width:100%;padding:11px">
+     </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:16px">
+     <div>
+      <label>🪤 Honeypot Channel</label>
+      <select id="autoModHoneypotChannel" style="width:100%;padding:12px;background:#101019;color:white;border:1px solid #393950;border-radius:9px">
+       ${channelOptions(data.honeypotChannelId)}
+      </select>
+     </div>
+     <div>
+      <label>🐢 Slowmode Channel</label>
+      <select id="autoModSlowmodeChannel" style="width:100%;padding:12px;background:#101019;color:white;border:1px solid #393950;border-radius:9px">
+       ${channelOptions(data.slowmodeChannelId)}
+      </select>
+     </div>
+    </div>
+    <p class="muted" style="font-size:12px;margin-top:12px">Link Spam threshold: 3 identical links within 10 seconds. Slowmode uses a per-member cooldown and does not change your channel's native Discord slowmode.</p>
+   </div>
+
+   <div class="section">
+    <button id="saveAutoMod" class="primary">SAVE AUTOMOD SETTINGS</button>
+    <p id="autoModStatus" class="muted"></p>
+   </div>`;
+
+  document.getElementById('saveAutoMod').addEventListener('click',async()=>{
+   const button=document.getElementById('saveAutoMod');
+   const status=document.getElementById('autoModStatus');
+   button.disabled=true;
+   button.textContent='SAVING...';
+   status.textContent='';
+
+   try{
+    const payload={
+     guildId,
+     enabled:document.getElementById('autoModEnabled').checked,
+     spamLimit:Number(document.getElementById('autoModSpamLimit').value),
+     inviteSpamEnabled:document.getElementById('autoModInviteSpam').checked,
+     linkSpamEnabled:document.getElementById('autoModLinkSpam').checked,
+   blockUntrustedLinksEnabled:document.getElementById('autoModUntrustedLinks').checked,
+   trustedDomains:document.getElementById('autoModTrustedDomains').value,
+     mentionSpamEnabled:document.getElementById('autoModMentionSpam').checked,
+     attachmentSpamEnabled:document.getElementById('autoModAttachmentSpam').checked,
+     capsProtectionEnabled:document.getElementById('autoModCapsProtection').checked,
+     honeypotEnabled:document.getElementById('autoModHoneypot').checked,
+     warnSystemEnabled:document.getElementById('autoModWarnSystem').checked,
+     slowmodeEnabled:document.getElementById('autoModSlowmode').checked,
+     maxMentions:Number(document.getElementById('autoModMaxMentions').value),
+     maxAttachments:Number(document.getElementById('autoModMaxAttachments').value),
+     maxCapsPercent:Number(document.getElementById('autoModMaxCapsPercent').value),
+     minCapsLength:Number(document.getElementById('autoModMinCapsLength').value),
+     slowmodeSeconds:Number(document.getElementById('autoModSlowmodeSeconds').value),
+     honeypotChannelId:document.getElementById('autoModHoneypotChannel').value,
+     slowmodeChannelId:document.getElementById('autoModSlowmodeChannel').value
+    };
+
+    const saved=await fetch('/api/automod',{
+     method:'POST',
+     headers:{'Content-Type':'application/json'},
+     body:JSON.stringify(payload)
+    });
+    const result=await saved.json();
+    if(!saved.ok) throw new Error(result.error||'Save failed.');
+    status.textContent='✓ '+result.message;
+   }catch(error){
+    status.textContent='Error: '+error.message;
+   }finally{
+    button.disabled=false;
+    button.textContent='SAVE AUTOMOD SETTINGS';
+   }
+  });
+ }catch(error){
+  content.innerHTML='<div class="section">AutoMod error: '+escapeHTML(error.message)+'</div>';
+ }
+}
 async function renderWelcome(){
  const content=document.getElementById('content');
  const guildId=document.getElementById('serverSelect').value;
@@ -2230,7 +4076,7 @@ async function renderWelcome(){
     </select>
     <label>Welcome Message</label>
     <textarea id="welcomeMessage" maxlength="1000" style="width:100%;min-height:110px;padding:12px;margin:10px 0;background:#101019;color:white;border:1px solid #333;border-radius:8px">${escapeHTML(data.welcomeMessage)}</textarea>
-    <p class="muted">Variables: {user}, {username}, {server}, {memberCount}</p>
+    <p class="muted">Variables: {user}, {username}, {displayName}, {server}, {memberCount}, {inviter}, {inviterName}, {inviterMention}, {inviteCode}, {invites}, {activeInvites}</p>
    </div>
    <div class="section">
     <h2>✦ Leave Message</h2>
@@ -2242,6 +4088,17 @@ async function renderWelcome(){
     <label>Leave Message</label>
     <textarea id="leaveMessage" maxlength="1000" style="width:100%;min-height:110px;padding:12px;margin:10px 0;background:#101019;color:white;border:1px solid #333;border-radius:8px">${escapeHTML(data.leaveMessage)}</textarea>
     <p class="muted">Variables: {user}, {username}, {server}, {memberCount}</p>
+    <h3>🖼️ Leave Banner (FREE)</h3>
+
+     <p class="muted">Custom Leave Banner · PNG, JPG or WEBP · Max 2 MB.</p>
+     <input type="file" id="leaveBannerFileInput" accept="image/png,image/jpeg,image/webp"
+      style="width:100%;padding:12px;margin:8px 0;background:#101019;color:white;border:1px solid #393950;border-radius:9px">
+     <div id="leaveBannerPreview" style="margin:12px 0;${data.leaveBannerFile ? 'display:block' : 'display:none'}">
+      ${data.leaveBannerFile ? `<img src="/uploads/${encodeURIComponent(data.leaveBannerFile)}" alt="Leave banner" style="width:100%;max-width:600px;max-height:180px;object-fit:cover;border-radius:10px">` : ''}
+     </div>
+     <button id="uploadLeaveBanner" class="primary">UPLOAD LEAVE BANNER</button>
+     <p id="leaveBannerStatus" class="muted"></p>
+
    </div>
    <div class="section">
     <h2>🎟️ Invite Tracker</h2>
@@ -2255,7 +4112,7 @@ async function renderWelcome(){
     <label><input type="checkbox" id="showInviterName"> Show Inviter Name</label>
    </div>
    <div class="section">
-    <h2>👑 VIP Welcome Banner Studio</h2>
+    <h2>🖼️ FREE Welcome Banner Studio</h2>
     <p class="muted">Upload your own welcome banner. PNG, JPG or WEBP · Max 2 MB.</p>
     <label for="bannerColor">Embed Accent Color</label>
     <input type="color" id="bannerColor" value="${escapeHTML(data.bannerColor || '#171722')}" style="width:100%;height:44px;margin:8px 0 16px;background:#101019;border:1px solid #393950;border-radius:9px">
@@ -2266,7 +4123,7 @@ async function renderWelcome(){
     </div>
     <button id="uploadWelcomeBanner" class="primary">UPLOAD BANNER</button>
     <p id="bannerStatus" class="muted"></p>
-    <p class="muted">VIP banner customization access will be connected with the Premium system.</p>
+    <p class="muted">Custom Welcome Banner is FREE for every server.</p>
    </div>
    <div class="section">
     <h2>Live Preview</h2>
@@ -2286,8 +4143,15 @@ async function renderWelcome(){
   const preview=(template)=>String(template)
    .replace(/\{user\}/g,'@NewMember')
    .replace(/\{username\}/g,'NewMember')
+   .replace(/\{displayName\}/g,'New Member')
    .replace(/\{server\}/g,escapeHTML(document.getElementById('serverSelect').selectedOptions[0]?.text||'Your Server'))
-   .replace(/\{memberCount\}/g,'100');
+   .replace(/\{memberCount\}/g,'100')
+   .replace(/\{inviter\}/g,'ExampleInviter')
+   .replace(/\{inviterName\}/g,'ExampleInviter')
+   .replace(/\{inviterMention\}/g,'@ExampleInviter')
+   .replace(/\{inviteCode\}/g,'abc123')
+   .replace(/\{invites\}/g,'12')
+   .replace(/\{activeInvites\}/g,'8');
 
   const updatePreview=()=>{
    document.getElementById('welcomePreview').textContent='Welcome: '+preview(document.getElementById('welcomeMessage').value);
@@ -2368,6 +4232,50 @@ async function renderWelcome(){
     button.textContent = 'UPLOAD BANNER';
    }
   });
+
+
+     const leaveFileInput=document.getElementById('leaveBannerFileInput');
+   const leaveUploadButton=document.getElementById('uploadLeaveBanner');
+   const leaveStatus=document.getElementById('leaveBannerStatus');
+   const leavePreview=document.getElementById('leaveBannerPreview');
+
+   leaveUploadButton.addEventListener('click',async()=>{
+    const file=leaveFileInput.files[0];
+    if(!file){leaveStatus.textContent='Please select an image first.';return;}
+    if(!['image/png','image/jpeg','image/webp'].includes(file.type)){
+     leaveStatus.textContent='Choose PNG, JPG or WEBP.';return;
+    }
+    if(file.size>2*1024*1024){
+     leaveStatus.textContent='Image must be under 2 MB.';return;
+    }
+
+    leaveUploadButton.disabled=true;
+    leaveUploadButton.textContent='UPLOADING...';
+    try{
+     const image=await new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onload=()=>resolve(reader.result);
+      reader.onerror=()=>reject(new Error('Could not read image.'));
+      reader.readAsDataURL(file);
+     });
+     const response=await fetch('/api/premium-banner',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({guildId,type:'leave',image})
+     });
+     const result=await response.json();
+     if(!response.ok)throw new Error(result.error||'Upload failed.');
+     leavePreview.innerHTML='<img src="'+result.preview+'" alt="Leave banner" style="width:100%;max-width:600px;max-height:180px;object-fit:cover;border-radius:10px">';
+     leavePreview.style.display='block';
+     leaveStatus.textContent='✓ Leave banner uploaded and saved.';
+     leaveFileInput.value='';
+    }catch(error){
+     leaveStatus.textContent='Error: '+error.message;
+    }finally{
+     leaveUploadButton.disabled=false;
+     leaveUploadButton.textContent='UPLOAD LEAVE BANNER';
+    }
+   });
 
   document.getElementById('saveWelcome').addEventListener('click',async()=>{
    const button=document.getElementById('saveWelcome');
