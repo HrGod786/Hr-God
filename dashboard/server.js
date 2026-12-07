@@ -272,7 +272,7 @@ app.get("/auth/discord/callback", async (req, res) => {
     const tokenData = await tokenResponse.json();
 
     if (!tokenResponse.ok) {
-      console.error("Discord token exchange failed:", tokenData.error);
+      console.error("Discord token exchange failed:", JSON.stringify({ status: tokenResponse.status, error: tokenData.error, description: tokenData.error_description, message: tokenData.message, code: tokenData.code }));
       return res.status(400).send("Discord login failed. Please try again.");
     }
 
