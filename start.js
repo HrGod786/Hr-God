@@ -19,13 +19,9 @@ let shuttingDown = false;
 
 function readLocalSettings() {
   if (!fs.existsSync(SETTINGS_FILE)) return {};
-
   const data = JSON.parse(fs.readFileSync(SETTINGS_FILE, "utf8"));
-
-  if (!data || typeof data !== "object" || Array.isArray(data)) {
+  if (!data || typeof data !== "object" || Array.isArray(data))
     throw new Error("Invalid settings.json format");
-  }
-
   return data;
 }
 
@@ -55,26 +51,101 @@ function syncSettingsToDatabase(force = false) {
   return task;
 }
 
-function startChildren() {
-  for (const file of ["index.js", "dashboard/server.js"]) {
-    const child = spawn(process.execPath, [path.join(__dirname, file)], {
+function scheduleRestart(record, reason) {
+  if (shuttingDown || record.restartTimer) return;
+
+  record.restartAttempts++;
+  const delay = Math.min(
+    1000 * (2 ** Math.min(record.restartAttempts - 1, 5)),
+    30000
+  );
+
+  console.error(
+    record.file,
+    "will restart in",
+    Math.round(delay / 1000) + "s. Reason:",
+    reason
+  );
+
+  record.restartTimer = setTimeout(() => {
+    record.restartTimer = null;
+    startChild(record);
+  }, delay);
+
+  record.restartTimer.unref?.();
+}
+
+function startChild(record) {
+  if (shuttingDown || record.child) return;
+
+  let child;
+
+  try {
+    child = spawn(process.execPath, [
+      path.join(__dirname, record.file)
+    ], {
       stdio: "inherit",
       env: process.env
     });
+  } catch (error) {
+    scheduleRestart(record, "spawn failed: " + error.message);
+    return;
+  }
 
-    children.push({ file, child });
+  record.child = child;
 
-    child.on("error", error => {
-      console.error(file, "startup error:", error.message);
-      void shutdown(1);
-    });
+  console.log(
+    "STARTING CHILD:",
+    record.file,
+    "PID:",
+    child.pid ?? "pending"
+  );
 
-    child.on("exit", code => {
-      if (!shuttingDown) {
-        console.error(file, "exited with code:", code);
-        void shutdown(code || 1);
-      }
-    });
+  child.once("error", error => {
+    console.error(record.file, "process error:", error.message);
+  });
+
+  record.stableTimer = setTimeout(() => {
+    if (record.child === child) {
+      record.restartAttempts = 0;
+    }
+  }, 60000);
+
+  record.stableTimer.unref?.();
+
+  child.once("close", (code, signal) => {
+    if (record.child !== child) return;
+
+    record.child = null;
+
+    if (record.stableTimer) {
+      clearTimeout(record.stableTimer);
+      record.stableTimer = null;
+    }
+
+    if (shuttingDown) return;
+
+    const reason = signal
+      ? "signal " + signal
+      : "exit code " + (code === null ? "unknown" : code);
+
+    console.error(record.file, "stopped:", reason);
+    scheduleRestart(record, reason);
+  });
+}
+
+function startChildren() {
+  for (const file of ["index.js", "dashboard/server.js"]) {
+    const record = {
+      file,
+      child: null,
+      restartAttempts: 0,
+      restartTimer: null,
+      stableTimer: null
+    };
+
+    children.push(record);
+    startChild(record);
   }
 }
 
@@ -82,23 +153,48 @@ async function shutdown(exitCode = 0) {
   if (shuttingDown) return;
   shuttingDown = true;
 
-  if (syncTimer) clearInterval(syncTimer);
+  if (syncTimer) {
+    clearInterval(syncTimer);
+    syncTimer = null;
+  }
 
-  for (const item of children) {
-    if (item.child.exitCode === null) {
-      item.child.kill("SIGTERM");
+  for (const record of children) {
+    if (record.restartTimer) {
+      clearTimeout(record.restartTimer);
+      record.restartTimer = null;
+    }
+
+    if (record.stableTimer) {
+      clearTimeout(record.stableTimer);
+      record.stableTimer = null;
     }
   }
 
-  const waits = children
-    .filter(item => item.child.exitCode === null)
-    .map(item => new Promise(resolve => item.child.once("exit", resolve)));
+  const waits = [];
+
+  for (const record of children) {
+    const child = record.child;
+
+    if (!child || child.pid == null) continue;
+    if (child.exitCode !== null || child.signalCode !== null) continue;
+
+    waits.push(new Promise(resolve => {
+      child.once("close", resolve);
+      child.kill("SIGTERM");
+    }));
+  }
 
   if (waits.length) {
+    let timeout;
+
     await Promise.race([
       Promise.all(waits),
-      new Promise(resolve => setTimeout(resolve, 8000))
+      new Promise(resolve => {
+        timeout = setTimeout(resolve, 8000);
+      })
     ]);
+
+    if (timeout) clearTimeout(timeout);
   }
 
   try {
@@ -151,8 +247,10 @@ process.on("SIGINT", () => void shutdown(0));
 
 boot().catch(async error => {
   console.error("HR GOD STARTUP FAILED:", error.message);
+
   try {
     await closeStorage();
   } catch {}
+
   process.exit(1);
 });
