@@ -1623,35 +1623,106 @@ if (
     if (command === "warn") {
       const user = interaction.options.getUser("user");
       const reason = interaction.options.getString("reason");
+
       if (user.id === interaction.user.id || user.id === client.user.id) {
-        return interaction.reply({ content: "❌ You cannot warn yourself or the bot.", ephemeral: true });
+        return interaction.reply({
+          content: "❌ You cannot warn yourself or the bot.",
+          ephemeral: true
+        });
       }
-      if (!settings[guildId].warnings) settings[guildId].warnings = {};
-      if (!settings[guildId].warnings[user.id]) settings[guildId].warnings[user.id] = [];
-      const list = settings[guildId].warnings[user.id];
-      list.push({ reason, moderator: interaction.user.tag, date: new Date().toISOString() });
-      saveSettings();
-      await sendModLog(interaction.guild, "Member Warned", user.tag + " (" + user.id + ")", interaction.user.tag, reason, "Total warnings: " + list.length);
-      return interaction.reply({ content: "⚠️ Warning added for " + user.tag + ". Total warnings: " + list.length, ephemeral: true });
+
+      const updated = await updateGuildSettingsAtomic(guildId, current => {
+        current.warnings ||= {};
+        current.warnings[user.id] ||= [];
+        current.warnings[user.id].push({
+          reason,
+          moderator: interaction.user.tag,
+          date: new Date().toISOString()
+        });
+
+        if (current.warnings[user.id].length > 100) {
+          current.warnings[user.id].splice(
+            0,
+            current.warnings[user.id].length - 100
+          );
+        }
+
+        return current;
+      });
+
+      const total = updated.warnings[user.id].length;
+
+      await sendModLog(
+        interaction.guild,
+        "Member Warned",
+        user.tag + " (" + user.id + ")",
+        interaction.user.tag,
+        reason,
+        "Total warnings: " + total
+      );
+
+      return interaction.reply({
+        content: "⚠️ Warning added for " + user.tag + ". Total warnings: " + total,
+        ephemeral: true
+      });
     }
 
     if (command === "warnings") {
       const user = interaction.options.getUser("user");
-      const list = settings[guildId].warnings?.[user.id] || [];
-      if (!list.length) return interaction.reply({ content: "✅ " + user.tag + " has no warnings.", ephemeral: true });
-      const lines = list.slice(-10).map((w, i) => (list.length - Math.min(list.length, 10) + i + 1) + ". " + w.reason + " — " + w.moderator);
-      return interaction.reply({ content: "⚠️ Warnings for " + user.tag + " (" + list.length + " total):\n" + lines.join("\n"), ephemeral: true });
+      const guildSettings = await getGuildSettings(guildId) || {};
+      const list = guildSettings.warnings?.[user.id] || [];
+
+      if (!list.length) {
+        return interaction.reply({
+          content: "✅ " + user.tag + " has no warnings.",
+          ephemeral: true
+        });
+      }
+
+      const lines = list.slice(-10).map((w, i) =>
+        (list.length - Math.min(list.length, 10) + i + 1) +
+        ". " + w.reason + " — " + w.moderator
+      );
+
+      return interaction.reply({
+        content: "⚠️ Warnings for " + user.tag + " (" + list.length +
+          " total):\n" + lines.join("\n"),
+        ephemeral: true
+      });
     }
 
     if (command === "clearwarns") {
       const user = interaction.options.getUser("user");
-      const list = settings[guildId].warnings?.[user.id] || [];
-      if (!list.length) return interaction.reply({ content: "This member has no warnings to clear.", ephemeral: true });
-      const count = list.length;
-      delete settings[guildId].warnings[user.id];
-      saveSettings();
-      await sendModLog(interaction.guild, "Warnings Cleared", user.tag + " (" + user.id + ")", interaction.user.tag, "Warnings cleared", "Total cleared: " + count);
-      return interaction.reply({ content: "✅ Cleared " + count + " warnings for " + user.tag + ".", ephemeral: true });
+      let count = 0;
+
+      await updateGuildSettingsAtomic(guildId, current => {
+        current.warnings ||= {};
+        const list = current.warnings[user.id] || [];
+        count = list.length;
+        delete current.warnings[user.id];
+        return current;
+      });
+
+      if (!count) {
+        return interaction.reply({
+          content: "This member has no warnings to clear.",
+          ephemeral: true
+        });
+      }
+
+      await sendModLog(
+        interaction.guild,
+        "Warnings Cleared",
+        user.tag + " (" + user.id + ")",
+        interaction.user.tag,
+        "Warnings cleared",
+        "Total cleared: " + count
+      );
+
+      return interaction.reply({
+        content: "✅ Cleared " + count + " warnings for " + user.tag + ".",
+        ephemeral: true
+      });
     }
 
     if (command === "reactionrole") {
@@ -2522,23 +2593,28 @@ function cleanupAutoModUsers(now = Date.now()) {
   }
 }
 
-function recordAutoModWarning(guildId, userId, reason) {
-  settings[guildId] ||= {};
-  settings[guildId].warnings ||= {};
-  const warningList = settings[guildId].warnings[userId] ||= [];
+async function recordAutoModWarning(guildId, userId, reason) {
+  const updated = await updateGuildSettingsAtomic(guildId, current => {
+    current.warnings ||= {};
+    current.warnings[userId] ||= [];
 
-  warningList.push({
-    reason: "AutoMod: " + reason,
-    moderator: "HR GOD BOT AutoMod",
-    date: new Date().toISOString()
+    current.warnings[userId].push({
+      reason: "AutoMod: " + reason,
+      moderator: "HR GOD BOT AutoMod",
+      date: new Date().toISOString()
+    });
+
+    if (current.warnings[userId].length > 100) {
+      current.warnings[userId].splice(
+        0,
+        current.warnings[userId].length - 100
+      );
+    }
+
+    return current;
   });
 
-  if (warningList.length > 100) {
-    warningList.splice(0, warningList.length - 100);
-  }
-
-  saveSettings();
-  return warningList.length;
+  return updated.warnings[userId].length;
 }
 
 client.on("messageCreate", async message => {
@@ -2794,7 +2870,7 @@ client.on("messageCreate", async message => {
     }
 
     if (autoModIsEnabled && autoModSettings.warnSystemEnabled === true) {
-      recordAutoModWarning(message.guild.id, message.author.id, reason);
+      await recordAutoModWarning(message.guild.id, message.author.id, reason);
     }
 
     try {
@@ -2864,7 +2940,7 @@ client.on("messageCreate", async message => {
         await message.delete();
 
         if (autoModIsEnabled && autoModSettings.warnSystemEnabled === true) {
-          recordAutoModWarning(
+          await recordAutoModWarning(
             message.guild.id,
             message.author.id,
             "Blocked word detected"
@@ -3128,7 +3204,7 @@ client.on("messageCreate", async message => {
           return;
         }
 
-        recordAutoModWarning(
+        await recordAutoModWarning(
           message.guild.id,
           message.author.id,
           premiumViolationReason
@@ -3220,7 +3296,7 @@ client.on("messageCreate", async message => {
       premiumSpamEnabled ||
       (autoModIsEnabled && autoModSettings.warnSystemEnabled === true)
     ) {
-      recordAutoModWarning(message.guild.id, message.author.id, reason);
+      await recordAutoModWarning(message.guild.id, message.author.id, reason);
     }
 
     const logChannelId = premiumSpamEnabled
@@ -3260,5 +3336,9 @@ client.on("messageCreate", async message => {
   }
 });
 
-client.login(process.env.DISCORD_TOKEN);
+client.login(process.env.DISCORD_TOKEN).catch(error => {
+  console.error("DISCORD LOGIN FAILED:", error.message);
+  console.error("Check FadeHost DISCORD_TOKEN and Discord connection.");
+  process.exit(1);
+});
 
