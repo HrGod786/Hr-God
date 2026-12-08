@@ -135,7 +135,7 @@ function startChild(record) {
 }
 
 function startChildren() {
-  for (const file of ["index.js"]) {
+  for (const file of ["index.js", "dashboard/server.js"]) {
     const record = {
       file,
       child: null,
