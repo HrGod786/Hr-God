@@ -55,10 +55,7 @@ function scheduleRestart(record, reason) {
   if (shuttingDown || record.restartTimer) return;
 
   record.restartAttempts++;
-  const delay = Math.min(
-    1000 * (2 ** Math.min(record.restartAttempts - 1, 5)),
-    30000
-  );
+  const delay = 60_000;
 
   console.error(
     record.file,
