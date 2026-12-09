@@ -48,6 +48,8 @@ h1 span{background:linear-gradient(95deg,#fff 5%,#c7aaff 48%,#79e6ff);-webkit-ba
 .btn:hover{transform:translateY(-4px);filter:brightness(1.15)}
 .primary{color:white;background:linear-gradient(110deg,#a274ff,#6841db);border:1px solid rgba(255,255,255,.2);box-shadow:0 10px 35px rgba(112,75,230,.32)}
 .secondary{color:var(--text);border:1px solid var(--line);background:linear-gradient(145deg,#191b33,#101222)}
+.dashboard-btn{color:#fff;border:1px solid rgba(114,137,218,.55);background:linear-gradient(110deg,#5865f2,#4752c4);box-shadow:0 10px 30px rgba(88,101,242,.2)}
+.dashboard-btn:hover{box-shadow:0 12px 35px rgba(88,101,242,.35)}
 .search{width:100%;max-width:470px;padding:16px 20px;border:1px solid var(--line);border-radius:15px;background:rgba(19,21,40,.88);color:white;font-size:15px;outline:none;margin:25px 0 10px}
 .search:focus{border-color:var(--purple);box-shadow:0 0 0 4px rgba(149,101,255,.12)}
 .section-title{font-size:clamp(25px,4vw,34px);margin:75px 0 12px;font-weight:900}
@@ -81,6 +83,7 @@ footer{border-top:1px solid var(--line);text-align:center;padding:30px 15px;colo
 
  <div class="actions">
   <a class="btn primary" href="https://discord.com/oauth2/authorize?client_id=1577219271019331584&amp;scope=bot%20applications.commands&amp;permissions=1099780148294" target="_blank" rel="noopener">✦ Add to Discord</a>
+  <a class="btn dashboard-btn" href="https://hrgod.eu.org/" target="_blank" rel="noopener">◉ Login with Discord · Dashboard</a>
   <a class="btn secondary" href="#features">Explore Features ↓</a>
  </div>
 
@@ -102,7 +105,10 @@ footer{border-top:1px solid var(--line);text-align:center;padding:30px 15px;colo
  <div class="bot-card">
   <h2>Ready to upgrade your server?</h2>
   <p>Invite HR GOD BOT and explore its server management features.</p>
-  <a class="btn primary" href="https://discord.com/oauth2/authorize?client_id=1577219271019331584&amp;scope=bot%20applications.commands&amp;permissions=1099780148294" target="_blank" rel="noopener">Add HR GOD BOT to Discord ↗</a>
+  <div class="actions">
+   <a class="btn primary" href="https://discord.com/oauth2/authorize?client_id=1577219271019331584&amp;scope=bot%20applications.commands&amp;permissions=1099780148294" target="_blank" rel="noopener">Add HR GOD BOT to Discord ↗</a>
+   <a class="btn dashboard-btn" href="https://hrgod.eu.org/" target="_blank" rel="noopener">Login to Dashboard ↗</a>
+  </div>
  </div>
 </main>
 
