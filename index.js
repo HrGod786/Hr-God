@@ -2077,23 +2077,29 @@ client.on("guildMemberAdd", async member => {
 
   const welcomeEmbed = new EmbedBuilder()
     .setColor(accentColor)
+    .setTitle(`✦ WELCOME TO ${member.guild.name.toUpperCase().slice(0, 180)} ✦`)
     .setAuthor({
-      name: showInviterDetails ? `Invited by ${inviterName}` : `Welcome ${member.displayName}`,
+      name: showInviterDetails ? `Invited by ${inviterName}` : "HR GOD BOT • COMMUNITY",
       iconURL: showInviterDetails && inviterAvatar ? inviterAvatar : memberAvatar
     })
     .setThumbnail(memberAvatar)
-    .addFields({
-      name: "New Member",
-      value: `<@${member.id}>`,
-      inline: true
-    });
+    .setDescription(`## ✨ A NEW MEMBER HAS ARRIVED!\n\n${message.replace(new RegExp(`<@!?${member.id}>`, "g"), member.displayName || member.user.username)}\n\nWe're glad you're here. Make yourself at home!`)
+    .addFields(
+      { name: "👤 NEW MEMBER", value: `<@${member.id}>`, inline: true },
+      { name: "👥 MEMBER COUNT", value: `#${member.guild.memberCount}`, inline: true },
+      ...(showInviterDetails ? [{ name: "📨 INVITED BY", value: `<@${inviterId}>`, inline: true }] : []),
+      ...(showInviterDetails && trackTotal ? [{ name: "🎟️ TOTAL INVITES", value: String(totalInvites), inline: true }] : []),
+      ...(showInviterDetails && trackActive ? [{ name: "🌐 ACTIVE INVITES", value: String(activeInvites), inline: true }] : [])
+    )
+    .setFooter({ text: "HR GOD BOT • WELCOME EXPERIENCE" })
+    .setTimestamp();
 
   if (bannerPath && fs.existsSync(bannerPath)) {
     welcomeEmbed.setImage(`attachment://${bannerName}`);
   }
 
   const payload = {
-    content: message,
+    content: `<@${member.id}>`,
     embeds: [welcomeEmbed],
     allowedMentions: {
       users: [member.id, showInviterDetails ? inviterId : null].filter(Boolean),
@@ -2147,10 +2153,15 @@ client.on("guildMemberRemove", async member => {
   );
 
   const leaveEmbed = new EmbedBuilder()
-    .setColor(0x5865F2)
-    .setTitle("Member Left")
-    .setDescription(`**Member Count Now:** ${leaveMemberCount}`)
+    .setColor(0x8B5CF6)
+    .setTitle(`✦ ${member.displayName || member.user.username} LEFT THE SERVER ✦`)
+    .setDescription(`## 👋 GOODBYE!\n\n${message}\n\nThank you for being part of **${member.guild.name}**. We wish you all the best!`)
     .setThumbnail(member.user.displayAvatarURL({ size: 256 }))
+    .addFields(
+      { name: "👤 MEMBER", value: `${member.user.tag}\n<@${member.id}>`, inline: true },
+      { name: "👥 MEMBERS NOW", value: String(leaveMemberCount), inline: true }
+    )
+    .setFooter({ text: "HR GOD BOT • COMMUNITY UPDATE" })
     .setTimestamp();
 
   const leaveBannerName = config.leaveBannerFile
@@ -2161,7 +2172,6 @@ client.on("guildMemberRemove", async member => {
     : "";
 
   const leavePayload = {
-    content: message,
     embeds: [leaveEmbed],
     allowedMentions: { parse: [] }
   };
@@ -2382,10 +2392,16 @@ client.on("guildBanAdd", async ban => {
 
   if (banChannel && banChannel.isTextBased() && typeof banChannel.send === "function") {
     const banEmbed = new EmbedBuilder()
-      .setColor(0x5865F2)
-      .setTitle(String(config.title || "Member Banned").slice(0, 256))
-      .setDescription(description.slice(0, 4000))
+      .setColor(0xDC2626)
+      .setTitle(`⛔ ${String(config.title || "MEMBER BANNED").slice(0, 220)}`)
+      .setDescription(`## MODERATION NOTICE\n\n${description.slice(0, 3000)}`)
+      .addFields(
+        { name: "👤 BANNED MEMBER", value: `${ban.user.tag}\n<@${ban.user.id}>`, inline: true },
+        { name: "👥 SERVER MEMBERS", value: String(memberCount ?? "Unknown"), inline: true },
+        { name: "🆔 USER ID", value: ban.user.id, inline: false }
+      )
       .setThumbnail(avatar)
+      .setFooter({ text: "HR GOD BOT • MODERATION NOTICE" })
       .setTimestamp();
 
     const payload = { embeds: [banEmbed] };
