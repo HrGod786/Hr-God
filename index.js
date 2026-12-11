@@ -2079,15 +2079,6 @@ client.on("guildMemberAdd", async member => {
 
   const welcomeEmbeds = [];
 
-  // Separate banner embed: Discord displays this before the welcome details.
-  if (hasWelcomeBanner) {
-    welcomeEmbeds.push(
-      new EmbedBuilder()
-        .setColor(accentColor)
-        .setImage(`attachment://${bannerName}`)
-    );
-  }
-
   const welcomeEmbed = new EmbedBuilder()
     .setColor(accentColor)
     .setTitle(`✦ WELCOME TO ${member.guild.name.toUpperCase().slice(0, 180)} ✦`)
@@ -2097,18 +2088,25 @@ client.on("guildMemberAdd", async member => {
     })
     .setThumbnail(memberAvatar)
     .setDescription(
-      message.replace(
+      `${message.replace(
         new RegExp(`<@!?${member.id}>`, "g"),
         member.displayName || member.user.username
-      )
+      )}\n\n👤 **NEW MEMBER:** ${member.displayName || member.user.globalName || member.user.username}`
     )
     .setFooter({ text: "HR GOD BOT • WELCOME EXPERIENCE" })
     .setTimestamp();
 
   welcomeEmbeds.push(welcomeEmbed);
 
+  if (hasWelcomeBanner) {
+    welcomeEmbeds.push(
+      new EmbedBuilder()
+        .setColor(accentColor)
+        .setImage(`attachment://${bannerName}`)
+    );
+  }
+
   const payload = {
-    content: `<@${member.id}>`,
     embeds: welcomeEmbeds,
     allowedMentions: {
       users: [member.id, showInviterDetails ? inviterId : null].filter(Boolean),
