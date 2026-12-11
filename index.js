@@ -2033,7 +2033,7 @@ client.on("guildMemberAdd", async member => {
 
     const details = [];
     if (showInviter) {
-      details.push(`📨 **Invited By:** ${inviterName} (<@${inviterId}>)`);
+      details.push(`📨 **Invited By:** ${inviterName}`);
       details.push(`🔗 **Invite Code:** ${inviteCode}`);
     }
     if (trackTotal) {
@@ -2075,6 +2075,19 @@ client.on("guildMemberAdd", async member => {
   const memberAvatar = member.user.displayAvatarURL({ size: 256 });
   const showInviterDetails = trackerEnabled && showInviter && Boolean(inviterId);
 
+  const hasWelcomeBanner = Boolean(bannerPath && fs.existsSync(bannerPath));
+
+  const welcomeEmbeds = [];
+
+  // Separate banner embed: Discord displays this before the welcome details.
+  if (hasWelcomeBanner) {
+    welcomeEmbeds.push(
+      new EmbedBuilder()
+        .setColor(accentColor)
+        .setImage(`attachment://${bannerName}`)
+    );
+  }
+
   const welcomeEmbed = new EmbedBuilder()
     .setColor(accentColor)
     .setTitle(`✦ WELCOME TO ${member.guild.name.toUpperCase().slice(0, 180)} ✦`)
@@ -2083,31 +2096,27 @@ client.on("guildMemberAdd", async member => {
       iconURL: showInviterDetails && inviterAvatar ? inviterAvatar : memberAvatar
     })
     .setThumbnail(memberAvatar)
-    .setDescription(`## ✨ A NEW MEMBER HAS ARRIVED!\n\n${message.replace(new RegExp(`<@!?${member.id}>`, "g"), member.displayName || member.user.username)}\n\nWe're glad you're here. Make yourself at home!`)
-    .addFields(
-      { name: "👤 NEW MEMBER", value: `<@${member.id}>`, inline: true },
-      { name: "👥 MEMBER COUNT", value: `#${member.guild.memberCount}`, inline: true },
-      ...(showInviterDetails ? [{ name: "📨 INVITED BY", value: `<@${inviterId}>`, inline: true }] : []),
-      ...(showInviterDetails && trackTotal ? [{ name: "🎟️ TOTAL INVITES", value: String(totalInvites), inline: true }] : []),
-      ...(showInviterDetails && trackActive ? [{ name: "🌐 ACTIVE INVITES", value: String(activeInvites), inline: true }] : [])
+    .setDescription(
+      message.replace(
+        new RegExp(`<@!?${member.id}>`, "g"),
+        member.displayName || member.user.username
+      )
     )
     .setFooter({ text: "HR GOD BOT • WELCOME EXPERIENCE" })
     .setTimestamp();
 
-  if (bannerPath && fs.existsSync(bannerPath)) {
-    welcomeEmbed.setImage(`attachment://${bannerName}`);
-  }
+  welcomeEmbeds.push(welcomeEmbed);
 
   const payload = {
     content: `<@${member.id}>`,
-    embeds: [welcomeEmbed],
+    embeds: welcomeEmbeds,
     allowedMentions: {
       users: [member.id, showInviterDetails ? inviterId : null].filter(Boolean),
       parse: []
     }
   };
 
-  if (bannerPath && fs.existsSync(bannerPath)) {
+  if (hasWelcomeBanner) {
     payload.files = [{ attachment: bannerPath, name: bannerName }];
   }
 
