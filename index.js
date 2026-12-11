@@ -25,6 +25,7 @@ const {
   ButtonBuilder,
   ButtonStyle
 } = require("discord.js");
+const { commands: extraCommands, handleInteraction: handleExtraCommand, handleMessage: handleExtraMessage, startReminderScheduler } = require("./extra-commands");
 
 const client = new Client({
   partials: [Partials.Message, Partials.Channel, Partials.Reaction, Partials.User],
@@ -580,6 +581,7 @@ const commands = [
     .setDescription("View your or another member's XP profile")
     .addUserOption(o => o.setName("user").setDescription("Member").setRequired(false)),
 
+  ...extraCommands,
 ];
 
 const permissionMap = {
@@ -627,6 +629,7 @@ async function registerCommands(guild) {
 
 client.once("ready", async () => {
   console.log(`Hr-God online as ${client.user.tag}`);
+  client.user.setActivity("/help | HR God Bot");
   for (const guild of client.guilds.cache.values()) {
     try {
       await registerCommands(guild);
@@ -637,6 +640,7 @@ client.once("ready", async () => {
   }
 
   startAnnouncementScheduler();
+  startReminderScheduler(client);
 });
 
 client.on("guildCreate", async guild => {
@@ -1163,6 +1167,7 @@ client.on("interactionCreate", async interaction => {
 
   loadSettings();
 const command = interaction.commandName;
+  if (await handleExtraCommand(interaction, client)) return;
 const moderationCommandNames = ["warn", "warnings", "clearwarns", "mute", "unmute", "kick", "ban", "unban"];
 
 if (
@@ -1790,15 +1795,22 @@ if (
         });
       }
 
+      const announcementText =
+        `${everyone ? "@everyone\n\n" : ""}` +
+        `📢 **${title}**\n\n` +
+        `${content}\n\n` +
+        `━━━━━━━━━━━━━━━━━━━━\n` +
+        `👑 **HR GOD BOT**`;
+
+      if (announcementText.length > 2000) {
+        return interaction.reply({
+          content: "❌ Announcement is too long for a normal Discord message. Please shorten it.",
+          ephemeral: true
+        });
+      }
+
       await channel.send({
-        content: everyone ? "@everyone" : undefined,
-        embeds: [{
-          title: title,
-          description: content,
-          color: 0x2B2D31,
-          footer: { text: "HR GOD BOT" },
-          timestamp: new Date().toISOString()
-        }],
+        content: announcementText,
         allowedMentions: { parse: everyone ? ["everyone"] : [] }
       });
 
@@ -2091,7 +2103,7 @@ client.on("guildMemberAdd", async member => {
       `${message.replace(
         new RegExp(`<@!?${member.id}>`, "g"),
         member.displayName || member.user.username
-      )}\n\n👤 **NEW MEMBER:** ${member.displayName || member.user.globalName || member.user.username}`
+      )}\n\n👤 **NEW MEMBER:** <@${member.id}>`
     )
     .setFooter({ text: "HR GOD BOT • WELCOME EXPERIENCE" })
     .setTimestamp();
@@ -2644,6 +2656,7 @@ client.on("messageCreate", async message => {
   if (!message.guild || message.author.bot) return;
 
   loadSettings();
+  await handleExtraMessage(message);
 
   autoModCleanupCounter++;
   if (autoModCleanupCounter >= 100) {
