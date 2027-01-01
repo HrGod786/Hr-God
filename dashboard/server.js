@@ -564,10 +564,28 @@ app.get("/api/moderation", async (req, res) => {
     res.json({
       channels,
       modlogs: config.modlogs || "",
+      reportsChannelId: config.reportsChannelId || "",
+      moderationLogEvents: Object.fromEntries(["ban","kick","mute","timeout","removeTimeout","unmute","warn","unban","softban","tempban","hardmute","clearwarns","raid","other"].map(name => [name, config.moderationLogEvents?.[name] !== false])),
+      moderationPreferences: {
+        timeoutDm: config.moderationPreferences?.timeoutDm !== false,
+        timeoutDefaultMinutes: Number(config.moderationPreferences?.timeoutDefaultMinutes) || 60,
+        muteDm: config.moderationPreferences?.muteDm !== false,
+        muteDefaultMinutes: Number(config.moderationPreferences?.muteDefaultMinutes) || 60,
+        kickDm: config.moderationPreferences?.kickDm !== false,
+        banDm: config.moderationPreferences?.banDm !== false,
+        banPurgeDays: Number.isInteger(config.moderationPreferences?.banPurgeDays) ? config.moderationPreferences.banPurgeDays : 2,
+        warnDm: config.moderationPreferences?.warnDm !== false,
+        hardmuteDm: config.moderationPreferences?.hardmuteDm !== false,
+        hardmuteDefaultMinutes: Number(config.moderationPreferences?.hardmuteDefaultMinutes) || 0,
+        tempbanDm: config.moderationPreferences?.tempbanDm !== false,
+        tempbanDefaultHours: Number.isInteger(config.moderationPreferences?.tempbanDefaultHours) ? config.moderationPreferences.tempbanDefaultHours : 0,
+        tempbanDefaultMinutes: Number.isInteger(config.moderationPreferences?.tempbanDefaultMinutes) ? config.moderationPreferences.tempbanDefaultMinutes : 0,
+        tempbanPurgeDays: Number.isInteger(config.moderationPreferences?.tempbanPurgeDays) ? config.moderationPreferences.tempbanPurgeDays : 2
+      },
       automodEnabled: config.automodEnabled !== false,
       spamLimit: Number(config.spamLimit) || 6,
       moderationCommands: Object.fromEntries(
-        ["warn", "warnings", "clearwarns", "mute", "unmute", "kick", "ban", "unban"]
+        ["warn", "warnings", "clearwarns", "mute", "unmute", "kick", "ban", "unban", "softban", "tempban", "hardmute"]
           .map(name => [name, config.moderationCommands?.[name] !== false])
       )
     });
@@ -584,12 +602,45 @@ app.post("/api/moderation", async (req, res) => {
       return res.status(403).json({ error: "Access denied" });
     }
 
-    const { modlogs, automodEnabled, spamLimit, moderationCommands } = req.body;
-    const commandNames = ["warn","warnings","clearwarns","mute","unmute","kick","ban","unban"];
+    const { modlogs, reportsChannelId, moderationLogEvents, moderationPreferences, automodEnabled, spamLimit, moderationCommands } = req.body;
+    const commandNames = ["warn","warnings","clearwarns","mute","unmute","kick","ban","unban","softban","tempban","hardmute"];
     if (!moderationCommands || typeof moderationCommands !== "object" ||
         commandNames.some(name => typeof moderationCommands[name] !== "boolean")) {
       return res.status(400).json({ error: "Invalid moderation command settings." });
     }
+
+
+    const preferenceDefaults = {
+      timeoutDm: true, timeoutDefaultMinutes: 60,
+      muteDm: true, muteDefaultMinutes: 60,
+      kickDm: true, banDm: true, banPurgeDays: 2,
+      warnDm: true, hardmuteDm: true, hardmuteDefaultMinutes: 0,
+      tempbanDm: true, tempbanDefaultHours: 0, tempbanDefaultMinutes: 0, tempbanPurgeDays: 2
+    };
+    const savedPrefs = (await getGuildSettings(guildId) || {}).moderationPreferences || {};
+    const prefs = { ...preferenceDefaults, ...savedPrefs, ...(moderationPreferences || {}) };
+    const boolPrefs = ["timeoutDm","muteDm","kickDm","banDm","warnDm","hardmuteDm","tempbanDm"];
+    const numberPrefs = ["timeoutDefaultMinutes","muteDefaultMinutes","hardmuteDefaultMinutes"];
+    if (boolPrefs.some(k => typeof prefs[k] !== "boolean") ||
+        numberPrefs.some(k => !Number.isInteger(Number(prefs[k])) || Number(prefs[k]) < 0 || Number(prefs[k]) > 40320) ||
+        !Number.isInteger(Number(prefs.banPurgeDays)) || Number(prefs.banPurgeDays) < 0 || Number(prefs.banPurgeDays) > 7 ||
+        !Number.isInteger(Number(prefs.tempbanPurgeDays)) || Number(prefs.tempbanPurgeDays) < 0 || Number(prefs.tempbanPurgeDays) > 7 ||
+        !Number.isInteger(Number(prefs.tempbanDefaultHours)) || Number(prefs.tempbanDefaultHours) < 0 || Number(prefs.tempbanDefaultHours) > 8760 ||
+        !Number.isInteger(Number(prefs.tempbanDefaultMinutes)) || Number(prefs.tempbanDefaultMinutes) < 0 || Number(prefs.tempbanDefaultMinutes) > 59) {
+      return res.status(400).json({ error: "Invalid moderation preferences." });
+    }
+
+    const logEventNames = ["ban","kick","mute","timeout","removeTimeout","unmute","warn","unban","softban","tempban","hardmute","clearwarns","raid","other"];
+
+
+    if (!moderationLogEvents || typeof moderationLogEvents !== "object" || logEventNames.some(name => typeof moderationLogEvents[name] !== "boolean")) {
+
+
+      return res.status(400).json({ error: "Invalid moderation log event settings." });
+
+
+    }
+
 
     if (typeof automodEnabled !== "boolean") {
       return res.status(400).json({ error: "Invalid AutoMod setting." });
@@ -607,9 +658,13 @@ app.post("/api/moderation", async (req, res) => {
 
     const channels = await response.json();
     const channelId = String(modlogs || "");
+    const reportsId = String(reportsChannelId || "");
 
     if (channelId && !channels.some(c => c.id === channelId && (c.type === 0 || c.type === 5))) {
       return res.status(400).json({ error: "Choose a valid moderation log channel." });
+    }
+    if (reportsId && !channels.some(c => c.id === reportsId && (c.type === 0 || c.type === 5))) {
+      return res.status(400).json({ error: "Choose a valid reports channel." });
     }
 
     const leaveBannerUrl = String(req.body.leaveBannerUrl || "").trim();
@@ -622,6 +677,9 @@ app.post("/api/moderation", async (req, res) => {
 
     await updateGuildSettingsAtomic(guildId, settings => {
       settings.modlogs = channelId;
+      settings.reportsChannelId = reportsId;
+      settings.moderationLogEvents = moderationLogEvents;
+      settings.moderationPreferences = prefs;
       settings.automodEnabled = automodEnabled;
       settings.spamLimit = limit;
       settings.moderationCommands = moderationCommands;
@@ -647,7 +705,10 @@ app.get("/api/automod", async (req, res) => {
       return res.status(403).json({ error: "Access denied" });
     }
 
-    const channelResponse = await discordRequest(`/guilds/${guildId}/channels`);
+    const [channelResponse, rolesResponse] = await Promise.all([
+      discordRequest(`/guilds/${guildId}/channels`),
+      discordRequest(`/guilds/${guildId}/roles`)
+    ]);
     if (!channelResponse.ok) {
       return res.status(400).json({ error: "Could not load server channels." });
     }
@@ -656,6 +717,11 @@ app.get("/api/automod", async (req, res) => {
       .filter(c => c.type === 0 || c.type === 5)
       .map(c => ({ id: c.id, name: c.name }));
 
+    const rolesData = rolesResponse.ok ? await rolesResponse.json() : [];
+    const roles = Array.isArray(rolesData)
+      ? rolesData.filter(r => r.id !== guildId).map(r => ({ id: r.id, name: r.name }))
+      : [];
+
     const config = await getGuildSettings(guildId) || {};
     const saved = config.autoMod || {};
 
@@ -663,6 +729,16 @@ app.get("/api/automod", async (req, res) => {
       enabled: typeof saved.enabled === "boolean"
         ? saved.enabled : config.automodEnabled !== false,
       inviteSpamEnabled: saved.inviteSpamEnabled === true,
+      mediaOnlyEnabled: saved.mediaOnlyEnabled === true,
+      mediaOnlyChannelIds: saved.mediaOnlyChannelIds || [],
+      deleteDangerousFilesEnabled: saved.deleteDangerousFilesEnabled === true,
+      inviteNoRoleEnabled: saved.inviteNoRoleEnabled === true,
+      allowedInviteCodes: saved.allowedInviteCodes || [],
+      blockedInviteCodes: saved.blockedInviteCodes || [],
+      mentionWindowSeconds: Math.min(60, Math.max(5, Number(saved.mentionWindowSeconds) || 10)),
+      mentionWindowLimit: Math.min(30, Math.max(2, Number(saved.mentionWindowLimit) || 8)),
+      attachmentWindowSeconds: Math.min(60, Math.max(5, Number(saved.attachmentWindowSeconds) || 10)),
+      attachmentWindowLimit: Math.min(20, Math.max(1, Number(saved.attachmentWindowLimit) || 5)),
       blockUntrustedLinksEnabled: saved.blockUntrustedLinksEnabled === true,
       trustedDomains: Array.isArray(saved.trustedDomains) ? saved.trustedDomains : [],
       linkSpamEnabled: saved.linkSpamEnabled === true,
@@ -671,6 +747,7 @@ app.get("/api/automod", async (req, res) => {
       capsProtectionEnabled: saved.capsProtectionEnabled === true,
       honeypotEnabled: saved.honeypotEnabled === true,
       warnSystemEnabled: saved.warnSystemEnabled === true,
+      punishments: saved.punishments || {},
       slowmodeEnabled: saved.slowmodeEnabled === true,
       spamLimit: Math.min(20, Math.max(3, Number(saved.spamLimit) || Number(config.spamLimit) || 6)),
       maxMentions: Math.min(10, Math.max(2, Number(saved.maxMentions) || 5)),
@@ -678,8 +755,14 @@ app.get("/api/automod", async (req, res) => {
       maxCapsPercent: Math.min(100, Math.max(50, Number(saved.maxCapsPercent) || 75)),
       minCapsLength: Math.min(50, Math.max(5, Number(saved.minCapsLength) || 12)),
       slowmodeSeconds: Math.min(300, Math.max(5, Number(saved.slowmodeSeconds) || 5)),
+      warningThreshold: Math.min(10, Math.max(2, Number(saved.warningThreshold) || 3)),
       honeypotChannelId: saved.honeypotChannelId || "",
       slowmodeChannelId: saved.slowmodeChannelId || "",
+      logChannelId: saved.logChannelId || "",
+      ignoredChannelIds: saved.ignoredChannelIds || [],
+      ignoredRoleIds: saved.ignoredRoleIds || [],
+      allowedRoleIds: saved.allowedRoleIds || [],
+      roles,
       channels
     });
   } catch (error) {
@@ -701,8 +784,9 @@ app.post("/api/automod", async (req, res) => {
     }
 
     const booleanFields = [
-      "inviteSpamEnabled", "linkSpamEnabled", "blockUntrustedLinksEnabled", "mentionSpamEnabled",
-      "attachmentSpamEnabled", "capsProtectionEnabled",
+      "inviteSpamEnabled", "mediaOnlyEnabled", "deleteDangerousFilesEnabled",
+      "inviteNoRoleEnabled", "linkSpamEnabled", "blockUntrustedLinksEnabled",
+      "mentionSpamEnabled", "attachmentSpamEnabled", "capsProtectionEnabled",
       "honeypotEnabled", "warnSystemEnabled", "slowmodeEnabled"
     ];
 
@@ -721,7 +805,12 @@ app.post("/api/automod", async (req, res) => {
       maxAttachments: [1, 10, 3],
       maxCapsPercent: [50, 100, 75],
       minCapsLength: [5, 50, 12],
-      slowmodeSeconds: [5, 300, 5]
+      slowmodeSeconds: [5, 300, 5],
+      warningThreshold: [2, 10, 3],
+      mentionWindowSeconds: [5, 60, 10],
+      mentionWindowLimit: [2, 30, 8],
+      attachmentWindowSeconds: [5, 60, 10],
+      attachmentWindowLimit: [1, 20, 5]
     };
 
     const values = {};
@@ -746,15 +835,26 @@ app.post("/api/automod", async (req, res) => {
       }
     }
 
-    const channelResponse = await discordRequest(`/guilds/${guildId}/channels`);
-    if (!channelResponse.ok) {
-      return res.status(400).json({ error: "Could not verify server channels." });
+    const [channelResponse, roleResponse] = await Promise.all([
+      discordRequest(`/guilds/${guildId}/channels`),
+      discordRequest(`/guilds/${guildId}/roles`)
+    ]);
+
+    if (!channelResponse.ok || !roleResponse.ok) {
+      return res.status(400).json({
+        error: "Could not verify this server's channels and roles."
+      });
     }
 
     const channels = (await channelResponse.json())
       .filter(c => c.type === 0 || c.type === 5);
+    const rolesData = await roleResponse.json();
+    const roles = Array.isArray(rolesData)
+      ? rolesData.filter(r => r.id !== guildId)
+      : [];
 
     const channelIds = new Set(channels.map(c => c.id));
+    const roleIds = new Set(roles.map(r => r.id));
     const channelValues = {};
 
     for (const field of channelFields) {
@@ -766,6 +866,69 @@ app.post("/api/automod", async (req, res) => {
         return res.status(400).json({ error: `Please select a valid ${field} channel.` });
       }
       channelValues[field] = value;
+    }
+
+    const logChannelId = body.logChannelId !== undefined
+      ? body.logChannelId
+      : (previous.logChannelId || "");
+
+    if (
+      typeof logChannelId !== "string" ||
+      (logChannelId && (!/^\d{17,20}$/.test(logChannelId) || !channelIds.has(logChannelId)))
+    ) {
+      return res.status(400).json({ error: "Please select a valid AutoMod log channel." });
+    }
+
+    const selectedIds = {};
+
+    for (const field of ["ignoredChannelIds", "ignoredRoleIds", "allowedRoleIds", "mediaOnlyChannelIds"]) {
+      const source = body[field] !== undefined
+        ? body[field]
+        : (previous[field] || []);
+
+      if (
+        !Array.isArray(source) ||
+        source.length > 100 ||
+        source.some(id => typeof id !== "string" || !/^\d{17,20}$/.test(id))
+      ) {
+        return res.status(400).json({ error: `Invalid ${field}.` });
+      }
+
+      const validIds = field.endsWith("ChannelIds") ? channelIds : roleIds;
+
+      if (source.some(id => !validIds.has(id))) {
+        return res.status(400).json({
+          error: `One or more ${field} do not belong to this server.`
+        });
+      }
+
+      selectedIds[field] = [...new Set(source)];
+    }
+
+    const parseInviteCodes = (field) => {
+      const raw = body[field] !== undefined
+        ? body[field]
+        : (Array.isArray(previous[field]) ? previous[field].join("\n") : "");
+      if (typeof raw !== "string" || raw.length > 2000) {
+        throw new Error(`${field} must be text under 2000 characters.`);
+      }
+      const codes = [...new Set(raw.split(/[\s,]+/).map(x => x.trim()).filter(Boolean))];
+      if (codes.length > 100 || codes.some(x => !/^[A-Za-z0-9-]{2,32}$/.test(x))) {
+        throw new Error(`Invalid invite code in ${field}.`);
+      }
+      return codes;
+    };
+
+    let allowedInviteCodes, blockedInviteCodes;
+    try {
+      allowedInviteCodes = parseInviteCodes("allowedInviteCodes");
+      blockedInviteCodes = parseInviteCodes("blockedInviteCodes");
+    } catch (error) {
+      return res.status(400).json({ error: error.message });
+    }
+
+    if (body.mediaOnlyEnabled === true && selectedIds.mediaOnlyChannelIds.length === 0) {
+      return res.status(400).json({ error: "Select at least one Media-only channel." });
     }
 
     const trustedDomainsRaw = body.trustedDomains !== undefined
@@ -812,6 +975,28 @@ app.post("/api/automod", async (req, res) => {
       });
     }
 
+    const punishmentRules = [
+      "inviteSpam", "mediaOnly", "dangerousFiles", "linkSpam",
+      "mentionSpam", "attachmentSpam", "caps", "honeypot",
+      "slowmode", "badWords", "spam"
+    ];
+    const allowedPunishments = ["off", "delete", "warn", "mute"];
+    const previousPunishments = previous.punishments || {};
+    const punishmentValues = {};
+
+    for (const rule of punishmentRules) {
+      const value = body.punishments?.[rule] !== undefined
+        ? body.punishments[rule]
+        : (previousPunishments[rule] || "delete");
+
+      if (!allowedPunishments.includes(value)) {
+        return res.status(400).json({
+          error: `Invalid punishment for ${rule}.`
+        });
+      }
+      punishmentValues[rule] = value;
+    }
+
     await updateGuildSettingsAtomic(guildId, current => {
       const old = current.autoMod || {};
       const saved = {
@@ -819,7 +1004,15 @@ app.post("/api/automod", async (req, res) => {
         enabled: body.enabled,
         ...values,
         ...channelValues,
+        mediaOnlyChannelIds: selectedIds.mediaOnlyChannelIds,
+        allowedInviteCodes,
+        blockedInviteCodes,
         trustedDomains,
+        punishments: punishmentValues,
+        logChannelId,
+        ignoredChannelIds: selectedIds.ignoredChannelIds,
+        ignoredRoleIds: selectedIds.ignoredRoleIds,
+        allowedRoleIds: selectedIds.allowedRoleIds,
         updatedAt: Date.now()
       };
 
@@ -1316,7 +1509,20 @@ const LOG_EVENT_DEFAULTS = {
   usernameChange: true,
   avatarChange: true,
   nicknameChange: true,
-  voiceLeave: true
+  voiceLeave: true,
+  messagePurge: true,
+  memberRoleUpdate: true,
+  memberTimeout: true,
+  memberRemoveTimeout: true,
+  channelUpdate: true,
+  threadCreate: true,
+  threadUpdate: true,
+  threadDelete: true,
+  guildUpdate: true,
+  emojiCreate: true,
+  emojiUpdate: true,
+  emojiDelete: true,
+  voiceMove: true
 };
 
 app.get("/api/logs", async (req, res) => {
@@ -1344,6 +1550,15 @@ app.get("/api/logs", async (req, res) => {
     res.json({
       channels,
       channelId: saved.channelId || "",
+      channelRoutes: {
+        default: saved.channelRoutes?.default || saved.channelId || "",
+        member: saved.channelRoutes?.member || "",
+        server: saved.channelRoutes?.server || "",
+        voice: saved.channelRoutes?.voice || "",
+        message: saved.channelRoutes?.message || "",
+        joinLeave: saved.channelRoutes?.joinLeave || ""
+      },
+      ignoredChannelIds: Array.isArray(saved.ignoredChannelIds) ? saved.ignoredChannelIds : [],
       premiumActive: await hasActivePremium(guildId),
       events: { ...LOG_EVENT_DEFAULTS, ...(saved.events || {}) },
       banAnnouncement: {
@@ -1365,6 +1580,10 @@ app.post("/api/logs", async (req, res) => {
   try {
     const guildId = String(req.body.guildId || "");
     const channelId = String(req.body.channelId || "");
+    const channelRoutesInput = req.body.channelRoutes && typeof req.body.channelRoutes === "object"
+      ? req.body.channelRoutes : {};
+    const ignoredInput = Array.isArray(req.body.ignoredChannelIds)
+      ? req.body.ignoredChannelIds.map(String) : [];
     const events = req.body.events;
     const banInput = req.body.banAnnouncement || {};
     const banChannelId = String(banInput.channelId || "");
@@ -1404,6 +1623,26 @@ app.post("/api/logs", async (req, res) => {
       return res.status(400).json({ error: "Choose a text channel from this server." });
     }
 
+    const allowedRouteKeys = ["default", "member", "server", "voice", "message", "joinLeave"];
+    const channelRoutes = {};
+    for (const key of allowedRouteKeys) {
+      const value = String(channelRoutesInput[key] || "");
+      if (value && !/^\d{17,20}$/.test(value)) {
+        return res.status(400).json({ error: "Choose valid category log channels." });
+      }
+      if (value && !channels.some(c => c.id === value && (c.type === 0 || c.type === 5))) {
+        return res.status(400).json({ error: "Every category log channel must be a text channel from this server." });
+      }
+      channelRoutes[key] = value;
+    }
+    channelRoutes.default = channelRoutes.default || channelId;
+
+    const ignoredChannelIds = [...new Set(ignoredInput)].slice(0, 100);
+    if (ignoredChannelIds.some(id => !/^\d{17,20}$/.test(id) ||
+      !channels.some(c => c.id === id && (c.type === 0 || c.type === 5)))) {
+      return res.status(400).json({ error: "Ignored channels must belong to this server." });
+    }
+
     const premiumActive = await hasActivePremium(guildId);
     const bannerUrl = String(banInput.bannerUrl || "").trim();
 
@@ -1429,7 +1668,9 @@ app.post("/api/logs", async (req, res) => {
       const currentLogs = current.logs || {};
       current.logs = {
         ...currentLogs,
-        channelId,
+        channelId: channelRoutes.default || channelId,
+        channelRoutes,
+        ignoredChannelIds,
         events: normalizedEvents,
         banAnnouncement: {
           ...(currentLogs.banAnnouncement || {}),

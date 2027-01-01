@@ -2214,6 +2214,20 @@ input:focus, textarea:focus, select:focus {
  letter-spacing:2px!important;
 }
 
+
+.automod-picker{width:100%;font-size:13px}
+.automod-picker-summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 14px;border:1px solid #393950;border-radius:11px;background:linear-gradient(135deg,#1b1b2b,#101019);cursor:pointer}
+.automod-picker-summary::-webkit-details-marker{display:none}
+.automod-picker-count{color:#b9b2ff;font-size:12px;white-space:nowrap}
+.automod-picker-panel{margin-top:7px;padding:10px;border:1px solid #393950;border-radius:11px;background:#11111b}
+.automod-picker-search{box-sizing:border-box;width:100%;padding:11px;border:1px solid #393950;border-radius:8px;background:#090910;color:white}
+.automod-picker-actions{display:flex;gap:8px;padding:9px 0}
+.automod-picker-actions button{padding:8px 12px;border:1px solid #393950;border-radius:7px;background:#202033;color:#d8d4ff}
+.automod-picker-options{max-height:210px;overflow:auto;display:grid;gap:4px}
+.automod-picker-option{display:flex!important;align-items:center;gap:10px;padding:9px 10px;margin:0!important;border-radius:7px;cursor:pointer}
+.automod-picker-option:hover{background:#242438}
+.automod-picker-option input{width:16px;height:16px;accent-color:#8175ed;flex-shrink:0}
+.automod-picker-option[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -2258,22 +2272,22 @@ input:focus, textarea:focus, select:focus {
    <div class="nav-title">MAIN MENU</div>
    <button class="nav active" data-page="Overview">⌂ OVERVIEW</button>
    <div class="nav-title">BOT MANAGEMENT</div>
-   <button class="nav" data-page="Welcome">✦ WELCOME & LEAVE</button>
-   <button class="nav" data-page="Moderation">🛡 MODERATION</button>
-   <button class="nav" data-page="AutoMod">⚙ AUTOMOD</button>
-   <button class="nav" data-page="Bad Words Blocker">🚫 BAD WORDS BLOCKER</button>
-   <button class="nav" data-page="Premium Moderation">👑 PREMIUM MODERATION</button>
-   <button class="nav" data-page="Reaction Roles">◎ REACTION ROLES</button>
-   <button class="nav" data-page="Announcements">✉ ANNOUNCEMENTS</button>
-   <button class="nav" data-page="Logs">▤ LOGS</button>
-   <button class="nav" data-page="Tickets">🎫 TICKETS</button>
-   <button class="nav" data-page="Giveaways">🎁 GIVEAWAYS</button>
-   <button class="nav" data-page="Leveling">⭐ LEVELING</button>
-   <button class="nav" data-page="Economy">🪙 ECONOMY</button>
-   <button class="nav" data-page="Suggestions">💡 SUGGESTIONS</button>
-   <button class="nav" data-page="Server Stats">📊 SERVER STATS</button>
-   <button class="nav" data-page="Custom Commands">⌨ CUSTOM COMMANDS</button>
-   <button class="nav" data-page="Autoroles">👥 AUTOROLES</button>
+   <button class="nav" data-page="Welcome">WELCOME & LEAVE</button>
+   <button class="nav" data-page="Moderation">MODERATION</button>
+   <button class="nav" data-page="AutoMod">AUTOMOD</button>
+   <button class="nav" data-page="Bad Words Blocker">BAD WORDS BLOCKER</button>
+   <button class="nav" data-page="Premium Moderation">PREMIUM MODERATION</button>
+   <button class="nav" data-page="Reaction Roles">REACTION ROLES</button>
+   <button class="nav" data-page="Announcements">ANNOUNCEMENTS</button>
+   <button class="nav" data-page="Logs">LOGS</button>
+   <button class="nav" data-page="Tickets">TICKETS</button>
+   <button class="nav" data-page="Giveaways">GIVEAWAYS</button>
+   <button class="nav" data-page="Leveling">LEVELING</button>
+   <button class="nav" data-page="Economy">ECONOMY</button>
+   <button class="nav" data-page="Suggestions">SUGGESTIONS</button>
+   <button class="nav" data-page="Server Stats">SERVER STATS</button>
+   <button class="nav" data-page="Custom Commands">CUSTOM COMMANDS</button>
+   <button class="nav" data-page="Autoroles">AUTOROLES</button>
    <div class="nav-title">CONFIGURATION</div>
    <button class="nav" data-page="General Settings">⚙ GENERAL SETTINGS</button>
    <button class="nav" data-page="Settings">🌐 GLOBAL SETTINGS</button>
@@ -2974,13 +2988,15 @@ async function renderLogs(){
  }
 
  const groups={
-  Members:{memberJoin:'Member Join',memberLeave:'Member Leave'},
-  Messages:{messageDelete:'Message Delete',messageEdit:'Message Edit'},
+  Members:{memberJoin:'Member Join',memberLeave:'Member Leave',memberRoleUpdate:'Member Role Update',memberTimeout:'Member Timeout',memberRemoveTimeout:'Timeout Removed'},
+  Messages:{messageDelete:'Message Delete',messageEdit:'Message Edit',messagePurge:'Message Purge'},
   Moderation:{ban:'Member Ban',unban:'Member Unban'},
   Roles:{roleCreate:'Role Create',roleDelete:'Role Delete',roleUpdate:'Role Update'},
-  Channels:{channelCreate:'Channel Create',channelDelete:'Channel Delete'},
+  Channels:{channelCreate:'Channel Create',channelUpdate:'Channel Update',channelDelete:'Channel Delete'},
+  Threads:{threadCreate:'Thread Create',threadUpdate:'Thread Update',threadDelete:'Thread Delete'},
+  Server:{guildUpdate:'Server Update',emojiCreate:'Emoji Create',emojiUpdate:'Emoji Update',emojiDelete:'Emoji Delete'},
   Profile:{usernameChange:'Username Change',avatarChange:'Avatar Change',nicknameChange:'Nickname Change'},
-  Voice:{voiceJoin:'Voice Join',voiceLeave:'Voice Leave'}
+  Voice:{voiceJoin:'Voice Join',voiceMove:'Voice Move',voiceLeave:'Voice Leave'}
  };
 
  content.innerHTML='<div class="section"><h2>Loading Logs Settings...</h2></div>';
@@ -2995,8 +3011,22 @@ async function renderLogs(){
    `<option value="${escapeHTML(channel.id)}" ${channel.id===data.banAnnouncement?.channelId?'selected':''}>#${escapeHTML(channel.name)}</option>`
   ).join('');
 
+  const routeKeys=['default','member','server','voice','message','joinLeave'];
+  const routeLabels={default:'Default Log Channel',member:'Member Logs',server:'Server Logs',voice:'Voice Logs',message:'Message Logs',joinLeave:'Join / Leave Logs'};
+  const routeOptions=routeKeys.map(key=>`
+   <div style="margin:10px 0">
+    <label for="logsRoute-${key}"><b>${routeLabels[key]}</b></label>
+    <select id="logsRoute-${key}" class="log-route" data-route="${key}" style="display:block;width:100%;max-width:420px;margin-top:6px;padding:10px">
+     <option value="">Use Default Log Channel</option>
+     ${data.channels.map(channel=>`<option value="${escapeHTML(channel.id)}" ${channel.id===(data.channelRoutes?.[key]||'')?'selected':''}>#${escapeHTML(channel.name)}</option>`).join('')}
+    </select>
+   </div>
+  `).join('');
+  const ignoredOptions=data.channels.map(channel=>
+   `<option value="${escapeHTML(channel.id)}" ${(data.ignoredChannelIds||[]).includes(channel.id)?'selected':''}>#${escapeHTML(channel.name)}</option>`
+  ).join('');
   const channelOptions=data.channels.map(channel=>
-   `<option value="${escapeHTML(channel.id)}" ${channel.id===data.channelId?'selected':''}>#${escapeHTML(channel.name)}</option>`
+   `<option value="${escapeHTML(channel.id)}" ${channel.id===data.banAnnouncement?.channelId?'selected':''}>#${escapeHTML(channel.name)}</option>`
   ).join('');
 
   const groupHTML=Object.entries(groups).map(([group,events])=>`
@@ -3017,12 +3047,17 @@ async function renderLogs(){
    <div class="section">
     <h2>Logs Settings</h2>
     <p class="muted">Selected server: ${escapeHTML(server)}</p>
-    <label for="logsChannel"><b>Log Channel</b></label>
-    <select id="logsChannel" style="display:block;width:100%;max-width:420px;margin:10px 0 18px;padding:10px">
-     <option value="">Select a log channel</option>
-     ${channelOptions}
-    </select>
-    <p class="muted">Choose which events you want to log in this server.</p>
+    <h3>Separate Log Channels</h3>
+    <p class="muted">Choose a different channel for each log category. Empty categories use the Default channel.</p>
+    ${routeOptions}
+    <div style="margin-top:18px">
+     <label for="logsIgnoredChannels"><b>Ignored Channels</b></label>
+     <select id="logsIgnoredChannels" multiple size="6" style="display:block;width:100%;max-width:420px;margin:8px 0;padding:10px;min-height:130px">
+      ${ignoredOptions}
+     </select>
+     <p class="muted">Hold Ctrl or use multi-select on your device to select channels where activity should not be logged.</p>
+    </div>
+    <p class="muted">Choose which events you want HR GOD BOT to record in this server.</p>
    </div>
 
    <div class="section" style="margin-top:14px">
@@ -3126,7 +3161,12 @@ const saveButton=document.getElementById('saveLogs');
   const status=document.getElementById('logsStatus');
 
   saveButton.addEventListener('click',async()=>{
-   const channelId=document.getElementById('logsChannel').value;
+   const channelRoutes={};
+   document.querySelectorAll('.log-route').forEach(input=>{
+    channelRoutes[input.dataset.route]=input.value;
+   });
+   const channelId=channelRoutes.default||'';
+   const ignoredChannelIds=[...document.getElementById('logsIgnoredChannels').selectedOptions].map(option=>option.value);
    const banAnnouncement={
     emoji:document.getElementById('banEmoji').value.trim(),
     ...(premiumActive ? {
@@ -3149,7 +3189,7 @@ const saveButton=document.getElementById('saveLogs');
     const saveResponse=await fetch('/api/logs',{
      method:'POST',
      headers:{'Content-Type':'application/json'},
-     body:JSON.stringify({guildId,channelId,events,banAnnouncement})
+     body:JSON.stringify({guildId,channelId,channelRoutes,ignoredChannelIds,events,banAnnouncement})
     });
     const result=await saveResponse.json();
     if(!saveResponse.ok) throw new Error(result.error||'Could not save Logs settings.');
@@ -5334,6 +5374,15 @@ async function renderModeration(page){
   const options=data.channels.map(c=>
    `<option value="${escapeHTML(c.id)}" ${c.id===data.modlogs?'selected':''}>${escapeHTML('#'+c.name)}</option>`
   ).join('');
+  const reportsOptions=data.channels.map(c=>
+   `<option value="${escapeHTML(c.id)}" ${c.id===data.reportsChannelId?'selected':''}>${escapeHTML('#'+c.name)}</option>`
+  ).join('');
+  const logEvents=[
+   ['ban','Bans'],['mute','Mutes'],['timeout','Timeouts'],['removeTimeout','Remove Timeouts'],
+   ['warn','Warnings'],['softban','Softbans'],['kick','Kicks'],['unban','Unbans'],
+   ['unmute','Unmutes'],['tempban','Tempbans'],['hardmute','Hardmutes'],
+   ['clearwarns','Cleared Warnings'],['raid','Raid Reports'],['other','Other Events']
+  ];
 
   if(page==='Moderation'){
    content.innerHTML=`
@@ -5348,12 +5397,83 @@ async function renderModeration(page){
      <select id="modLogChannel" ${data.modlogs?'':'disabled'}>
       <option value="">Disabled</option>${options}
      </select>
+     <label style="margin-top:15px">Reports Channel</label>
+     <select id="reportsChannel">
+      <option value="">Disabled</option>${reportsOptions}
+     </select>
+     <h3 style="margin-top:20px">Logged Events</h3>
+     <p class="muted">Choose which moderation events appear in the log channel.</p>
+     <div class="moderation-command-grid">
+      ${logEvents.map(([key,label])=>`
+       <label class="setting-toggle">
+        <span><strong>${label}</strong><small>Record ${label.toLowerCase()}</small></span>
+        <span class="switch"><input id="modLogEvent_${key}" type="checkbox" ${data.moderationLogEvents?.[key] !== false ? 'checked' : ''}><span class="switch-slider"></span></span>
+       </label>
+      `).join('')}
+     </div>
     </div>
+    <div class="section">
+     <h2>⚙️ Moderation Preferences</h2>
+     <p class="muted">Configure private messages, default durations and message purge settings for this server.</p>
+
+     <h3>Timeout / Mute</h3>
+     <label class="setting-toggle">
+      <span><strong>Timeout DM</strong><small>Notify the member about timeout actions</small></span>
+      <span class="switch"><input id="pref_timeoutDm" type="checkbox" ${data.moderationPreferences?.timeoutDm !== false ? 'checked' : ''}><span class="switch-slider"></span></span>
+     </label>
+     <label>Default Timeout Duration (minutes)</label>
+     <input id="pref_timeoutDefaultMinutes" type="number" min="1" max="40320" value="${data.moderationPreferences?.timeoutDefaultMinutes ?? 60}">
+     <label class="setting-toggle">
+      <span><strong>Mute DM</strong><small>Notify the member about mute actions</small></span>
+      <span class="switch"><input id="pref_muteDm" type="checkbox" ${data.moderationPreferences?.muteDm !== false ? 'checked' : ''}><span class="switch-slider"></span></span>
+     </label>
+     <label>Default Mute Duration (minutes)</label>
+     <input id="pref_muteDefaultMinutes" type="number" min="1" max="40320" value="${data.moderationPreferences?.muteDefaultMinutes ?? 60}">
+
+     <h3>Kick / Ban</h3>
+     <label class="setting-toggle">
+      <span><strong>Kick DM</strong><small>Notify the member before kicking</small></span>
+      <span class="switch"><input id="pref_kickDm" type="checkbox" ${data.moderationPreferences?.kickDm !== false ? 'checked' : ''}><span class="switch-slider"></span></span>
+     </label>
+     <label class="setting-toggle">
+      <span><strong>Ban DM</strong><small>Notify the member before banning</small></span>
+      <span class="switch"><input id="pref_banDm" type="checkbox" ${data.moderationPreferences?.banDm !== false ? 'checked' : ''}><span class="switch-slider"></span></span>
+     </label>
+     <label>Ban Message Purge Days (0–7)</label>
+     <input id="pref_banPurgeDays" type="number" min="0" max="7" value="${data.moderationPreferences?.banPurgeDays ?? 2}">
+
+     <h3>Warn</h3>
+     <label class="setting-toggle">
+      <span><strong>Warn DM</strong><small>Send warning details to the member</small></span>
+      <span class="switch"><input id="pref_warnDm" type="checkbox" ${data.moderationPreferences?.warnDm !== false ? 'checked' : ''}><span class="switch-slider"></span></span>
+     </label>
+
+     <h3>Hardmute</h3>
+     <label class="setting-toggle">
+      <span><strong>Hardmute DM</strong><small>Notify the member about hardmute</small></span>
+      <span class="switch"><input id="pref_hardmuteDm" type="checkbox" ${data.moderationPreferences?.hardmuteDm !== false ? 'checked' : ''}><span class="switch-slider"></span></span>
+     </label>
+     <label>Default Hardmute Duration (minutes, 0 = permanent)</label>
+     <input id="pref_hardmuteDefaultMinutes" type="number" min="0" max="40320" value="${data.moderationPreferences?.hardmuteDefaultMinutes ?? 0}">
+
+     <h3>Tempban</h3>
+     <label class="setting-toggle">
+      <span><strong>Tempban DM</strong><small>Notify the member before temporary ban</small></span>
+      <span class="switch"><input id="pref_tempbanDm" type="checkbox" ${data.moderationPreferences?.tempbanDm !== false ? 'checked' : ''}><span class="switch-slider"></span></span>
+     </label>
+     <label>Default Tempban Duration — Hours (0–8760)</label>
+     <input id="pref_tempbanDefaultHours" type="number" min="0" max="8760" value="${data.moderationPreferences?.tempbanDefaultHours ?? 0}">
+     <label>Default Tempban Duration — Minutes (0–59)</label>
+     <input id="pref_tempbanDefaultMinutes" type="number" min="0" max="59" value="${data.moderationPreferences?.tempbanDefaultMinutes ?? 0}">
+     <label>Tempban Message Purge Days (0–7)</label>
+     <input id="pref_tempbanPurgeDays" type="number" min="0" max="7" value="${data.moderationPreferences?.tempbanPurgeDays ?? 2}">
+    </div>
+
     <div class="section">
      <h2>Moderation Commands</h2>
         <p class="muted">Enable or disable individual commands for this server. Discord permissions still apply.</p>
         <div class="moderation-command-grid">
-          ${["warn","warnings","clearwarns","mute","unmute","kick","ban","unban"].map(name => `
+          ${["warn","warnings","clearwarns","mute","unmute","kick","ban","unban","softban","tempban","hardmute"].map(name => `
             <label class="setting-toggle">
               <span><strong>/${name}</strong><small>Allow this command</small></span>
               <span class="switch"><input id="modCmd_${name}" type="checkbox" ${data.moderationCommands?.[name] !== false ? 'checked' : ''}><span class="switch-slider"></span></span>
@@ -5404,7 +5524,7 @@ async function renderModeration(page){
 
    try{
     const body={guildId};
-      const commandNames=["warn","warnings","clearwarns","mute","unmute","kick","ban","unban"];
+      const commandNames=["warn","warnings","clearwarns","mute","unmute","kick","ban","unban","softban","tempban","hardmute"];
       body.moderationCommands = page==='Moderation'
         ? Object.fromEntries(commandNames.map(name => [
             name, document.getElementById('modCmd_'+name).checked
@@ -5418,10 +5538,35 @@ async function renderModeration(page){
       return;
      }
      body.modlogs=logsEnabled?selectedChannel:'';
+     body.reportsChannelId=document.getElementById('reportsChannel').value;
+     body.moderationLogEvents=Object.fromEntries(
+      logEvents.map(([key])=>[
+       key,
+       document.getElementById('modLogEvent_'+key).checked
+      ])
+     );
+     body.moderationPreferences = {
+      timeoutDm: document.getElementById('pref_timeoutDm').checked,
+      timeoutDefaultMinutes: Number(document.getElementById('pref_timeoutDefaultMinutes').value),
+      muteDm: document.getElementById('pref_muteDm').checked,
+      muteDefaultMinutes: Number(document.getElementById('pref_muteDefaultMinutes').value),
+      kickDm: document.getElementById('pref_kickDm').checked,
+      banDm: document.getElementById('pref_banDm').checked,
+      banPurgeDays: Number(document.getElementById('pref_banPurgeDays').value),
+      warnDm: document.getElementById('pref_warnDm').checked,
+      hardmuteDm: document.getElementById('pref_hardmuteDm').checked,
+      hardmuteDefaultMinutes: Number(document.getElementById('pref_hardmuteDefaultMinutes').value),
+      tempbanDm: document.getElementById('pref_tempbanDm').checked,
+      tempbanDefaultHours: Number(document.getElementById('pref_tempbanDefaultHours').value),
+      tempbanDefaultMinutes: Number(document.getElementById('pref_tempbanDefaultMinutes').value),
+      tempbanPurgeDays: Number(document.getElementById('pref_tempbanPurgeDays').value)
+     };
      body.automodEnabled=data.automodEnabled;
      body.spamLimit=data.spamLimit;
     }else{
      body.modlogs=data.modlogs;
+     body.reportsChannelId=data.reportsChannelId || '';
+     body.moderationLogEvents=data.moderationLogEvents;
      body.automodEnabled=document.getElementById('autoModEnabled').checked;
      body.spamLimit=Number(document.getElementById('spamLimit').value);
     }
@@ -5464,6 +5609,13 @@ async function renderAutoMod(){
   if(!response.ok) throw new Error(data.error||'Could not load AutoMod settings.');
 
   const channels=Array.isArray(data.channels)?data.channels:[];
+  const roles=Array.isArray(data.roles)?data.roles:[];
+  const roleOptions=(selected=[])=>roles.map(r=>
+   `<option value="${escapeHTML(r.id)}" ${selected.includes(r.id)?'selected':''}>${escapeHTML(r.name)}</option>`
+  ).join('');
+  const multiChannelOptions=(selected=[])=>channels.map(c=>
+   `<option value="${escapeHTML(c.id)}" ${selected.includes(c.id)?'selected':''}>#${escapeHTML(c.name)}</option>`
+  ).join('');
   const channelOptions=(selected)=>'<option value="">Select a channel</option>'+channels.map(c=>
    `<option value="${escapeHTML(c.id)}" ${c.id===selected?'selected':''}>#${escapeHTML(c.name)}</option>`
   ).join('');
@@ -5489,6 +5641,16 @@ async function renderAutoMod(){
      <span><strong>Enable AutoMod</strong><small>Master switch for automatic message protection</small></span>
      <span class="switch"><input id="autoModEnabled" type="checkbox" ${data.enabled?'checked':''}><span class="switch-slider"></span></span>
     </label>
+   </div>
+
+   <div class="section">
+    <h2>⚠️ Warning Escalation</h2>
+    <p class="muted">When Warn System is enabled, repeated AutoMod warnings trigger an automatic timeout.</p>
+    <label>Warnings before automatic timeout</label>
+    <select id="autoModWarningThreshold" style="width:100%;max-width:360px;padding:12px;margin:10px 0;background:#101019;color:white;border:1px solid #393950;border-radius:9px">
+     ${[2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}" ${n===(Number(data.warningThreshold)||3)?'selected':''}>${n} AutoMod warnings</option>`).join('')}
+    </select>
+    <p class="muted">Escalation action: 10-minute Discord timeout. Only AutoMod warnings from the last 24 hours count.</p>
    </div>
 
    <div class="section">
@@ -5564,12 +5726,193 @@ async function renderAutoMod(){
      </div>
     </div>
     <p class="muted" style="font-size:12px;margin-top:12px">Link Spam threshold: 3 identical links within 10 seconds. Slowmode uses a per-member cooldown and does not change your channel's native Discord slowmode.</p>
+
+   <div style="border-top:1px solid #393950;margin-top:18px;padding-top:16px">
+    <h3>🧩 Additional FREE Protections</h3>
+    <label><input id="autoModMediaOnlyEnabled" type="checkbox" ${data.mediaOnlyEnabled?"checked":""}> Enable Media-only Channels</label>
+    <p class="muted">Text-only messages are removed in selected channels. Attachments, embeds and stickers are allowed.</p>
+    <div style="margin-top:12px">
+     <label style="display:block;margin-bottom:7px">Media-only Channels</label>
+     <details class="automod-picker" id="autoModMediaOnlyChannelsPicker">
+      <summary class="automod-picker-summary">
+       <span class="automod-picker-selected">Choose media-only channels</span>
+       <span class="automod-picker-count">${(data.mediaOnlyChannelIds||[]).length} selected</span>
+      </summary>
+      <div class="automod-picker-panel">
+       <input class="automod-picker-search" type="search" placeholder="⌕ Search channels...">
+       <div class="automod-picker-actions">
+        <button type="button" data-picker-action="all">Select all</button>
+        <button type="button" data-picker-action="clear">Clear all</button>
+       </div>
+       <div class="automod-picker-options">
+        ${channels.map(item=>`
+         <label class="automod-picker-option">
+          <input type="checkbox" value="${escapeHTML(item.id)}" ${(data.mediaOnlyChannelIds||[]).includes(item.id)?"checked":""}>
+          <span>#${escapeHTML(item.name)}</span>
+         </label>`).join("")}
+       </div>
+      </div>
+     </details>
+     <select id="autoModMediaOnlyChannels" multiple hidden>
+      ${multiChannelOptions(channels.map(x=>x.id))}
+     </select>
+    </div>
+
+    <label style="display:block;margin-top:14px"><input id="autoModDangerousFiles" type="checkbox" ${data.deleteDangerousFilesEnabled?"checked":""}> Delete Dangerous File Attachments</label>
+    <p class="muted">Blocks common executable/script file extensions.</p>
+
+    <label style="display:block;margin-top:14px"><input id="autoModInviteNoRole" type="checkbox" ${data.inviteNoRoleEnabled?"checked":""}> Block Invite Links From Members Without Roles</label>
+
+    <label style="display:block;margin-top:14px">Allowed Discord Invite Codes</label>
+    <textarea id="autoModAllowedInvites" rows="3" style="width:100%;padding:10px;background:#101019;color:white" placeholder="One invite code per line">${escapeHTML((data.allowedInviteCodes||[]).join("\n"))}</textarea>
+
+    <label style="display:block;margin-top:14px">Blocked Discord Invite Codes</label>
+    <textarea id="autoModBlockedInvites" rows="3" style="width:100%;padding:10px;background:#101019;color:white" placeholder="One invite code per line">${escapeHTML((data.blockedInviteCodes||[]).join("\n"))}</textarea>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:14px">
+     <div>
+      <label>Mention Window (seconds)</label>
+      <input id="autoModMentionWindowSeconds" type="number" min="5" max="60" value="${data.mentionWindowSeconds}" style="width:100%;padding:10px">
+     </div>
+     <div>
+      <label>Mentions in Window</label>
+      <input id="autoModMentionWindowLimit" type="number" min="2" max="30" value="${data.mentionWindowLimit}" style="width:100%;padding:10px">
+     </div>
+     <div>
+      <label>Attachment Window (seconds)</label>
+      <input id="autoModAttachmentWindowSeconds" type="number" min="5" max="60" value="${data.attachmentWindowSeconds}" style="width:100%;padding:10px">
+     </div>
+     <div>
+      <label>Files in Window</label>
+      <input id="autoModAttachmentWindowLimit" type="number" min="1" max="20" value="${data.attachmentWindowLimit}" style="width:100%;padding:10px">
+     </div>
+    </div>
+   </div>
+   </div>
+
+   <div class="section">
+    <h2>⚙️ Server Exceptions & Logs</h2>
+    <label>AutoMod Log Channel</label>
+    <select id="autoModLogChannel" style="width:100%;padding:12px;background:#101019;color:white">
+      ${channelOptions(data.logChannelId)}
+    </select>
+
+    ${[
+      ["Ignored Channels","autoModIgnoredChannelsPicker","autoModIgnoredChannels",channels,data.ignoredChannelIds||[]],
+      ["Ignored Roles","autoModIgnoredRolesPicker","autoModIgnoredRoles",roles,data.ignoredRoleIds||[]],
+      ["Allowed Roles (bypass AutoMod)","autoModAllowedRolesPicker","autoModAllowedRoles",roles,data.allowedRoleIds||[]]
+    ].map(([title,pickerId,selectId,items,selected])=>`
+      <div style="margin-top:16px">
+       <label style="display:block;margin-bottom:7px">${title}</label>
+       <details class="automod-picker" id="${pickerId}">
+        <summary class="automod-picker-summary">
+         <span class="automod-picker-selected">Choose ${title.toLowerCase()}</span>
+         <span class="automod-picker-count">${selected.length} selected</span>
+        </summary>
+        <div class="automod-picker-panel">
+         <input class="automod-picker-search" type="search" placeholder="⌕ Search channels or roles...">
+         <div class="automod-picker-actions">
+          <button type="button" data-picker-action="all">Select all</button>
+          <button type="button" data-picker-action="clear">Clear all</button>
+         </div>
+         <div class="automod-picker-options">
+          ${items.map(item=>`
+           <label class="automod-picker-option">
+            <input type="checkbox" value="${escapeHTML(item.id)}" ${selected.includes(item.id)?"checked":""}>
+            <span>${title==="Ignored Channels"?"#":""}${escapeHTML(item.name)}</span>
+           </label>`).join("")}
+         </div>
+        </div>
+       </details>
+       <select id="${selectId}" multiple hidden>
+        ${(title==="Ignored Channels"?multiChannelOptions(items.map(x=>x.id)):roleOptions(items.map(x=>x.id)))}
+       </select>
+      </div>`).join("")}
+
+   </div>
+
+   <div class="section">
+    <h2>⚖️ Rule Punishments</h2>
+    <p class="muted">Choose what HR GOD BOT should do for each AutoMod violation.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px">
+     ${[
+       ["inviteSpam","Discord Invite Spam"],
+       ["mediaOnly","Media-only Channel"],
+       ["dangerousFiles","Dangerous Files"],
+       ["linkSpam","Link Spam"],
+       ["mentionSpam","Mention Spam"],
+       ["attachmentSpam","Attachment Spam"],
+       ["caps","Caps Protection"],
+       ["honeypot","Honeypot"],
+       ["slowmode","Slowmode"],
+       ["badWords","Bad Words"],
+       ["spam","Message Spam"]
+     ].map(([key,label])=>`
+      <div>
+       <label>${label}</label>
+       <select id="autoModPunish_${key}" style="width:100%;padding:11px;background:#101019;color:white;border:1px solid #393950;border-radius:9px">
+        <option value="off" ${data.punishments?.[key]==="off"?"selected":""}>OFF — No Action</option>
+        <option value="delete" ${(data.punishments?.[key]||"delete")==="delete"?"selected":""}>Delete Message</option>
+        <option value="warn" ${data.punishments?.[key]==="warn"?"selected":""}>Warn Member</option>
+        <option value="mute" ${data.punishments?.[key]==="mute"?"selected":""}>Mute Member</option>
+       </select>
+      </div>
+     `).join("")}
+    </div>
    </div>
 
    <div class="section">
     <button id="saveAutoMod" class="primary">SAVE AUTOMOD SETTINGS</button>
     <p id="autoModStatus" class="muted"></p>
    </div>`;
+
+
+  const setupAutoModPicker=(pickerId,selectId)=>{
+   const picker=document.getElementById(pickerId);
+   const select=document.getElementById(selectId);
+   if(!picker||!select)return;
+   const rows=[...picker.querySelectorAll('.automod-picker-option')];
+   const count=picker.querySelector('.automod-picker-count');
+   const selectedBox=picker.querySelector('.automod-picker-selected');
+   const sync=()=>{
+    const selected=rows.filter(r=>r.querySelector('input').checked);
+    [...select.options].forEach(o=>o.selected=selected.some(r=>r.querySelector('input').value===o.value));
+    count.textContent=selected.length+' selected';
+    selectedBox.replaceChildren();
+
+    if(!selected.length){
+     selectedBox.textContent='Choose '+(selectId.includes('Channels')?'channels':'roles');
+    } else {
+     selected.forEach(r=>{
+      const chip=document.createElement('span');
+      chip.className='automod-selected-chip';
+      chip.textContent=r.querySelector('span').textContent.trim();
+      selectedBox.appendChild(chip);
+     });
+    }
+   };
+   rows.forEach(r=>r.querySelector('input').addEventListener('change',()=>{
+    sync();
+    picker.open=false;
+   }));
+   picker.querySelector('.automod-picker-search').addEventListener('input',e=>{
+    const q=e.target.value.toLowerCase();
+    rows.forEach(r=>r.hidden=!r.textContent.toLowerCase().includes(q));
+   });
+   picker.querySelector('[data-picker-action="all"]').addEventListener('click',()=>{
+    rows.forEach(r=>{if(!r.hidden)r.querySelector('input').checked=true;});
+    sync();
+   });
+   picker.querySelector('[data-picker-action="clear"]').addEventListener('click',()=>{
+    rows.forEach(r=>r.querySelector('input').checked=false);
+    sync();
+   });
+   sync();
+  };
+  setupAutoModPicker('autoModIgnoredChannelsPicker','autoModIgnoredChannels');
+  setupAutoModPicker('autoModIgnoredRolesPicker','autoModIgnoredRoles');
+  setupAutoModPicker('autoModAllowedRolesPicker','autoModAllowedRoles');
+setupAutoModPicker('autoModMediaOnlyChannelsPicker','autoModMediaOnlyChannels');
 
   document.getElementById('saveAutoMod').addEventListener('click',async()=>{
    const button=document.getElementById('saveAutoMod');
@@ -5584,6 +5927,16 @@ async function renderAutoMod(){
      enabled:document.getElementById('autoModEnabled').checked,
      spamLimit:Number(document.getElementById('autoModSpamLimit').value),
      inviteSpamEnabled:document.getElementById('autoModInviteSpam').checked,
+     mediaOnlyEnabled:document.getElementById('autoModMediaOnlyEnabled').checked,
+     mediaOnlyChannelIds:Array.from(document.getElementById('autoModMediaOnlyChannels').selectedOptions).map(o=>o.value),
+     deleteDangerousFilesEnabled:document.getElementById('autoModDangerousFiles').checked,
+     inviteNoRoleEnabled:document.getElementById('autoModInviteNoRole').checked,
+     allowedInviteCodes:document.getElementById('autoModAllowedInvites').value,
+     blockedInviteCodes:document.getElementById('autoModBlockedInvites').value,
+     mentionWindowSeconds:Number(document.getElementById('autoModMentionWindowSeconds').value),
+     mentionWindowLimit:Number(document.getElementById('autoModMentionWindowLimit').value),
+     attachmentWindowSeconds:Number(document.getElementById('autoModAttachmentWindowSeconds').value),
+     attachmentWindowLimit:Number(document.getElementById('autoModAttachmentWindowLimit').value),
      linkSpamEnabled:document.getElementById('autoModLinkSpam').checked,
    blockUntrustedLinksEnabled:document.getElementById('autoModUntrustedLinks').checked,
    trustedDomains:document.getElementById('autoModTrustedDomains').value,
@@ -5592,6 +5945,7 @@ async function renderAutoMod(){
      capsProtectionEnabled:document.getElementById('autoModCapsProtection').checked,
      honeypotEnabled:document.getElementById('autoModHoneypot').checked,
      warnSystemEnabled:document.getElementById('autoModWarnSystem').checked,
+     warningThreshold:Number(document.getElementById('autoModWarningThreshold').value),
      slowmodeEnabled:document.getElementById('autoModSlowmode').checked,
      maxMentions:Number(document.getElementById('autoModMaxMentions').value),
      maxAttachments:Number(document.getElementById('autoModMaxAttachments').value),
@@ -5599,7 +5953,15 @@ async function renderAutoMod(){
      minCapsLength:Number(document.getElementById('autoModMinCapsLength').value),
      slowmodeSeconds:Number(document.getElementById('autoModSlowmodeSeconds').value),
      honeypotChannelId:document.getElementById('autoModHoneypotChannel').value,
-     slowmodeChannelId:document.getElementById('autoModSlowmodeChannel').value
+     slowmodeChannelId:document.getElementById('autoModSlowmodeChannel').value,
+     logChannelId:document.getElementById('autoModLogChannel').value,
+     ignoredChannelIds:Array.from(document.getElementById('autoModIgnoredChannels').selectedOptions).map(o=>o.value),
+     ignoredRoleIds:Array.from(document.getElementById('autoModIgnoredRoles').selectedOptions).map(o=>o.value),
+     allowedRoleIds:Array.from(document.getElementById('autoModAllowedRoles').selectedOptions).map(o=>o.value),
+     punishments:Object.fromEntries(
+      ["inviteSpam","mediaOnly","dangerousFiles","linkSpam","mentionSpam","attachmentSpam","caps","honeypot","slowmode","badWords","spam"]
+       .map(key=>[key,document.getElementById('autoModPunish_'+key).value])
+     )
     };
 
     const saved=await fetch('/api/automod',{
@@ -6166,3 +6528,263 @@ document.querySelectorAll('.side-menu .nav[data-page]').forEach(b=>{
 
 </body>
 </html>
+<style>
+/* HR GOD - Modern AutoMod Selectors */
+.automod-picker{
+  width:100%!important;
+  font-size:13px!important;
+  position:relative!important;
+}
+
+.automod-picker-summary{
+  min-height:54px!important;
+  padding:14px 16px!important;
+  border:1px solid rgba(139,110,255,.28)!important;
+  border-radius:15px!important;
+  background:linear-gradient(135deg,#201b36,#151522 70%)!important;
+  box-shadow:0 5px 22px rgba(0,0,0,.18)!important;
+  transition:.2s ease!important;
+}
+
+.automod-picker-summary:hover{
+  border-color:#9278ff!important;
+  background:linear-gradient(135deg,#292044,#191829)!important;
+}
+
+.automod-picker-summary::after{
+  content:"⌄";
+  font-size:20px;
+  color:#b9a8ff;
+  transition:transform .2s ease;
+}
+
+.automod-picker[open] .automod-picker-summary::after{
+  transform:rotate(180deg);
+}
+
+.automod-picker-count{
+  margin-left:auto!important;
+  padding:5px 10px!important;
+  border-radius:20px!important;
+  background:rgba(139,110,255,.17)!important;
+  border:1px solid rgba(160,135,255,.25)!important;
+  color:#c9baff!important;
+  font-weight:700!important;
+}
+
+.automod-picker-panel{
+  margin-top:9px!important;
+  padding:13px!important;
+  border:1px solid rgba(139,110,255,.24)!important;
+  border-radius:16px!important;
+  background:linear-gradient(145deg,#171725,#101019)!important;
+  box-shadow:0 14px 35px rgba(0,0,0,.3)!important;
+}
+
+.automod-picker-search{
+  width:100%!important;
+  padding:13px 15px!important;
+  border-radius:11px!important;
+  border:1px solid #37334f!important;
+  background:#0d0d17!important;
+  color:#fff!important;
+  outline:none!important;
+}
+
+.automod-picker-search:focus{
+  border-color:#987bff!important;
+  box-shadow:0 0 0 3px rgba(139,110,255,.13)!important;
+}
+
+.automod-picker-actions{
+  display:flex!important;
+  gap:9px!important;
+  padding:12px 0!important;
+}
+
+.automod-picker-actions button{
+  flex:1!important;
+  padding:10px!important;
+  border-radius:10px!important;
+  border:1px solid rgba(139,110,255,.25)!important;
+  background:#242039!important;
+  color:#d8ccff!important;
+  font-weight:600!important;
+  transition:.2s ease!important;
+}
+
+.automod-picker-actions button:hover{
+  background:#493477!important;
+  border-color:#a58aff!important;
+}
+
+.automod-picker-options{
+  display:grid!important;
+  grid-template-columns:repeat(auto-fit,minmax(190px,1fr))!important;
+  gap:7px!important;
+  max-height:270px!important;
+  overflow-y:auto!important;
+  padding:3px!important;
+}
+
+.automod-picker-option{
+  display:flex!important;
+  align-items:center!important;
+  gap:10px!important;
+  min-width:0!important;
+  min-height:43px!important;
+  box-sizing:border-box!important;
+  padding:10px 12px!important;
+  margin:0!important;
+  border:1px solid rgba(150,140,190,.13)!important;
+  border-radius:11px!important;
+  background:rgba(255,255,255,.035)!important;
+  color:#d9d7e5!important;
+  transition:background .18s,border-color .18s!important;
+}
+
+.automod-picker-option:hover{
+  background:rgba(139,110,255,.12)!important;
+  border-color:rgba(157,130,255,.45)!important;
+}
+
+.automod-picker-option:has(input:checked){
+  background:rgba(124,91,220,.19)!important;
+  border-color:#8f72ed!important;
+  color:#fff!important;
+}
+
+.automod-picker-option input{
+  flex:0 0 17px!important;
+  width:17px!important;
+  height:17px!important;
+  margin:0!important;
+  accent-color:#987bff!important;
+}
+
+.automod-picker-option span{
+  flex:1!important;
+  min-width:0!important;
+  overflow-wrap:anywhere!important;
+  line-height:1.35!important;
+}
+
+.automod-picker-options::-webkit-scrollbar{
+  width:5px;
+}
+.automod-picker-options::-webkit-scrollbar-thumb{
+  background:#55447e;
+  border-radius:10px;
+}
+
+@media(max-width:600px){
+  .automod-picker-options{
+    grid-template-columns:1fr!important;
+  }
+}
+</style>
+
+<style>
+.automod-picker-selected{
+ display:flex!important;
+ flex:1 1 180px!important;
+ flex-wrap:wrap!important;
+ align-items:center!important;
+ gap:6px!important;
+ min-width:0!important;
+}
+.automod-selected-chip{
+ display:inline-flex!important;
+ max-width:100%!important;
+ padding:6px 10px!important;
+ border-radius:9px!important;
+ background:rgba(139,110,255,.18)!important;
+ border:1px solid rgba(157,130,255,.4)!important;
+ color:#e5dcff!important;
+ font-size:12px!important;
+ overflow-wrap:anywhere!important;
+}
+.automod-picker-summary{
+ display:flex!important;
+ flex-wrap:wrap!important;
+ align-items:center!important;
+ gap:8px!important;
+}
+</style>
+
+<style>
+/* Hide original native multi-select boxes completely */
+#autoModIgnoredChannels[hidden],
+#autoModIgnoredRoles[hidden],
+#autoModAllowedRoles[hidden]{
+  display:none!important;
+  visibility:hidden!important;
+  width:0!important;
+  height:0!important;
+  overflow:hidden!important;
+}
+
+/* Show option list ONLY when selector is opened */
+details.automod-picker:not([open]) > .automod-picker-panel{
+  display:none!important;
+}
+
+details.automod-picker[open] > .automod-picker-panel{
+  display:block!important;
+}
+</style>
+
+<style id="automod-picker-final-hide">
+/* Hide native multi-select controls */
+#autoModMediaOnlyChannels[hidden],
+#autoModIgnoredChannels[hidden],
+#autoModIgnoredRoles[hidden],
+#autoModAllowedRoles[hidden] {
+  display: none !important;
+  visibility: hidden !important;
+  width: 0 !important;
+  height: 0 !important;
+  position: absolute !important;
+}
+
+/* Show channel/role options only while picker is open */
+details.automod-picker:not([open]) > .automod-picker-panel {
+  display: none !important;
+}
+details.automod-picker[open] > .automod-picker-panel {
+  display: block !important;
+}
+</style>
+
+<style id="hrgod-dashboard-scroll-fix">
+/* HR GOD - Dashboard independent dropdown scrolling */
+@media (max-width: 900px) {
+  .automod-picker-panel,
+  .automod-picker-options,
+  select[multiple],
+  .dropdown-menu,
+  .select-options,
+  .channel-options,
+  .role-options {
+    overscroll-behavior-y: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
+  }
+
+  .automod-picker-options {
+    max-height: 260px !important;
+    overflow-y: auto !important;
+  }
+
+  .automod-picker-panel {
+    max-height: min(65vh, 480px) !important;
+    overflow-y: auto !important;
+  }
+
+  select[size],
+  select[multiple] {
+    max-height: 260px !important;
+    overflow-y: auto !important;
+  }
+}
+</style>

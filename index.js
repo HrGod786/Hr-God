@@ -43,6 +43,7 @@ const client = new Client({
     GatewayIntentBits.MessageContent,
     GatewayIntentBits.GuildMembers,
     GatewayIntentBits.GuildModeration,
+    GatewayIntentBits.GuildExpressions,
     GatewayIntentBits.GuildMessageReactions,
       GatewayIntentBits.GuildVoiceStates
   ]
@@ -374,39 +375,141 @@ function formatMemberMessage(template, member, extra = {}) {
 }
 
 async function sendModLog(guild, title, target, moderator, reason, extra = "") {
-  const guildSettings = await getGuildSettings(guild.id) || {};
-  const channelId = guildSettings.modlogs;
-  if (!channelId) return;
-
-  const channel = guild.channels.cache.get(channelId);
-  if (!channel || !channel.isTextBased()) return;
-
-  await channel.send({
-    embeds: [{
-      title,
-      description: `**Member:** ${target}\n**Moderator:** ${moderator}\n**Reason:** ${reason}${extra ? `\n${extra}` : ""}`,
-      timestamp: new Date().toISOString()
-    }]
-  }).catch(error => console.log("Mod log error:", error.message));
-}
-
-
-async function sendActivityLog(guild, eventKey, title, description, thumbnail = null, image = null) {
   try {
     const guildSettings = await getGuildSettings(guild.id) || {};
-    const logConfig = guildSettings.logs;
-    if (!logConfig?.channelId || logConfig.events?.[eventKey] === false) return;
+
+    const eventMap = {
+      "Member Banned": "ban",
+      "Member Kicked": "kick",
+      "Member Muted": "mute",
+      "Member Timed Out": "timeout",
+      "Member Timeout Removed": "removeTimeout",
+      "Member Unmuted": "removeTimeout",
+      "Member Warned": "warn",
+      "Member Unbanned": "unban",
+      "Member Softbanned": "softban",
+      "Member Tempbanned": "tempban",
+      "Member Hardmuted": "hardmute",
+      "Warnings Cleared": "clearwarns",
+      "Possible Raid Detected": "raid"
+    };
+
+    const eventKey = eventMap[title] || "other";
+    const eventSettings = guildSettings.moderationLogEvents || {};
+
+    if (!String(title).startsWith("AutoMod:") && eventSettings[eventKey] === false) return;
+
+    const reportsChannelId = eventKey === "raid"
+      ? guildSettings.reportsChannelId
+      : "";
+    const autoModLogChannelId =
+      String(title).startsWith("AutoMod:")
+        ? guildSettings.autoMod?.logChannelId
+        : "";
+    const channelId = reportsChannelId || autoModLogChannelId || guildSettings.modlogs;
+    if (!channelId) return;
 
     const channel =
-      guild.channels.cache.get(logConfig.channelId) ||
-      await guild.channels.fetch(logConfig.channelId).catch(() => null);
+      guild.channels.cache.get(channelId) ||
+      await guild.channels.fetch(channelId).catch(() => null);
 
-    if (!channel || !channel.isTextBased() || typeof channel.send !== "function") return;
+    if (!channel || !channel.isTextBased() || typeof channel.send !== "function") {
+      console.warn("[MODLOG] Channel unavailable:", guild.id, channelId);
+      return;
+    }
 
     const embed = new EmbedBuilder()
       .setColor(0x5865F2)
-      .setTitle(title)
+      .setTitle(String(title).slice(0, 256))
+      .setDescription(
+        `**Member:** ${String(target).slice(0, 500)}\n` +
+        `**Moderator:** ${String(moderator).slice(0, 200)}\n` +
+        `**Reason:** ${String(reason || "No reason provided").slice(0, 1500)}` +
+        `${extra ? `\n${String(extra).slice(0, 1000)}` : ""}`
+      )
+      .setTimestamp();
+
+    await channel.send({ embeds: [embed] });
+  } catch (error) {
+    console.error("[MODLOG SEND ERROR]", guild?.id, error.message);
+  }
+}
+async function sendActivityLog(guild, eventKey, title, description, thumbnail = null, image = null, sourceChannelId = null) {
+  try {
+    const guildSettings = await getGuildSettings(guild.id) || {};
+    const logConfig = guildSettings.logs || {};
+    if (logConfig.events?.[eventKey] === false) return;
+
+    const ignored = Array.isArray(logConfig.ignoredChannelIds) ? logConfig.ignoredChannelIds : [];
+    if (sourceChannelId && ignored.includes(String(sourceChannelId))) return;
+
+    const routes = logConfig.channelRoutes || {};
+    let category = "default";
+
+    if (["memberJoin", "memberLeave"].includes(eventKey)) category = "joinLeave";
+    else if (eventKey.startsWith("voice")) category = "voice";
+    else if (eventKey.startsWith("message")) category = "message";
+    else if (["channelCreate", "channelUpdate", "channelDelete", "threadCreate", "threadUpdate", "threadDelete", "guildUpdate", "emojiCreate", "emojiUpdate", "emojiDelete", "roleCreate", "roleUpdate", "roleDelete"].includes(eventKey)) category = "server";
+    else if (["usernameChange", "avatarChange", "nicknameChange", "memberRoleUpdate", "memberTimeout", "memberRemoveTimeout", "ban", "unban"].includes(eventKey)) category = "member";
+
+    const channelId = routes[category] || routes.default || logConfig.channelId;
+    if (!channelId) return;
+
+    const channel =
+      guild.channels.cache.get(channelId) ||
+      await guild.channels.fetch(channelId).catch(() => null);
+
+    if (!channel || !channel.isTextBased() || typeof channel.send !== "function") return;
+
+    const eventStyles = {
+      memberJoin:          { color: 0x2ECC71, emoji: "👋" },
+      memberLeave:         { color: 0xE67E22, emoji: "🚪" },
+      memberRoleUpdate:    { color: 0x9B59B6, emoji: "🎭" },
+      memberTimeout:       { color: 0xE74C3C, emoji: "⏳" },
+      memberRemoveTimeout: { color: 0x2ECC71, emoji: "✅" },
+      messageDelete:       { color: 0xE74C3C, emoji: "🗑️" },
+      messageEdit:         { color: 0x3498DB, emoji: "✏️" },
+      messagePurge:        { color: 0xE67E22, emoji: "🧹" },
+      ban:                 { color: 0x992D22, emoji: "🔨" },
+      unban:               { color: 0x2ECC71, emoji: "🔓" },
+      roleCreate:          { color: 0x2ECC71, emoji: "➕" },
+      roleUpdate:          { color: 0x9B59B6, emoji: "🎭" },
+      roleDelete:          { color: 0xE74C3C, emoji: "➖" },
+      channelCreate:       { color: 0x2ECC71, emoji: "📁" },
+      channelUpdate:       { color: 0x3498DB, emoji: "📝" },
+      channelDelete:       { color: 0xE74C3C, emoji: "🗑️" },
+      threadCreate:        { color: 0x2ECC71, emoji: "🧵" },
+      threadUpdate:        { color: 0x3498DB, emoji: "🧵" },
+      threadDelete:        { color: 0xE74C3C, emoji: "🧵" },
+      guildUpdate:         { color: 0x5865F2, emoji: "🏠" },
+      emojiCreate:         { color: 0x2ECC71, emoji: "😄" },
+      emojiUpdate:         { color: 0x3498DB, emoji: "😄" },
+      emojiDelete:         { color: 0xE74C3C, emoji: "😄" },
+      voiceJoin:           { color: 0x2ECC71, emoji: "🔊" },
+      voiceMove:           { color: 0x3498DB, emoji: "🔀" },
+      voiceLeave:          { color: 0xE67E22, emoji: "🔇" },
+      usernameChange:      { color: 0x3498DB, emoji: "👤" },
+      avatarChange:        { color: 0x9B59B6, emoji: "🖼️" },
+      nicknameChange:      { color: 0x3498DB, emoji: "✏️" }
+    };
+
+    const style = eventStyles[eventKey] || { color: 0x5865F2, emoji: "📋" };
+    const serverIcon = guild.iconURL({ size: 128 });
+    const botIcon = client.user?.displayAvatarURL({ size: 128 });
+
+    const cleanTitle = String(title || "Activity Updated").slice(0, 240);
+    const embed = new EmbedBuilder()
+      .setColor(style.color)
+      .setAuthor({
+        name: `${guild.name} • HR GOD AUDIT`.slice(0, 256),
+        ...(serverIcon ? { iconURL: serverIcon } : {})
+      })
+      .setTitle(`${style.emoji} ${cleanTitle}`)
       .setDescription(String(description || "No additional information").slice(0, 4000))
+      .setFooter({
+        text: "HR GOD BOT • PREMIUM AUDIT SYSTEM",
+        ...(botIcon ? { iconURL: botIcon } : {})
+      })
       .setTimestamp();
 
     if (thumbnail) embed.setThumbnail(thumbnail);
@@ -470,7 +573,7 @@ const commands = [
     .setName("mute")
     .setDescription("Timeout a server member")
     .addUserOption(o => o.setName("user").setDescription("Member to mute").setRequired(true))
-    .addIntegerOption(o => o.setName("minutes").setDescription("Duration in minutes").setMinValue(1).setMaxValue(40320).setRequired(true))
+    .addIntegerOption(o => o.setName("minutes").setDescription("Duration in minutes (uses server default if omitted)").setMinValue(1).setMaxValue(40320).setRequired(false))
     .addStringOption(o => o.setName("reason").setDescription("Reason for mute")),
 
   new SlashCommandBuilder()
@@ -521,6 +624,26 @@ const commands = [
     .addRoleOption(o =>
       o.setName("role").setDescription("Role to assign").setRequired(true))
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+
+  new SlashCommandBuilder()
+    .setName("tempban")
+    .setDescription("Temporarily ban a member")
+    .addUserOption(o => o.setName("user").setDescription("Member to ban").setRequired(true))
+    .addIntegerOption(o => o.setName("hours").setDescription("Duration hours (uses server default)").setMinValue(0).setMaxValue(8760).setRequired(false))
+    .addIntegerOption(o => o.setName("minutes").setDescription("Additional minutes (uses server default)").setMinValue(0).setMaxValue(59).setRequired(false))
+    .addStringOption(o => o.setName("reason").setDescription("Reason for ban")),
+
+  new SlashCommandBuilder()
+    .setName("setmuterole")
+    .setDescription("Configure this server's mute role")
+    .addRoleOption(o => o.setName("role").setDescription("Mute role").setRequired(true))
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles),
+
+  new SlashCommandBuilder()
+    .setName("hardmute")
+    .setDescription("Apply role-based hardmute to a member")
+    .addUserOption(o => o.setName("user").setDescription("Member to hardmute").setRequired(true))
+    .addStringOption(o => o.setName("reason").setDescription("Reason for hardmute")),
 
   new SlashCommandBuilder()
     .setName("unban")
@@ -691,6 +814,9 @@ const permissionMap = {
   nickname: PermissionFlagsBits.ManageNicknames,
   userinfo: PermissionFlagsBits.ViewChannel,
   softban: PermissionFlagsBits.BanMembers,
+  tempban: PermissionFlagsBits.BanMembers,
+  hardmute: PermissionFlagsBits.ManageRoles,
+  setmuterole: PermissionFlagsBits.ManageRoles,
   role: PermissionFlagsBits.ManageRoles,
   removerole: PermissionFlagsBits.ManageRoles
 };
@@ -1442,7 +1568,7 @@ void updateGuildSettingsAtomic(interaction.guild.id, (data) => {
 
   if (await handleExtraCommand(interaction, client)) return;
   if (await premiumFeatures.handleInteraction(interaction, client)) return;
-const moderationCommandNames = ["warn", "warnings", "clearwarns", "mute", "unmute", "kick", "ban", "unban"];
+const moderationCommandNames = ["warn", "warnings", "clearwarns", "mute", "unmute", "kick", "ban", "unban", "softban", "tempban", "hardmute"];
 
 const moderationSettings = commandSettings;
 if (
@@ -1918,6 +2044,11 @@ if (
         });
       }
 
+      const modPrefs = (await getGuildSettings(guildId) || {}).moderationPreferences || {};
+      if (modPrefs.warnDm !== false) {
+        await user.send(`You received a warning in ${interaction.guild.name}. Reason: ${reason}`).catch(() => null);
+      }
+
       const updated = await updateGuildSettingsAtomic(guildId, current => {
         current.warnings ||= {};
         current.warnings[user.id] ||= [];
@@ -2173,7 +2304,7 @@ if (
       return interaction.reply({ content: "✅ Leave test sent!", ephemeral: true });
     }
 
-    if (command === "ban" || command === "kick" || command === "mute" || command === "unmute") {
+    if (command === "ban" || command === "kick" || command === "mute" || command === "unmute" || command === "hardmute") {
       const user = interaction.options.getUser("user");
       const member = await interaction.guild.members.fetch(user.id).catch(() => null);
       const reason = interaction.options.getString("reason") || `Action by ${interaction.user.tag}`;
@@ -2195,7 +2326,12 @@ if (
           return interaction.reply({ content: "❌ I cannot ban this member. Check my role position and permissions.", ephemeral: true });
         }
 
-        await member.ban({ reason });
+        const modPrefs = (await getGuildSettings(guildId) || {}).moderationPreferences || {};
+        if (modPrefs.banDm !== false) {
+          await user.send(`You were banned from ${interaction.guild.name}. Reason: ${reason}`).catch(() => null);
+        }
+        const purgeDays = Math.max(0, Math.min(7, Number(modPrefs.banPurgeDays ?? 2)));
+        await member.ban({ reason, deleteMessageSeconds: purgeDays * 86400 });
         await sendModLog(interaction.guild, "Member Banned", `${user.tag} (${user.id})`, interaction.user.tag, reason);
         return interaction.reply(`🔨 ${user.tag} has been banned. Reason: ${reason}`);
       }
@@ -2205,22 +2341,248 @@ if (
           return interaction.reply({ content: "❌ I cannot kick this member. Check my role position and permissions.", ephemeral: true });
         }
 
+        const modPrefs = (await getGuildSettings(guildId) || {}).moderationPreferences || {};
+        if (modPrefs.kickDm !== false) {
+          await user.send(`You were kicked from ${interaction.guild.name}. Reason: ${reason}`).catch(() => null);
+        }
         await member.kick(reason);
         await sendModLog(interaction.guild, "Member Kicked", `${user.tag} (${user.id})`, interaction.user.tag, reason);
         return interaction.reply(`👢 ${user.tag} has been kicked. Reason: ${reason}`);
       }
 
       if (command === "mute") {
-        const minutes = interaction.options.getInteger("minutes");
+        const modPrefs = (await getGuildSettings(guildId) || {}).moderationPreferences || {};
+        const minutes = interaction.options.getInteger("minutes") ?? Number(modPrefs.timeoutDefaultMinutes ?? modPrefs.muteDefaultMinutes ?? 60);
+        if (!Number.isInteger(minutes) || minutes < 1 || minutes > 40320) {
+          return interaction.reply({ content: "❌ Mute duration must be between 1 and 40320 minutes.", ephemeral: true });
+        }
+        if (modPrefs.timeoutDm !== false) {
+          await user.send(`You were timed out in ${interaction.guild.name} for ${minutes} minutes. Reason: ${reason}`).catch(() => null);
+        }
         await member.timeout(minutes * 60 * 1000, reason);
-        await sendModLog(interaction.guild, "Member Muted", `${user.tag} (${user.id})`, interaction.user.tag, reason, `Duration: ${minutes} minutes`);
+        await sendModLog(interaction.guild, "Member Timed Out", `${user.tag} (${user.id})`, interaction.user.tag, reason, `Duration: ${minutes} minutes`);
         return interaction.reply(`🔇 ${user.tag} timed out for ${minutes} minutes. Reason: ${reason}`);
       }
 
+      if (command === "hardmute") {
+        const settings = await getGuildSettings(guildId) || {};
+        const muteRole = settings.hardmuteRoleId
+          ? interaction.guild.roles.cache.get(settings.hardmuteRoleId)
+          : null;
+        const botMember = interaction.guild.members.me;
+        const prefs = settings.moderationPreferences || {};
+        const durationMinutes = Number(prefs.hardmuteDefaultMinutes ?? 0);
+
+        if (!muteRole || !muteRole.editable || !botMember?.permissions.has(PermissionFlagsBits.ManageRoles)) {
+          return interaction.reply({ content: "❌ Configure a valid mute role using /setmuterole and check Manage Roles permission.", ephemeral: true });
+        }
+        if (!member.manageable || !Number.isInteger(durationMinutes) || durationMinutes < 0 || durationMinutes > 40320) {
+          return interaction.reply({ content: "❌ Cannot hardmute this member. Check role hierarchy and duration settings.", ephemeral: true });
+        }
+        if (settings.hardmuteRecords?.[user.id]) {
+          return interaction.reply({ content: "❌ This member is already hardmuted.", ephemeral: true });
+        }
+
+        const originalRoles = member.roles.cache.filter(role =>
+          role.id !== interaction.guild.id &&
+          role.id !== muteRole.id &&
+          !role.managed
+        );
+
+        if (originalRoles.some(role => !role.editable)) {
+          return interaction.reply({ content: "❌ I cannot remove every role from this member. Check bot role hierarchy.", ephemeral: true });
+        }
+
+        const originalRoleIds = originalRoles.map(role => role.id);
+        const expiresAt = durationMinutes > 0
+          ? Date.now() + durationMinutes * 60000
+          : null;
+
+        try {
+          await updateGuildSettingsAtomic(guildId, current => {
+            current.hardmuteRecords ||= {};
+            current.hardmuteRecords[user.id] = {
+              roleIds: originalRoleIds,
+              moderatorId: interaction.user.id,
+              appliedAt: Date.now(),
+              expiresAt
+            };
+            return current;
+          });
+
+          if (prefs.hardmuteDm !== false) {
+            await user.send(`You were hardmuted in ${interaction.guild.name}${durationMinutes ? ` for ${durationMinutes} minutes` : ""}. Reason: ${reason}`).catch(() => null);
+          }
+
+          if (originalRoleIds.length) await member.roles.remove(originalRoleIds, reason);
+          await member.roles.add(muteRole, reason);
+
+          await sendModLog(
+            interaction.guild,
+            "Member Hardmuted",
+            `${user.tag} (${user.id})`,
+            interaction.user.tag,
+            reason,
+            durationMinutes ? `Duration: ${durationMinutes} minutes` : "Permanent hardmute"
+          );
+
+          return interaction.reply(`🔇 ${user.tag} has been hardmuted${durationMinutes ? ` for ${durationMinutes} minutes` : " permanently"}.`);
+        } catch (error) {
+          console.error("[HARDMUTE ERROR]", error);
+
+          try {
+            const currentMember = await interaction.guild.members.fetch(user.id).catch(() => null);
+            if (currentMember) {
+              if (currentMember.roles.cache.has(muteRole.id)) {
+                await currentMember.roles.remove(muteRole, "Rolling back failed hardmute");
+              }
+              const restore = originalRoleIds.filter(id => {
+                const role = interaction.guild.roles.cache.get(id);
+                return role && role.editable && !currentMember.roles.cache.has(id);
+              });
+              if (restore.length) await currentMember.roles.add(restore, "Rolling back failed hardmute");
+            }
+            await updateGuildSettingsAtomic(guildId, current => {
+              if (current.hardmuteRecords) delete current.hardmuteRecords[user.id];
+              return current;
+            });
+          } catch (rollbackError) {
+            console.error("[HARDMUTE ROLLBACK ERROR]", rollbackError);
+          }
+
+          return interaction.reply({ content: "❌ Hardmute failed. Check bot permissions and role hierarchy.", ephemeral: true });
+        }
+      }
+
       if (command === "unmute") {
-        await member.timeout(null, reason);
-        await sendModLog(interaction.guild, "Member Unmuted", `${user.tag} (${user.id})`, interaction.user.tag, reason);
-        return interaction.reply(`🔊 Timeout removed for ${user.tag}.`);
+        const settings = await getGuildSettings(guildId) || {};
+        const record = settings.hardmuteRecords?.[user.id];
+
+        try {
+          await member.timeout(null, reason).catch(() => {});
+
+          if (record) {
+            const muteRole = settings.hardmuteRoleId
+              ? interaction.guild.roles.cache.get(settings.hardmuteRoleId)
+              : null;
+
+            if (muteRole && member.roles.cache.has(muteRole.id)) {
+              if (!muteRole.editable) throw new Error("Mute role is not editable.");
+              await member.roles.remove(muteRole, reason);
+            }
+
+            const restoreRoles = (record.roleIds || [])
+              .map(id => interaction.guild.roles.cache.get(id))
+              .filter(role => role && !role.managed && role.id !== interaction.guild.id);
+
+            if (restoreRoles.some(role => !role.editable)) {
+              throw new Error("One or more saved roles cannot currently be restored.");
+            }
+
+            const missingRoles = restoreRoles.filter(role => !member.roles.cache.has(role.id));
+            if (missingRoles.length) {
+              await member.roles.add(missingRoles, "Restoring roles after hardmute");
+            }
+
+            await updateGuildSettingsAtomic(guildId, current => {
+              if (current.hardmuteRecords) delete current.hardmuteRecords[user.id];
+              return current;
+            });
+          }
+
+          await sendModLog(interaction.guild, "Member Timeout Removed", `${user.tag} (${user.id})`, interaction.user.tag, reason);
+          return interaction.reply(`🔊 Timeout removed and saved roles restored for ${user.tag}.`);
+        } catch (error) {
+          console.error("[UNMUTE RESTORE ERROR]", error);
+          return interaction.reply({
+            content: "❌ Role restoration could not finish. The hardmute record is preserved; check bot role permissions and try /unmute again.",
+            ephemeral: true
+          });
+        }
+      }
+    }
+
+    if (command === "setmuterole") {
+      const role = interaction.options.getRole("role");
+      const botMember = interaction.guild.members.me;
+
+      if (!role || role.id === interaction.guild.id || role.managed || !role.editable) {
+        return interaction.reply({ content: "❌ This role cannot be used as a mute role. Check bot role hierarchy.", ephemeral: true });
+      }
+      if (!botMember?.permissions.has(PermissionFlagsBits.ManageRoles)) {
+        return interaction.reply({ content: "❌ I need Manage Roles permission.", ephemeral: true });
+      }
+
+      await updateGuildSettingsAtomic(guildId, current => {
+        current.hardmuteRoleId = role.id;
+        return current;
+      });
+      return interaction.reply({ content: `✅ Hardmute role configured: ${role}`, ephemeral: true });
+    }
+
+    if (command === "tempban") {
+      const user = interaction.options.getUser("user");
+      const modPrefs = (await getGuildSettings(guildId) || {}).moderationPreferences || {};
+      const hours = interaction.options.getInteger("hours") ?? Number(modPrefs.tempbanDefaultHours ?? 0);
+      const minutes = interaction.options.getInteger("minutes") ?? Number(modPrefs.tempbanDefaultMinutes ?? 0);
+      const reason = interaction.options.getString("reason") || `Action by ${interaction.user.tag}`;
+      const durationMs = (hours * 60 + minutes) * 60 * 1000;
+      if (!Number.isInteger(hours) || hours < 0 || hours > 8760 ||
+          !Number.isInteger(minutes) || minutes < 0 || minutes > 59) {
+        return interaction.reply({ content: "❌ Invalid tempban duration settings.", ephemeral: true });
+      }
+
+      if (user.id === interaction.user.id || user.id === client.user.id) {
+        return interaction.reply({ content: "❌ You cannot ban yourself or the bot.", ephemeral: true });
+      }
+      if (durationMs > 0 && durationMs < 60000) {
+        return interaction.reply({ content: "❌ Minimum temporary ban duration is 1 minute.", ephemeral: true });
+      }
+
+      await interaction.deferReply({ ephemeral: true });
+      let expirySaved = false;
+
+      try {
+        if (modPrefs.tempbanDm !== false) {
+          await user.send(`You were temporarily banned from ${interaction.guild.name}. Reason: ${reason}`).catch(() => null);
+        }
+
+        if (durationMs > 0) {
+          const expiresAt = Date.now() + durationMs;
+          await updateGuildSettingsAtomic(guildId, current => {
+            current.tempBans ||= [];
+            current.tempBans = current.tempBans.filter(item => item.userId !== user.id);
+            current.tempBans.push({
+              userId: user.id,
+              expiresAt,
+              reason,
+              moderatorId: interaction.user.id
+            });
+            return current;
+          });
+          expirySaved = true;
+        }
+
+        const purgeDays = Math.max(0, Math.min(7, Number(modPrefs.tempbanPurgeDays ?? 2)));
+        await interaction.guild.members.ban(user.id, {
+          reason,
+          deleteMessageSeconds: purgeDays * 86400
+        });
+
+        const durationText = durationMs > 0
+          ? `${hours} hour(s), ${minutes} minute(s)`
+          : "Permanent";
+        await sendModLog(interaction.guild, "Member Tempbanned", `${user.tag} (${user.id})`, interaction.user.tag, reason, `Duration: ${durationText}`);
+        return interaction.editReply(`🔨 ${user.tag} banned. Duration: ${durationText}.`);
+      } catch (error) {
+        if (expirySaved) {
+          await updateGuildSettingsAtomic(guildId, current => {
+            current.tempBans = (current.tempBans || []).filter(item => item.userId !== user.id);
+            return current;
+          }).catch(rollbackError => console.error("[TEMPBAN ROLLBACK ERROR]", rollbackError));
+        }
+        console.error("[TEMPBAN ERROR]", error);
+        return interaction.editReply("❌ Tempban failed. Check bot permissions and database connection.");
       }
     }
 
@@ -2698,11 +3060,80 @@ function isDuplicateNotificationEvent(key, ttl = 10000) {
   return false;
 }
 
+const rawLeaveFallbackTimers = new Map();
+const leaveEventsHandled = new Set();
+
+client.on("raw", packet => {
+  if (packet?.t !== "GUILD_MEMBER_REMOVE") return;
+
+  const guildId = packet.d?.guild_id;
+  const userData = packet.d?.user;
+  const userId = userData?.id;
+  if (!guildId || !userId) return;
+
+  const key = `${guildId}:${userId}`;
+  if (rawLeaveFallbackTimers.has(key)) return;
+
+  const timer = setTimeout(() => {
+    rawLeaveFallbackTimers.delete(key);
+
+    if (leaveEventsHandled.has(key)) return;
+
+    const guild = client.guilds.cache.get(guildId);
+    if (!guild) {
+      console.error("[RAW LEAVE FALLBACK] Guild not cached:", guildId);
+      return;
+    }
+
+    try {
+      const { GuildMember } = require("discord.js");
+      const syntheticMember = new GuildMember(
+        client,
+        { user: userData, roles: [] },
+        guild
+      );
+
+      console.warn("[RAW LEAVE FALLBACK TRIGGERED]", {
+        guildId,
+        userId,
+        at: new Date().toISOString()
+      });
+
+      client.emit("guildMemberRemove", syntheticMember);
+    } catch (error) {
+      console.error("[RAW LEAVE FALLBACK FAILED]", error);
+    }
+  }, 2500);
+
+  timer.unref?.();
+  rawLeaveFallbackTimers.set(key, timer);
+});
+
+client.on("guildMemberAdd", member => {
+  const key = `${member.guild.id}:${member.id}`;
+  const timer = rawLeaveFallbackTimers.get(key);
+
+  if (timer) clearTimeout(timer);
+  rawLeaveFallbackTimers.delete(key);
+  leaveEventsHandled.delete(key);
+  recentNotificationEvents.delete(`leave:${key}`);
+
+  console.log("[LEAVE REJOIN DEDUPE RESET]", key);
+});
+
 client.on("guildMemberRemove", async member => {
+  const normalLeaveKey = `${member.guild.id}:${member.id}`;
+  leaveEventsHandled.add(normalLeaveKey);
+  const cleanupLeaveKey = setTimeout(
+    () => leaveEventsHandled.delete(normalLeaveKey),
+    15000
+  );
+  cleanupLeaveKey.unref?.();
+
   console.log("[LEAVE EVENT RECEIVED]", new Date().toISOString(), "pid=" + process.pid, member.guild.id, member.id);
   console.log("[NOTIFY EVENT] type=leave pid=" + process.pid + " key=" + member.guild.id + ":" + member.id);
   const eventKey = `leave:${member.guild.id}:${member.id}`;
-  if (isDuplicateNotificationEvent(eventKey)) {
+  if (isDuplicateNotificationEvent(eventKey, 120000)) {
     console.log("[LEAVE] Duplicate event ignored:", eventKey);
     return;
   }
@@ -2724,23 +3155,20 @@ client.on("guildMemberRemove", async member => {
   // start.js restores Neon settings at boot and syncs settings.json to Neon.
   // This prevents a slow database request from delaying leave notifications.
   loadSettings();
+  const localConfig = settings[member.guild.id] &&
+    typeof settings[member.guild.id] === "object"
+      ? settings[member.guild.id]
+      : {};
 
-  let config = settings[member.guild.id] || null;
-
-  // Use Neon only when this guild is missing from local settings.
-  if (!config || typeof config !== "object") {
-    try {
-      config = await getGuildSettings(member.guild.id);
-      if (config && typeof config === "object") {
-        settings[member.guild.id] = config;
-      }
-    } catch (error) {
-      console.error("[LEAVE] Neon fallback read failed:", error.message);
-      config = null;
-    }
+  let databaseConfig = {};
+  try {
+    databaseConfig = await getGuildSettings(member.guild.id) || {};
+  } catch (error) {
+    console.error("[LEAVE] Database settings fetch failed:", error);
   }
 
-  config = config || {};
+  // Latest database settings take priority over stale local settings.
+  let config = { ...localConfig, ...databaseConfig };
 
   console.log("[LEAVE] Settings loaded:", {
     guildId: member.guild.id,
@@ -2782,11 +3210,51 @@ client.on("guildMemberRemove", async member => {
     })();
   }
 
+  // Capture the member's previous roles and time spent in this server.
+  const leaveJoinedAt = member.joinedAt
+    ? new Date(member.joinedAt)
+    : (member.joinedTimestamp ? new Date(member.joinedTimestamp) : null);
+
+  let joinedDuration = "Unknown";
+  if (leaveJoinedAt && !Number.isNaN(leaveJoinedAt.getTime())) {
+    let remaining = Math.max(0, Date.now() - leaveJoinedAt.getTime());
+    const durationUnits = [
+      ["year", 365 * 24 * 60 * 60 * 1000],
+      ["month", 30 * 24 * 60 * 60 * 1000],
+      ["day", 24 * 60 * 60 * 1000],
+      ["hour", 60 * 60 * 1000],
+      ["minute", 60 * 1000]
+    ];
+    const parts = [];
+
+    for (const [unit, size] of durationUnits) {
+      const amount = Math.floor(remaining / size);
+      if (amount > 0) {
+        parts.push(`${amount} ${unit}${amount === 1 ? "" : "s"}`);
+        remaining %= size;
+      }
+      if (parts.length === 3) break;
+    }
+
+    joinedDuration = parts.length ? parts.join(", ") : "Less than a minute";
+  }
+
+  const leaveRoleMentions = member.roles?.cache
+    ? member.roles.cache
+        .filter(role => role.id !== member.guild.id)
+        .map(role => `<@&${role.id}>`)
+    : [];
+
+  const leaveRolesText = leaveRoleMentions.length
+    ? leaveRoleMentions.join(", ").slice(0, 1600)
+    : "No roles recorded";
+
   void sendActivityLog(
     member.guild,
     "memberLeave",
     "Member Left",
-    `**Member:** ${member.user.tag} (<@${member.id}>)\n**Member Count:** ${member.guild.memberCount}`
+    `**Member:** ${member.user.tag} (<@${member.id}>)\n**Joined:** ${joinedDuration}\n**Roles [${leaveRoleMentions.length}]:** ${leaveRolesText}\n**Member Count:** ${member.guild.memberCount}`,
+    member.user.displayAvatarURL({ size: 256 })
   );
 
   let channel = member.guild.channels.cache.get(config.leave);
@@ -2804,7 +3272,7 @@ client.on("guildMemberRemove", async member => {
   }
 
   try {
-    const claimed = await claimNotificationEvent(eventKey);
+    const claimed = await claimNotificationEvent(eventKey, 10000);
     console.log("[NOTIFY CLAIM] type=leave pid=" + process.pid + " key=" + eventKey + " claimed=" + claimed);
     if (!claimed) {
       console.log("[LEAVE] Shared duplicate event ignored:", eventKey);
@@ -2934,7 +3402,8 @@ client.on("messageDelete", async message => {
       message.guild,
       "messageDelete",
       "Message Deleted",
-      `**Author:** ${message.author?.tag || "Unknown"} (<@${message.author?.id || "0"}>)\n**Channel:** <#${message.channelId}>\n**Content:**\n${content.slice(0, 2500)}${attachments}`
+      `**Author:** ${message.author?.tag || "Unknown"} (<@${message.author?.id || "0"}>)\n**Channel:** <#${message.channelId}>\n**Content:**\n${content.slice(0, 2500)}${attachments}`,
+      message.author?.displayAvatarURL({ size: 256 }), null, message.channelId
     );
   } catch (error) {
     console.error("Message delete log error:", error.message);
@@ -2962,7 +3431,8 @@ client.on("messageUpdate", async (oldMessage, newMessage) => {
       newMessage.guild,
       "messageEdit",
       "Message Edited",
-      `**Author:** ${newMessage.author?.tag || "Unknown"} (<@${newMessage.author?.id || "0"}>)\n**Channel:** <#${newMessage.channelId}>\n**Before:**\n${oldContent.slice(0, 1200) || "[Empty or unavailable]"}\n\n**After:**\n${newContent.slice(0, 1200) || "[Empty or unavailable]"}`
+      `**Author:** ${newMessage.author?.tag || "Unknown"} (<@${newMessage.author?.id || "0"}>)\n**Channel:** <#${newMessage.channelId}>\n**Before:**\n${oldContent.slice(0, 1200) || "[Empty or unavailable]"}\n\n**After:**\n${newContent.slice(0, 1200) || "[Empty or unavailable]"}`,
+      newMessage.author?.displayAvatarURL({ size: 256 }), null, newMessage.channelId
     );
   } catch (error) {
     console.error("Message edit log error:", error.message);
@@ -2986,7 +3456,8 @@ client.on("userUpdate", async (oldUser, newUser) => {
           guild,
           "usernameChange",
           "Username Changed",
-          `**Member:** <@${newUser.id}>\n**Previous:** ${oldUser.username}\n**New:** ${newUser.username}`
+          `**Member:** <@${newUser.id}>\n**Previous:** ${oldUser.username}\n**New:** ${newUser.username}`,
+          newUser.displayAvatarURL({ size: 256 })
         );
       }
 
@@ -3010,12 +3481,37 @@ client.on("guildMemberUpdate", async (oldMember, newMember) => {
     if (!oldMember.guild || !newMember.user) return;
 
     if (oldMember.nickname !== newMember.nickname) {
-      void sendActivityLog(
-        newMember.guild,
-        "nicknameChange",
-        "Nickname Changed",
-        `**Member:** <@${newMember.id}>\n**Previous:** ${oldMember.nickname || oldMember.user.username}\n**New:** ${newMember.nickname || newMember.user.username}`
-      );
+      void sendActivityLog(newMember.guild, "nicknameChange", "Nickname Changed",
+        `**Member:** <@${newMember.id}>\n**Previous:** ${oldMember.nickname || oldMember.user.username}\n**New:** ${newMember.nickname || newMember.user.username}`,
+        newMember.user.displayAvatarURL({ size: 256 }));
+    }
+
+    const oldRoles = new Set(oldMember.roles.cache.keys());
+    const newRoles = new Set(newMember.roles.cache.keys());
+    const added = [...newRoles].filter(id => !oldRoles.has(id))
+      .map(id => newMember.guild.roles.cache.get(id)?.name || id);
+    const removed = [...oldRoles].filter(id => !newRoles.has(id))
+      .map(id => oldMember.guild.roles.cache.get(id)?.name || id);
+
+    if (added.length || removed.length) {
+      void sendActivityLog(newMember.guild, "memberRoleUpdate", "Member Roles Updated",
+        `**Member:** <@${newMember.id}>\n**Added:** ${added.join(", ") || "None"}\n**Removed:** ${removed.join(", ") || "None"}`,
+        newMember.user.displayAvatarURL({ size: 256 }));
+    }
+
+    const oldTimeout = oldMember.communicationDisabledUntilTimestamp || null;
+    const newTimeout = newMember.communicationDisabledUntilTimestamp || null;
+
+    if (oldTimeout !== newTimeout) {
+      if (newTimeout && newTimeout > Date.now()) {
+        void sendActivityLog(newMember.guild, "memberTimeout", "Member Timed Out",
+          `**Member:** <@${newMember.id}>\n**Until:** <t:${Math.floor(newTimeout / 1000)}:F>`,
+          newMember.user.displayAvatarURL({ size: 256 }));
+      } else if (oldTimeout) {
+        void sendActivityLog(newMember.guild, "memberRemoveTimeout", "Member Timeout Removed",
+          `**Member:** <@${newMember.id}>`,
+          newMember.user.displayAvatarURL({ size: 256 }));
+      }
     }
   } catch (error) {
     console.error("Guild member update log error:", error.message);
@@ -3139,7 +3635,8 @@ client.on("guildBanAdd", async ban => {
 
 client.on("guildBanRemove", async ban => {
   void sendActivityLog(ban.guild, "unban", "Member Unbanned",
-    `**Member:** ${ban.user.tag} (<@${ban.user.id}>)`);
+    `**Member:** ${ban.user.tag} (<@${ban.user.id}>)`,
+    ban.user.displayAvatarURL({ size: 256 }));
 });
 
 client.on("roleCreate", async role => {
@@ -3188,6 +3685,64 @@ client.on("channelDelete", async channel => {
   void monitorPremiumNukeEvent(channel.guild, "Channel Deleted", channel.name, channel.id);
 });
 
+client.on("channelUpdate", (oldChannel, newChannel) => {
+  if (!newChannel.guild) return;
+  const changes = [];
+  if (oldChannel.name !== newChannel.name) changes.push(`**Name:** ${oldChannel.name} → ${newChannel.name}`);
+  if (oldChannel.parentId !== newChannel.parentId) changes.push("**Category:** Updated");
+  if (oldChannel.topic !== newChannel.topic) changes.push("**Topic:** Updated");
+  if (changes.length) void sendActivityLog(newChannel.guild, "channelUpdate", "Channel Updated",
+    `**Channel:** <#${newChannel.id}>\n${changes.join("\n")}`, null, null, newChannel.id);
+});
+
+client.on("threadCreate", thread => {
+  if (thread.guild) void sendActivityLog(thread.guild, "threadCreate", "Thread Created",
+    `**Thread:** ${thread.name}\n**ID:** ${thread.id}`, null, null, thread.id);
+});
+
+client.on("threadUpdate", (oldThread, newThread) => {
+  if (newThread.guild && oldThread.name !== newThread.name) {
+    void sendActivityLog(newThread.guild, "threadUpdate", "Thread Updated",
+      `**Before:** ${oldThread.name}\n**After:** ${newThread.name}`, null, null, newThread.id);
+  }
+});
+
+client.on("threadDelete", thread => {
+  if (thread.guild) void sendActivityLog(thread.guild, "threadDelete", "Thread Deleted",
+    `**Thread:** ${thread.name}\n**ID:** ${thread.id}`, null, null, thread.id);
+});
+
+client.on("guildUpdate", (oldGuild, newGuild) => {
+  const changes = [];
+  if (oldGuild.name !== newGuild.name) changes.push(`**Name:** ${oldGuild.name} → ${newGuild.name}`);
+  if (oldGuild.icon !== newGuild.icon) changes.push("**Server icon:** Updated");
+  if (oldGuild.description !== newGuild.description) changes.push("**Description:** Updated");
+  if (changes.length) void sendActivityLog(newGuild, "guildUpdate", "Server Updated", changes.join("\n"));
+});
+
+client.on("emojiCreate", emoji => {
+  if (emoji.guild) void sendActivityLog(emoji.guild, "emojiCreate", "Emoji Created", `**Emoji:** ${emoji.name}`);
+});
+
+client.on("emojiUpdate", (oldEmoji, newEmoji) => {
+  if (newEmoji.guild && oldEmoji.name !== newEmoji.name) {
+    void sendActivityLog(newEmoji.guild, "emojiUpdate", "Emoji Updated",
+      `**Before:** ${oldEmoji.name}\n**After:** ${newEmoji.name}`);
+  }
+});
+
+client.on("emojiDelete", emoji => {
+  if (emoji.guild) void sendActivityLog(emoji.guild, "emojiDelete", "Emoji Deleted", `**Emoji:** ${emoji.name}`);
+});
+
+client.on("messageDeleteBulk", (messages, channel) => {
+  const guild = channel?.guild || messages.first()?.guild;
+  if (!guild || !channel) return;
+  void sendActivityLog(guild, "messagePurge", "Messages Purged",
+    `**Channel:** <#${channel.id}>\n**Messages deleted:** ${messages.size}`,
+    null, null, channel.id);
+});
+
 client.on("voiceStateUpdate", async (oldState, newState) => {
   try {
     const member = newState.member || oldState.member;
@@ -3195,10 +3750,16 @@ client.on("voiceStateUpdate", async (oldState, newState) => {
 
     if (!oldState.channelId && newState.channelId) {
       void sendActivityLog(newState.guild, "voiceJoin", "Voice Channel Joined",
-        `**Member:** ${member.user.tag} (<@${member.id}>)\n**Channel:** <#${newState.channelId}>`);
+        `**Member:** ${member.user.tag} (<@${member.id}>)\n**Channel:** <#${newState.channelId}>`,
+        member.user.displayAvatarURL({ size: 256 }), null, newState.channelId);
     } else if (oldState.channelId && !newState.channelId) {
       void sendActivityLog(oldState.guild, "voiceLeave", "Voice Channel Left",
-        `**Member:** ${member.user.tag} (<@${member.id}>)\n**Channel:** <#${oldState.channelId}>`);
+        `**Member:** ${member.user.tag} (<@${member.id}>)\n**Channel:** <#${oldState.channelId}>`,
+        member.user.displayAvatarURL({ size: 256 }), null, oldState.channelId);
+    } else if (oldState.channelId && newState.channelId && oldState.channelId !== newState.channelId) {
+      void sendActivityLog(newState.guild, "voiceMove", "Voice Channel Moved",
+        `**Member:** ${member.user.tag} (<@${member.id}>)\n**From:** <#${oldState.channelId}>\n**To:** <#${newState.channelId}>`,
+        member.user.displayAvatarURL({ size: 256 }), null, oldState.channelId);
     }
   } catch (error) {
     console.error("Voice log error:", error.message);
@@ -3339,24 +3900,67 @@ async function recordAutoModWarning(guildId, userId, reason) {
   const updated = await updateGuildSettingsAtomic(guildId, current => {
     current.warnings ||= {};
     current.warnings[userId] ||= [];
-
     current.warnings[userId].push({
       reason: "AutoMod: " + reason,
       moderator: "HR GOD BOT AutoMod",
       date: new Date().toISOString()
     });
-
     if (current.warnings[userId].length > 100) {
-      current.warnings[userId].splice(
-        0,
-        current.warnings[userId].length - 100
-      );
+      current.warnings[userId].splice(0, current.warnings[userId].length - 100);
     }
-
     return current;
   });
 
-  return updated.warnings[userId].length;
+  const records = updated?.warnings?.[userId] || [];
+  const now = Date.now();
+  const cutoff = now - 86400000;
+  const count = records.filter(entry => {
+    if (!String(entry?.reason || "").startsWith("AutoMod:")) return false;
+    const time = Date.parse(entry.date);
+    return Number.isFinite(time) && time >= cutoff && time <= now;
+  }).length;
+
+  const settings = updated?.autoMod || {};
+  const threshold = Math.min(10, Math.max(2, Number(settings.warningThreshold) || 3));
+
+  if (settings.warnSystemEnabled === true && count === threshold) {
+    try {
+      const guild = client.guilds.cache.get(guildId);
+      if (!guild) throw new Error("Guild unavailable.");
+
+      const [target, botMember] = await Promise.all([
+        guild.members.fetch(userId),
+        guild.members.fetchMe()
+      ]);
+
+      const staff = target.permissions.has(PermissionFlagsBits.ManageMessages) ||
+        target.permissions.has(PermissionFlagsBits.Administrator) ||
+        target.permissions.has(PermissionFlagsBits.ManageGuild);
+
+      if (!botMember.permissions.has(PermissionFlagsBits.ModerateMembers) ||
+          !target.moderatable || staff || target.user.bot ||
+          target.id === guild.ownerId || target.id === botMember.id) {
+        throw new Error("Permission, staff exemption, or role hierarchy check failed.");
+      }
+
+      await target.timeout(600000,
+        `HR GOD BOT AutoMod: ${threshold} warnings within 24 hours.`);
+
+      await sendModLog(
+        guild,
+        "AutoMod: Warning Escalation",
+        `${target.user.tag} (${target.id})`,
+        "HR GOD BOT AutoMod",
+        `Automatic 10-minute timeout after ${threshold} AutoMod warnings in 24 hours.`
+      ).catch(error => console.error("[AUTOMOD] Escalation log error:", error.message));
+
+      console.log("[AUTOMOD] Warning escalation applied:", { guildId, userId, count });
+    } catch (error) {
+      console.error("[AUTOMOD] Warning escalation failed:", error.message);
+    }
+  }
+
+  return count;
 }
 
 client.on("messageCreate", async message => {
@@ -3649,9 +4253,6 @@ client.on("messageCreate", async message => {
     }
   }
 
-  if (!member || member.permissions.has(PermissionFlagsBits.ManageMessages) ||
-      member.permissions.has(PermissionFlagsBits.Administrator)) return;
-
   if (message.content === "!hello") {
     await message.reply("Hello bhai! ❤️");
     return;
@@ -3664,9 +4265,31 @@ client.on("messageCreate", async message => {
 
   const config = settings[message.guild.id] || {};
   const autoModSettings = config.autoMod || {};
-  const autoModIsEnabled = typeof autoModSettings.enabled === "boolean"
+  let autoModIsEnabled = typeof autoModSettings.enabled === "boolean"
     ? autoModSettings.enabled
     : config.automodEnabled !== false;
+
+  if (autoModIsEnabled) {
+    const ignoredChannels = Array.isArray(autoModSettings.ignoredChannelIds)
+      ? autoModSettings.ignoredChannelIds : [];
+    const ignoredRoles = Array.isArray(autoModSettings.ignoredRoleIds)
+      ? autoModSettings.ignoredRoleIds : [];
+    const allowedRoles = Array.isArray(autoModSettings.allowedRoleIds)
+      ? autoModSettings.allowedRoleIds : [];
+
+    const staffExempt = !member ||
+      member.permissions.has(PermissionFlagsBits.ManageMessages) ||
+      member.permissions.has(PermissionFlagsBits.Administrator) ||
+      member.permissions.has(PermissionFlagsBits.ManageGuild);
+
+    const roleExempt = member?.roles?.cache?.some(role =>
+      ignoredRoles.includes(role.id) || allowedRoles.includes(role.id)
+    );
+
+    if (staffExempt || roleExempt || ignoredChannels.includes(message.channel.id)) {
+      autoModIsEnabled = false;
+    }
+  }
 
   // Shared per-channel permission check for all AutoMod delete paths.
   const canBotDeleteMessage = () => {
@@ -3692,30 +4315,70 @@ client.on("messageCreate", async message => {
     return true;
   };
 
-  const applyAutoModViolation = async reason => {
-    try {
-      if (!canBotDeleteMessage()) return;
-      await message.delete();
-    } catch (error) {
-      console.error(
-        "AutoMod could not delete message. Check Manage Messages permission:",
-        error.message
-      );
-      return false;
+  const applyAutoModViolation = async (reason, rule = "spam") => {
+    const punishment = autoModSettings.punishments?.[rule] || "delete";
+    if (punishment === "off") return true;
+    const botMember = message.guild.members.me;
+
+    if (punishment === "mute") {
+      if (!canBotDeleteMessage()) return false;
+
+      if (
+        !botMember ||
+        !botMember.permissions.has(PermissionFlagsBits.ModerateMembers) ||
+        !member?.moderatable ||
+        member.id === message.guild.ownerId ||
+        member.id === botMember.id
+      ) {
+        console.error("[AUTOMOD] Mute unavailable: permission or hierarchy check failed.", {
+          guildId: message.guild.id,
+          userId: message.author.id,
+          rule
+        });
+        return false;
+      }
+
+      try {
+        await member.timeout(10 * 60 * 1000, `HR GOD BOT AutoMod: ${reason}`);
+      } catch (error) {
+        console.error("[AUTOMOD] Timeout failed:", error.message);
+        return false;
+      }
     }
 
-    if (autoModIsEnabled && autoModSettings.warnSystemEnabled === true) {
+    if (punishment === "delete" || punishment === "mute") {
+      if (!canBotDeleteMessage()) return false;
+
+      try {
+        await message.delete();
+      } catch (error) {
+        console.error("[AUTOMOD] Message deletion failed:", error.message);
+        if (punishment === "delete") return false;
+      }
+    }
+
+    if (
+      punishment === "warn" ||
+      punishment === "mute" ||
+      (punishment === "delete" && autoModSettings.warnSystemEnabled === true)
+    ) {
       await recordAutoModWarning(message.guild.id, message.author.id, reason);
     }
 
     try {
+      const actionText = punishment === "mute"
+        ? "you were timed out for 10 minutes"
+        : punishment === "warn"
+          ? "you received an AutoMod warning"
+          : "your message was removed";
+
       const notice = await message.channel.send({
-        content: `⚠️ <@${message.author.id}>, your message was removed by AutoMod. Reason: ${reason}.`,
+        content: `⚠️ <@${message.author.id}>, ${actionText}. Reason: ${reason}.`,
         allowedMentions: { users: [message.author.id], parse: [] }
       });
       setTimeout(() => notice.delete().catch(() => {}), 6000);
     } catch (error) {
-      console.error("AutoMod warning notice error:", error.message);
+      console.error("[AUTOMOD] Notice error:", error.message);
     }
 
     await sendModLog(
@@ -3723,21 +4386,79 @@ client.on("messageCreate", async message => {
       "AutoMod: Message Removed",
       `${message.author.tag} (${message.author.id})`,
       "HR GOD BOT AutoMod",
-      reason
-    );
+      `${rule}: ${punishment} — ${reason}`
+    ).catch(error => console.error("[AUTOMOD] Log error:", error.message));
 
     return true;
   };
 
-  // AutoMod: Discord Invite Spam Protection
+  // AutoMod: Discord invite allowlist/blocklist and no-role protection.
   if (autoModIsEnabled && autoModSettings.inviteSpamEnabled === true) {
-    const invitePattern = /(?:https?:\/\/)?(?:www\.)?(?:discord\.gg\/[A-Za-z0-9-]+|discord(?:app)?\.com\/invite\/[A-Za-z0-9-]+)/i;
-    if (invitePattern.test(message.content)) {
+    const invitePattern = /(?:https?:\/\/)?(?:www\.)?(?:discord\.gg\/([A-Za-z0-9-]+)|discord(?:app)?\.com\/invite\/([A-Za-z0-9-]+))/ig;
+    const inviteMatches = [...message.content.matchAll(invitePattern)];
+    const allowedCodes = (autoModSettings.allowedInviteCodes || []).map(x => String(x).toLowerCase());
+    const blockedCodes = (autoModSettings.blockedInviteCodes || []).map(x => String(x).toLowerCase());
+
+    const badInvite = inviteMatches.find(match => {
+      const code = String(match[1] || match[2] || "").toLowerCase();
+      if (blockedCodes.includes(code)) return true;
+      if (allowedCodes.includes(code)) return false;
+      return true;
+    });
+
+    // No-role protection applies only when an invite link is present.
+    const noRole = inviteMatches.length > 0 &&
+      autoModSettings.inviteNoRoleEnabled === true &&
+      message.member &&
+      message.member.roles.cache.size <= 1;
+
+    if (badInvite || noRole) {
       try {
-        await applyAutoModViolation("Discord invite links are not allowed in this server");
+        await applyAutoModViolation(
+          noRole
+            ? "Invite links are not allowed for members without a server role"
+            : "Discord invite link is not allowlisted",
+          "inviteSpam"
+        );
       } catch (error) {
         console.error("AutoMod invite protection error:", error.message);
       }
+      return;
+    }
+  }
+
+  // AutoMod: media-only channels.
+  if (
+    autoModIsEnabled &&
+    autoModSettings.mediaOnlyEnabled === true &&
+    (autoModSettings.mediaOnlyChannelIds || []).includes(message.channel.id) &&
+    message.attachments.size === 0 &&
+    message.embeds.length === 0 &&
+    message.stickers.size === 0 &&
+    message.content.trim()
+  ) {
+    await applyAutoModViolation(
+      "Text-only messages are not allowed in this media-only channel",
+      "mediaOnly"
+    );
+    return;
+  }
+
+  // AutoMod: block potentially dangerous file attachments.
+  if (autoModIsEnabled && autoModSettings.deleteDangerousFilesEnabled === true) {
+    const dangerousExtensions = /\.(?:exe|scr|bat|cmd|com|msi|ps1|sh|jar|apk|dmg|dll|vbs|reg|lnk|hta)$/i;
+
+    const dangerousAttachment = [...message.attachments.values()].find(file =>
+      dangerousExtensions.test(String(file.name || "")) ||
+      /(?:application\/(?:x-msdownload|x-dosexec|x-executable)|application\/x-sh|application\/java-archive)/i
+        .test(String(file.contentType || ""))
+    );
+
+    if (dangerousAttachment) {
+      await applyAutoModViolation(
+        "Potentially dangerous file attachment blocked",
+        "dangerousFiles"
+      );
       return;
     }
   }
@@ -3748,7 +4469,7 @@ client.on("messageCreate", async message => {
     ? badWordsConfig.words
     : [];
 
-  if (badWordsConfig.enabled === true && blockedWords.length) {
+  if (autoModIsEnabled && badWordsConfig.enabled === true && blockedWords.length) {
     const normalizedContent = message.content.normalize("NFKC").toLocaleLowerCase();
 
     const matchedWord = blockedWords.find(rawWord => {
@@ -3772,23 +4493,7 @@ client.on("messageCreate", async message => {
 
     if (matchedWord) {
       try {
-        if (!canBotDeleteMessage()) return;
-      await message.delete();
-
-        if (autoModIsEnabled && autoModSettings.warnSystemEnabled === true) {
-          await recordAutoModWarning(
-            message.guild.id,
-            message.author.id,
-            "Blocked word detected"
-          );
-        }
-
-        const warning = await message.channel.send({
-          content: `⚠️ <@${message.author.id}>, your message was removed because it contains a blocked word. Please follow the server rules.`,
-          allowedMentions: { users: [message.author.id], parse: [] }
-        });
-
-        setTimeout(() => warning.delete().catch(() => {}), 6000);
+        await applyAutoModViolation("Blocked word detected", "badWords");
       } catch (error) {
         console.error("Bad Words Blocker error:", error.message);
       }
@@ -3801,6 +4506,7 @@ client.on("messageCreate", async message => {
     const moduleNow = Date.now();
     const moduleUserId = message.author.id;
     let violationReason = "";
+    let violationRule = "";
 
     // AutoMod: Block links outside the trusted-domain allowlist.
     if (autoModSettings.blockUntrustedLinksEnabled === true) {
@@ -3825,10 +4531,12 @@ client.on("messageCreate", async message => {
 
           if (!trusted) {
             violationReason = `Posted an untrusted link (${hostname})`;
+            violationRule = "linkSpam";
             break;
           }
         } catch {
           violationReason = "Posted an invalid or untrusted link";
+            violationRule = "linkSpam";
           break;
         }
       }
@@ -3862,28 +4570,48 @@ client.on("messageCreate", async message => {
 
         if (recent.length >= 3) {
           violationReason = "Repeated the same link 3 times within 10 seconds";
+            violationRule = "linkSpam";
           break;
         }
       }
     }
 
-    if (!violationReason && autoModSettings.mentionSpamEnabled === true) {
-      const mentionMatches = message.content.match(
+    // Rolling mention threshold across multiple messages.
+    if (autoModSettings.mentionSpamEnabled === true) {
+      const mentions = (message.content.match(
         /<@!?\d{17,20}>|<@&\d{17,20}>|@everyone\b|@here\b/gi
-      ) || [];
-      const mentionCount = mentionMatches.length;
-      const maxMentions = Math.min(10, Math.max(2, Number(autoModSettings.maxMentions) || 5));
+      ) || []).length;
 
-      if (mentionCount > maxMentions) {
-        violationReason = `Exceeded the mention limit (${maxMentions})`;
+      if (mentions > 0) {
+        const seconds = Math.min(60, Math.max(5, Number(autoModSettings.mentionWindowSeconds) || 10));
+        const limit = Math.min(30, Math.max(2, Number(autoModSettings.mentionWindowLimit) || 8));
+        const key = `${message.guild.id}:${moduleUserId}:mention-window`;
+        const previous = autoModUsers.get(key) || [];
+        const recent = previous.filter(item => moduleNow - item.time < seconds * 1000);
+        recent.push({ time: moduleNow, count: mentions });
+        autoModUsers.set(key, recent);
+
+        if (recent.reduce((sum, item) => sum + item.count, 0) > limit) {
+          violationReason = `Exceeded ${limit} mentions within ${seconds} seconds`;
+          violationRule = "mentionSpam";
+        }
       }
     }
 
-    if (!violationReason && autoModSettings.attachmentSpamEnabled === true) {
-      const maxAttachments = Math.min(10, Math.max(1, Number(autoModSettings.maxAttachments) || 3));
+    // Rolling attachment threshold across multiple messages.
+    if (!violationReason && autoModSettings.attachmentSpamEnabled === true &&
+        message.attachments.size > 0) {
+      const seconds = Math.min(60, Math.max(5, Number(autoModSettings.attachmentWindowSeconds) || 10));
+      const limit = Math.min(20, Math.max(1, Number(autoModSettings.attachmentWindowLimit) || 5));
+      const key = `${message.guild.id}:${moduleUserId}:attachment-window`;
+      const previous = autoModUsers.get(key) || [];
+      const recent = previous.filter(item => moduleNow - item.time < seconds * 1000);
+      recent.push({ time: moduleNow, count: message.attachments.size });
+      autoModUsers.set(key, recent);
 
-      if (message.attachments.size > maxAttachments) {
-        violationReason = `Exceeded the attachment limit (${maxAttachments})`;
+      if (recent.reduce((sum, item) => sum + item.count, 0) > limit) {
+        violationReason = `Exceeded ${limit} attachments within ${seconds} seconds`;
+        violationRule = "attachmentSpam";
       }
     }
 
@@ -3896,6 +4624,7 @@ client.on("messageCreate", async message => {
       if (letters.length >= minCapsLength &&
           (uppercase.length / letters.length) * 100 >= maxCapsPercent) {
         violationReason = `Too many capital letters (limit ${maxCapsPercent}%)`;
+            violationRule = "caps";
       }
     }
 
@@ -3904,6 +4633,7 @@ client.on("messageCreate", async message => {
         autoModSettings.honeypotChannelId &&
         message.channel.id === autoModSettings.honeypotChannelId) {
       violationReason = "Message posted in the honeypot channel";
+            violationRule = "honeypot";
     }
 
     if (!violationReason &&
@@ -3918,6 +4648,7 @@ client.on("messageCreate", async message => {
       if (moduleNow - lastMessageAt < seconds * 1000) {
         const remaining = Math.ceil((seconds * 1000 - (moduleNow - lastMessageAt)) / 1000);
         violationReason = `Slowmode is active. Please wait ${remaining} more second(s)`;
+            violationRule = "slowmode";
       } else {
         autoModUsers.set(slowKey, [{ time: moduleNow, content: "__slowmode__" }]);
       }
@@ -3925,7 +4656,7 @@ client.on("messageCreate", async message => {
 
     if (violationReason) {
       try {
-        await applyAutoModViolation(violationReason);
+        await applyAutoModViolation(violationReason, violationRule);
       } catch (error) {
         console.error("AutoMod module error:", error.message);
       }
@@ -4088,7 +4819,7 @@ client.on("messageCreate", async message => {
     premiumSettings.antiSpam === true &&
     !premiumExempt;
 
-  const basicAutoModEnabled = config.automodEnabled !== false;
+  const basicAutoModEnabled = autoModIsEnabled;
 
   if (!basicAutoModEnabled && !premiumSpamEnabled) return;
 
@@ -4115,56 +4846,45 @@ client.on("messageCreate", async message => {
   if (!rapidSpam && !repeatedSpam) return;
 
   try {
-    try {
-      if (!canBotDeleteMessage()) return;
-      await message.delete();
-    } catch (deleteError) {
-      console.error(
-        "Spam protection could not delete message. Check Manage Messages permission:",
-        deleteError.message
-      );
-      return;
-    }
-
     const reason = rapidSpam
       ? "Sent " + spamLimit + " or more messages within 5 seconds"
       : "Repeated the same message 3 times";
 
-    if (
-      premiumSpamEnabled ||
-      (autoModIsEnabled && autoModSettings.warnSystemEnabled === true)
-    ) {
-      await recordAutoModWarning(message.guild.id, message.author.id, reason);
-    }
-
-    const logChannelId = premiumSpamEnabled
-      ? premiumSettings.logChannelId
-      : "";
-    const logChannel = logChannelId
-      ? message.guild.channels.cache.get(logChannelId)
-      : null;
-
-    if (logChannel && logChannel.isTextBased()) {
-      await logChannel.send({
-        embeds: [{
-          title: "Premium AutoMod: Spam Detected",
-          description:
-            "**Member:** " + message.author.tag + " (" + userId + ")" +
-            "\n**Moderator:** HR GOD BOT" +
-            "\n**Reason:** " + reason,
-          timestamp: new Date().toISOString()
-        }]
-      }).catch(error => {
-        console.log("Premium AutoMod log error:", error.message);
-      });
+    if (basicAutoModEnabled) {
+      await applyAutoModViolation(reason, "spam");
     } else {
-      await sendModLog(
-        message.guild,
-        "AutoMod: Spam Detected",
-        message.author.tag + " (" + userId + ")",
-        "HR GOD BOT",
-        reason
-      );
+      if (!canBotDeleteMessage()) return;
+      await message.delete();
+
+      await recordAutoModWarning(message.guild.id, message.author.id, reason);
+
+      const logChannelId = premiumSettings.logChannelId;
+      const logChannel = logChannelId
+        ? message.guild.channels.cache.get(logChannelId)
+        : null;
+
+      if (logChannel && logChannel.isTextBased()) {
+        await logChannel.send({
+          embeds: [{
+            title: "Premium AutoMod: Spam Detected",
+            description:
+              "**Member:** " + message.author.tag + " (" + userId + ")" +
+              "\\n**Moderator:** HR GOD BOT" +
+              "\\n**Reason:** " + reason,
+            timestamp: new Date().toISOString()
+          }]
+        }).catch(error => {
+          console.log("Premium AutoMod log error:", error.message);
+        });
+      } else {
+        await sendModLog(
+          message.guild,
+          "AutoMod: Spam Detected",
+          message.author.tag + " (" + userId + ")",
+          "HR GOD BOT",
+          reason
+        );
+      }
     }
 
     autoModUsers.delete(key);
@@ -4173,6 +4893,89 @@ client.on("messageCreate", async message => {
     console.log("AutoMod error:", error.message);
   }
 });
+
+let tempBanExpiryRunning = false;
+
+setInterval(async () => {
+  if (tempBanExpiryRunning || !client.isReady()) return;
+  tempBanExpiryRunning = true;
+
+  try {
+    const allSettings = await getAllGuildSettings();
+    const now = Date.now();
+
+    for (const guild of client.guilds.cache.values()) {
+      const entries = allSettings[guild.id]?.tempBans || [];
+      const due = entries.filter(item => Number(item.expiresAt) > 0 && Number(item.expiresAt) <= now);
+
+      for (const item of due) {
+        try {
+          await guild.members.unban(item.userId, "Temporary ban expired automatically");
+          console.log("[TEMPBAN EXPIRED]", guild.id, item.userId);
+        } catch (error) {
+          if (error.code !== 10026) {
+            console.error("[TEMPBAN EXPIRY ERROR]", guild.id, item.userId, error.message);
+            continue;
+          }
+        }
+
+        await updateGuildSettingsAtomic(guild.id, current => {
+          current.tempBans = (current.tempBans || []).filter(entry => entry.userId !== item.userId);
+          return current;
+        });
+      }
+
+      const hardmuteRecords = allSettings[guild.id]?.hardmuteRecords || {};
+      const hardmuteDue = Object.entries(hardmuteRecords).filter(
+        ([, record]) => Number(record?.expiresAt) > 0 && Number(record.expiresAt) <= now
+      );
+
+      for (const [userId, record] of hardmuteDue) {
+        try {
+          const member = await guild.members.fetch(userId).catch(() => null);
+          if (!member) {
+            console.log("[HARDMUTE EXPIRY] Member not in server; keeping record for", guild.id, userId);
+            continue;
+          }
+
+          const muteRoleId = allSettings[guild.id]?.hardmuteRoleId;
+          const muteRole = muteRoleId ? guild.roles.cache.get(muteRoleId) : null;
+
+          if (muteRole && member.roles.cache.has(muteRole.id)) {
+            if (!muteRole.editable) throw new Error("Mute role is not editable.");
+            await member.roles.remove(muteRole, "Hardmute duration expired");
+          }
+
+          const restoreRoles = (record.roleIds || [])
+            .map(id => guild.roles.cache.get(id))
+            .filter(role => role && !role.managed && role.id !== guild.id);
+
+          if (restoreRoles.some(role => !role.editable)) {
+            throw new Error("One or more saved roles cannot currently be restored.");
+          }
+
+          const missingRoles = restoreRoles.filter(role => !member.roles.cache.has(role.id));
+          if (missingRoles.length) {
+            await member.roles.add(missingRoles, "Hardmute duration expired; restoring saved roles");
+          }
+
+          await updateGuildSettingsAtomic(guild.id, current => {
+            if (current.hardmuteRecords) delete current.hardmuteRecords[userId];
+            return current;
+          });
+
+          console.log("[HARDMUTE EXPIRED AND RESTORED]", guild.id, userId);
+        } catch (error) {
+          console.error("[HARDMUTE EXPIRY ERROR]", guild.id, userId, error.message);
+        }
+      }
+    }
+  } catch (error) {
+    console.error("[MODERATION EXPIRY SCHEDULER ERROR]", error.message);
+  } finally {
+    tempBanExpiryRunning = false;
+  }
+}, 30000);
 
 client.login(process.env.DISCORD_TOKEN).catch(error => {
   console.error("DISCORD LOGIN FAILED:", error.message);
