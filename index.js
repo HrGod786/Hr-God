@@ -25,9 +25,16 @@ const {
   ButtonBuilder,
   ButtonStyle
 } = require("discord.js");
+const { createCanvas, loadImage } = require("@napi-rs/canvas");
 const { commands: extraCommands, handleInteraction: handleExtraCommand, handleMessage: handleExtraMessage, startReminderScheduler } = require("./extra-commands");
 
+const premiumFeatures = require("./premium-features");
+
 const client = new Client({
+  rest: {
+    timeout: 60000,
+    retries: 3
+  },
   partials: [Partials.Message, Partials.Channel, Partials.Reaction, Partials.User],
   intents: [
     GatewayIntentBits.Guilds,
@@ -41,12 +48,61 @@ const client = new Client({
   ]
 });
 
+// GATEWAY DEBUG: diagnose delayed or missing Discord events
+client.on("shardDisconnect", (event, shardId) => {
+  console.error("[GATEWAY DEBUG] DISCONNECTED:", {
+    shardId, code: event?.code, reason: event?.reason
+  });
+});
+client.on("shardReconnecting", shardId => {
+  console.log("[GATEWAY DEBUG] RECONNECTING:", shardId);
+});
+client.on("shardResume", (shardId, replayedEvents) => {
+  console.log("[GATEWAY DEBUG] RESUMED:", { shardId, replayedEvents });
+});
+client.on("shardError", (error, shardId) => {
+  console.error("[GATEWAY DEBUG] SHARD ERROR:", shardId, error);
+});
+client.on("shardReady", shardId => {
+  console.log("[GATEWAY DEBUG] SHARD READY:", shardId);
+});
+
 const {
   getGuildSettings,
   getAllGuildSettings,
   updateGuildSettingsAtomic,
-  updateGuildUserData
+  claimNotificationEvent,
+  updateGuildUserData,
+  recordGuildAnalytics
 } = require("./storage");
+
+// Analytics message counts are batched to avoid one database write per message.
+const analyticsMessageBuffer = new Map();
+
+function queueAnalyticsMessage(guildId) {
+  const key = String(guildId);
+  analyticsMessageBuffer.set(key, (analyticsMessageBuffer.get(key) || 0) + 1);
+}
+
+async function flushAnalyticsMessageBuffer() {
+  if (!analyticsMessageBuffer.size) return;
+
+  const batch = Array.from(analyticsMessageBuffer.entries());
+  analyticsMessageBuffer.clear();
+
+  await Promise.allSettled(
+    batch.map(([guildId, count]) =>
+      recordGuildAnalytics(guildId, "messages", count)
+    )
+  );
+}
+
+const analyticsFlushTimer = setInterval(() => {
+  void flushAnalyticsMessageBuffer();
+}, 30000);
+analyticsFlushTimer.unref?.();
+
+
 
 const file = "./settings.json";
 let settings = {};
@@ -98,6 +154,14 @@ async function runAnnouncementScheduler() {
       let result;
 
       try {
+        const guildSettings = await getGuildSettings(item.guildId);
+        if (
+          guildSettings?.premiumActive !== true ||
+          Number(guildSettings?.premiumExpiresAt || 0) <= Date.now()
+        ) {
+          throw new Error("Premium expired or inactive. Scheduled announcement was not sent.");
+        }
+
         const channel = await client.channels.fetch(item.channelId);
 
         if (!channel || !channel.isTextBased() || !channel.send) {
@@ -240,11 +304,28 @@ async function refreshGuildInvites(guild) {
 }
 
 async function detectUsedInvite(guild) {
-  if (inviteTrackingUnavailable.has(guild.id)) return null;
-
   try {
+    const wasUnavailable = inviteTrackingUnavailable.has(guild.id);
+    const hadPreviousCache = inviteCache.has(guild.id);
     const previous = inviteCache.get(guild.id) || new Map();
     const currentInvites = await guild.invites.fetch();
+
+    // Permission may have been granted after the bot joined this server.
+    // Establish a fresh baseline first; never guess the inviter for this join.
+    if (wasUnavailable || !hadPreviousCache) {
+      inviteCache.set(
+        guild.id,
+        new Map(currentInvites.map(invite => [invite.code, {
+          uses: invite.uses || 0,
+          inviterId: invite.inviter?.id || null
+        }]))
+      );
+
+      inviteTrackingUnavailable.delete(guild.id);
+      console.log(`[INVITE] Tracking recovered for ${guild.name}. Baseline refreshed.`);
+      return null;
+    }
+
     let usedInvite = null;
 
     for (const invite of currentInvites.values()) {
@@ -285,7 +366,7 @@ function formatMemberMessage(template, member, extra = {}) {
     .replace(/\{memberCount\}/g, String(extra.memberCount ?? member.guild.memberCount))
     .replace(/\{inviter\}/g, extra.inviterName || "Unknown")
     .replace(/\{inviterName\}/g, extra.inviterName || "Unknown")
-    .replace(/\{inviterMention\}/g, extra.inviterMention || "Unknown")
+    .replace(/\{inviterMention\}/g, extra.inviterMention || extra.inviterName || "Unknown")
     .replace(/\{inviteCode\}/g, extra.inviteCode || "Unknown")
     .replace(/\{totalInvites\}/g, String(extra.totalInvites ?? 0))
     .replace(/\{invites\}/g, String(extra.totalInvites ?? 0))
@@ -293,7 +374,8 @@ function formatMemberMessage(template, member, extra = {}) {
 }
 
 async function sendModLog(guild, title, target, moderator, reason, extra = "") {
-  const channelId = settings[guild.id]?.modlogs;
+  const guildSettings = await getGuildSettings(guild.id) || {};
+  const channelId = guildSettings.modlogs;
   if (!channelId) return;
 
   const channel = guild.channels.cache.get(channelId);
@@ -311,7 +393,8 @@ async function sendModLog(guild, title, target, moderator, reason, extra = "") {
 
 async function sendActivityLog(guild, eventKey, title, description, thumbnail = null, image = null) {
   try {
-    const logConfig = settings[guild.id]?.logs;
+    const guildSettings = await getGuildSettings(guild.id) || {};
+    const logConfig = guildSettings.logs;
     if (!logConfig?.channelId || logConfig.events?.[eventKey] === false) return;
 
     const channel =
@@ -582,6 +665,7 @@ const commands = [
     .addUserOption(o => o.setName("user").setDescription("Member").setRequired(false)),
 
   ...extraCommands,
+  ...premiumFeatures.commands,
 ];
 
 const permissionMap = {
@@ -641,9 +725,16 @@ client.once("ready", async () => {
 
   startAnnouncementScheduler();
   startReminderScheduler(client);
+  premiumFeatures.startScheduler(client);
 });
 
 client.on("guildCreate", async guild => {
+  try {
+    await updateGuildSettingsAtomic(guild.id, current => current);
+    console.log("[GUILD] Settings row initialized:", guild.id);
+  } catch (error) {
+    console.error("[GUILD] Settings initialization failed:", guild.id, error.message);
+  }
   try {
     await registerCommands(guild);
   } catch (error) {
@@ -680,6 +771,40 @@ client.on("guildCreate", async guild => {
       console.log("New server alert sent to owner:", ownerId);
     } catch (error) {
       console.log("Owner alert could not be sent:", error.message);
+    }
+  }
+});
+
+
+client.on("guildDelete", async guild => {
+  const ownerIds = [...new Set(
+    (process.env.PREMIUM_ADMIN_IDS || "")
+      .split(",")
+      .map(id => id.trim())
+      .filter(Boolean)
+  )];
+
+  const alert = new EmbedBuilder()
+    .setColor(0xEF4444)
+    .setTitle("🚨 HR GOD BOT - SERVER LEFT!")
+    .setDescription("HR GOD BOT has been removed from a Discord server!")
+    .addFields(
+      { name: "🏠 Server Name", value: guild.name || "Unknown", inline: false },
+      { name: "🆔 Server ID", value: guild.id, inline: false },
+      { name: "👥 Members", value: String(guild.memberCount ?? "Unknown"), inline: true },
+      { name: "🌐 Total Servers", value: String(client.guilds.cache.size), inline: true },
+      { name: "📌 Status", value: "Left / Removed (kick not confirmed)", inline: false }
+    )
+    .setTimestamp()
+    .setFooter({ text: "HR GOD BOT • Server Network" });
+
+  for (const ownerId of ownerIds) {
+    try {
+      const owner = await client.users.fetch(ownerId);
+      await owner.send({ embeds: [alert] });
+      console.log("Server leave alert sent to owner:", ownerId);
+    } catch (error) {
+      console.log("Server leave alert could not be sent:", error.message);
     }
   }
 });
@@ -752,7 +877,8 @@ client.on("interactionCreate", async interaction => {
         return interaction.reply({ content: "Invalid suggestion.", ephemeral: true });
       }
 
-      const reviewConfig = settings[targetGuildId]?.suggestions || {};
+      const reviewSettings = await getGuildSettings(targetGuildId) || {};
+      const reviewConfig = reviewSettings.suggestions || {};
       const hasStaffRole = reviewConfig.staffRole &&
         interaction.member?.roles?.cache?.has(reviewConfig.staffRole);
       const hasManagePermission = interaction.memberPermissions?.has(
@@ -855,23 +981,77 @@ client.on("interactionCreate", async interaction => {
     interaction.isButton() &&
     (
       interaction.customId.startsWith("ticket_open:") ||
+      interaction.customId.startsWith("ticket_rate:") ||
       ["ticket_claim", "ticket_close", "ticket_close_confirm", "ticket_close_cancel"].includes(interaction.customId)
     )
   ) {
-    loadSettings();
+    // Advanced Ticket PRO: handle ticket ratings in DM.
+  if (interaction.customId.startsWith("ticket_rate:")) {
+    try {
+      const [, rateGuildId, rateChannelId, rateValue] = interaction.customId.split(":");
+      const rating = Number(rateValue);
 
-    const guild = interaction.guild;
+      if (!/^\\d{17,20}$/.test(rateGuildId || "") ||
+          !/^\\d{17,20}$/.test(rateChannelId || "") ||
+          !Number.isInteger(rating) || rating < 1 || rating > 5) {
+        return interaction.reply({ content: "Invalid ticket rating.", ephemeral: true });
+      }
+
+      await updateGuildSettingsAtomic(rateGuildId, current => {
+        current.tickets ||= {};
+        current.tickets.history ||= [];
+        const record = current.tickets.history.find(t => t.channelId === rateChannelId);
+
+        if (!record || record.openerId !== interaction.user.id) return current;
+        if (record.rating !== null && record.rating !== undefined) return current;
+
+        record.rating = rating;
+        record.ratedAt = Date.now();
+        return current;
+      });
+
+      const latest = await getGuildSettings(rateGuildId) || {};
+      const saved = (latest.tickets?.history || []).find(t => t.channelId === rateChannelId);
+
+      if (!saved || saved.openerId !== interaction.user.id || Number(saved.rating) !== rating) {
+        return interaction.reply({
+          content: "This ticket rating is unavailable or has already been submitted.",
+          ephemeral: true
+        });
+      }
+
+      return interaction.update({
+        content: `Thank you! Your ticket rating (${rating}/5 ⭐) has been saved.`,
+        components: []
+      });
+    } catch (error) {
+      console.error("[TICKET PRO] Rating save failed:", error);
+      return interaction.reply({
+        content: "Could not save your rating. Please try again later.",
+        ephemeral: true
+      }).catch(() => {});
+    }
+  }
+
+  const guild = interaction.guild;
     const guildId = interaction.guildId;
 
     if (!guild || !guildId) {
       return interaction.reply({ content: "This ticket action can only be used inside a server.", ephemeral: true });
     }
 
-    settings[guildId] ||= {};
-    settings[guildId].tickets ||= {};
-    const ticketConfig = settings[guildId].tickets;
+    const liveSettings = await getGuildSettings(guildId) || {};
+    const ticketConfig = liveSettings.tickets || {};
+    const ticketData = ticketConfig.openTickets || {};
 
-    const ticketData = ticketConfig.openTickets ||= {};
+    const updateTickets = async updater => {
+      return updateGuildSettingsAtomic(guildId, current => {
+        current.tickets ||= {};
+        current.tickets.openTickets ||= {};
+        updater(current.tickets);
+        return current;
+      });
+    };
 
     try {
       // Open a new ticket. Premium is checked only for new tickets.
@@ -880,7 +1060,7 @@ client.on("interactionCreate", async interaction => {
           return interaction.reply({ content: "This ticket panel belongs to another server.", ephemeral: true });
         }
 
-        const premium = settings[guildId];
+        const premium = liveSettings;
         const expiry = Number(premium.premiumExpiresAt) || 0;
 
         if (premium.premiumActive !== true || expiry <= Date.now()) {
@@ -902,8 +1082,10 @@ client.on("interactionCreate", async interaction => {
               ephemeral: true
             });
           }
+          await updateTickets(tickets => {
+            delete tickets.openTickets[existing[0]];
+          });
           delete ticketData[existing[0]];
-          saveSettings();
         }
 
         await interaction.deferReply({ ephemeral: true });
@@ -946,7 +1128,12 @@ client.on("interactionCreate", async interaction => {
           });
         }
 
-        const ticketNumber = Number(ticketConfig.ticketCounter || 0) + 1;
+        let ticketNumber = 0;
+
+        await updateTickets(tickets => {
+          tickets.ticketCounter = Math.max(0, Number(tickets.ticketCounter) || 0) + 1;
+          ticketNumber = tickets.ticketCounter;
+        });
 
         const channel = await guild.channels.create({
           name: `ticket-${String(ticketNumber).padStart(4, "0")}`,
@@ -956,20 +1143,28 @@ client.on("interactionCreate", async interaction => {
           reason: `Support ticket opened by ${interaction.user.tag}`
         });
 
-        ticketConfig.ticketCounter = ticketNumber;
-        ticketData[channel.id] = {
+        const newTicket = {
           openerId: interaction.user.id,
           claimedBy: null,
           ticketNumber,
           createdAt: Date.now()
         };
-        saveSettings();
+
+        await updateTickets(tickets => {
+          tickets.openTickets[channel.id] = newTicket;
+        });
+
+        ticketData[channel.id] = newTicket;
+
+        const ticketWelcomeMessage = String(
+          ticketConfig.createMessage || "Thanks for contacting support. Please describe your issue."
+        ).replace(/\{user\}/gi, `<@${interaction.user.id}>`);
 
         const embed = new EmbedBuilder()
           .setColor(0x5865F2)
           .setTitle(`🎫 Support Ticket #${ticketNumber}`)
           .setDescription(
-            `${ticketConfig.createMessage || "Thanks for contacting support. Please describe your issue."}\n\n**Opened by:** <@${interaction.user.id}>\n**Status:** Waiting for staff`
+            `${ticketWelcomeMessage}\n\n**Opened by:** <@${interaction.user.id}>\n**Status:** Waiting for staff`
           )
           .setTimestamp();
 
@@ -1028,8 +1223,23 @@ client.on("interactionCreate", async interaction => {
           });
         }
 
+        const claimResult = await updateTickets(tickets => {
+          const current = tickets.openTickets[interaction.channelId];
+          if (current && !current.claimedBy) {
+            current.claimedBy = interaction.user.id;
+          }
+        });
+
+        const claimedState = claimResult.tickets?.openTickets?.[interaction.channelId];
+
+        if (!claimedState || claimedState.claimedBy !== interaction.user.id) {
+          return interaction.reply({
+            content: `This ticket is already claimed by <@${claimedState?.claimedBy || "unknown"}>.`,
+            ephemeral: true
+          });
+        }
+
         state.claimedBy = interaction.user.id;
-        saveSettings();
 
         const embed = EmbedBuilder.from(interaction.message.embeds[0] || new EmbedBuilder())
           .setColor(0x2ECC71)
@@ -1139,8 +1349,44 @@ client.on("interactionCreate", async interaction => {
           allowedMentions: { parse: [] }
         });
 
-        delete ticketData[interaction.channelId];
-        saveSettings();
+        await updateTickets(tickets => {
+        tickets.history ||= [];
+        if (!tickets.history.some(t => t.channelId === interaction.channelId)) {
+          tickets.history.unshift({
+            channelId: interaction.channelId,
+            ticketNumber: state.ticketNumber || null,
+            openerId: state.openerId,
+            claimedBy: state.claimedBy || null,
+            createdAt: state.createdAt || null,
+            closedAt: Date.now(),
+            closedBy: interaction.user.id,
+            rating: null,
+            ratedAt: null
+          });
+          tickets.history = tickets.history.slice(0, 200);
+        }
+        delete tickets.openTickets[interaction.channelId];
+      });
+
+      try {
+        const opener = await client.users.fetch(state.openerId);
+        const ratingRow = new ActionRowBuilder().addComponents(
+          ...[1, 2, 3, 4, 5].map(value =>
+            new ButtonBuilder()
+              .setCustomId(`ticket_rate:${guildId}:${interaction.channelId}:${value}`)
+              .setLabel(`${value} ⭐`)
+              .setStyle(value >= 4 ? ButtonStyle.Success : ButtonStyle.Secondary)
+          )
+        );
+        await opener.send({
+          content: `Your ticket #${state.ticketNumber || ""} in **${guild.name}** has been closed. Please rate your support experience:`,
+          components: [ratingRow]
+        });
+      } catch (dmError) {
+        console.log("[TICKET PRO] Could not DM ticket rating:", dmError.message);
+      }
+
+      delete ticketData[interaction.channelId];
 
         await interaction.editReply({ content: "Transcript saved. Closing ticket..." });
         await interaction.channel.delete(`Ticket closed by ${interaction.user.tag}`);
@@ -1162,17 +1408,46 @@ client.on("interactionCreate", async interaction => {
     }
   }
 
+  if (interaction.isButton?.() && await premiumFeatures.handleComponent(interaction)) return;
   if (!interaction.isChatInputCommand()) return;
   if (!interaction.guild) return;
 
   loadSettings();
+
+  const commandSettings = await getGuildSettings(interaction.guildId) || {};
+  if (commandSettings.generalSettings?.commandsEnabled === false) {
+    return interaction.reply({
+      content: "❌ Server commands are currently disabled in General Settings.",
+      ephemeral: true
+    });
+  }
+
 const command = interaction.commandName;
+
+// Per-server slash command analytics (aggregate only)
+void updateGuildSettingsAtomic(interaction.guild.id, (data) => {
+  data.analytics ??= {};
+  data.analytics.slashCommands ??= {};
+
+  const stats = data.analytics.slashCommands;
+  stats.total = (stats.total || 0) + 1;
+  stats.byCommand ??= {};
+  stats.byCommand[command] = (stats.byCommand[command] || 0) + 1;
+  stats.lastUsedAt = new Date().toISOString();
+
+  return data;
+}).catch(err => {
+  console.error("[SLASH ANALYTICS ERROR]", err);
+});
+
   if (await handleExtraCommand(interaction, client)) return;
+  if (await premiumFeatures.handleInteraction(interaction, client)) return;
 const moderationCommandNames = ["warn", "warnings", "clearwarns", "mute", "unmute", "kick", "ban", "unban"];
 
+const moderationSettings = commandSettings;
 if (
   moderationCommandNames.includes(command) &&
-  settings[interaction.guildId]?.moderationCommands?.[command] === false
+  moderationSettings.moderationCommands?.[command] === false
 ) {
   return interaction.reply({
     content: `❌ The /${command} command is disabled by this server's administrators.`,
@@ -1225,7 +1500,14 @@ if (
   if (["level", "rank", "leaderboard", "profile"].includes(command)) {
     const guild = interaction.guild;
     const guildId = interaction.guildId;
-    const levelData = settings[guildId].levelingData || {};
+
+    const liveGuildSettings =
+      await getGuildSettings(guildId) ||
+      settings[guildId] ||
+      {};
+
+    settings[guildId] = liveGuildSettings;
+    const levelData = liveGuildSettings.levelingData || {};
     const ranked = Object.entries(levelData)
       .sort((a, b) => (Number(b[1]?.xp) || 0) - (Number(a[1]?.xp) || 0));
 
@@ -1754,12 +2036,14 @@ if (
         const message = await channel.messages.fetch(messageId);
         await message.react(emoji);
 
-        if (!settings[guildId].reactionRoles) settings[guildId].reactionRoles = {};
-        settings[guildId].reactionRoles[messageId + ":" + emoji] = {
-          channelId: channel.id,
-          roleId: role.id
-        };
-        saveSettings();
+        await updateGuildSettingsAtomic(guildId, current => {
+          current.reactionRoles ||= {};
+          current.reactionRoles[messageId + ":" + emoji] = {
+            channelId: channel.id,
+            roleId: role.id
+          };
+          return current;
+        });
 
         return interaction.reply({ content: "✅ Reaction Role created for " + role.name + ".", ephemeral: true });
       } catch (error) {
@@ -1809,21 +2093,31 @@ if (
         });
       }
 
-      await channel.send({
-        content: announcementText,
-        allowedMentions: { parse: everyone ? ["everyone"] : [] }
-      });
+      await interaction.deferReply({ ephemeral: true });
 
-      return interaction.reply({
-        content: "✅ Announcement sent to " + channel + ".",
-        ephemeral: true
-      });
+      try {
+        await channel.send({
+          content: announcementText,
+          allowedMentions: { parse: everyone ? ["everyone"] : [] }
+        });
+
+        return interaction.editReply({
+          content: "✅ Announcement sent to " + channel + "."
+        });
+      } catch (error) {
+        console.error("[ANNOUNCE ERROR]", error);
+        return interaction.editReply({
+          content: "❌ Announcement could not be sent. Check the channel permissions and try again."
+        });
+      }
     }
 
     if (command === "setwelcome") {
       const channel = interaction.options.getChannel("channel");
-      settings[guildId].welcome = channel.id;
-      saveSettings();
+      await updateGuildSettingsAtomic(guildId, current => {
+        current.welcome = channel.id;
+        return current;
+      });
 
       return interaction.reply({
         content: `✅ Welcome channel set to ${channel}`,
@@ -1833,8 +2127,10 @@ if (
 
     if (command === "setleave") {
       const channel = interaction.options.getChannel("channel");
-      settings[guildId].leave = channel.id;
-      saveSettings();
+      await updateGuildSettingsAtomic(guildId, current => {
+        current.leave = channel.id;
+        return current;
+      });
 
       return interaction.reply({
         content: `✅ Leave channel set to ${channel}`,
@@ -1844,8 +2140,10 @@ if (
 
     if (command === "setmodlogs") {
       const channel = interaction.options.getChannel("channel");
-      settings[guildId].modlogs = channel.id;
-      saveSettings();
+      await updateGuildSettingsAtomic(guildId, current => {
+        current.modlogs = channel.id;
+        return current;
+      });
 
       return interaction.reply({
         content: `✅ Moderation logs channel set to ${channel}`,
@@ -1854,7 +2152,8 @@ if (
     }
 
     if (command === "testwelcome") {
-      const channel = interaction.guild.channels.cache.get(settings[guildId].welcome);
+      const liveSettings = await getGuildSettings(guildId) || {};
+      const channel = interaction.guild.channels.cache.get(liveSettings.welcome);
       if (!channel) {
         return interaction.reply({ content: "Set welcome channel first!", ephemeral: true });
       }
@@ -1864,7 +2163,8 @@ if (
     }
 
     if (command === "testleave") {
-      const channel = interaction.guild.channels.cache.get(settings[guildId].leave);
+      const liveSettings = await getGuildSettings(guildId) || {};
+      const channel = interaction.guild.channels.cache.get(liveSettings.leave);
       if (!channel) {
         return interaction.reply({ content: "Set leave channel first!", ephemeral: true });
       }
@@ -1954,10 +2254,192 @@ if (
   }
 });
 
-client.on("guildMemberAdd", async member => {
-  loadSettings();
+const processedWelcomeJoins = new Map();
+const premiumRaidJoinEvents = new Map();
+const premiumSecurityAlertCooldowns = new Map();
 
-  const config = settings[member.guild.id] || {};
+async function sendPremiumSecurityAlert(guild, title, description, settingKey) {
+  try {
+    const config = await getGuildSettings(guild.id);
+    if (!config || config.premiumActive !== true ||
+        Number(config.premiumExpiresAt) <= Date.now()) return;
+
+    const security = config.premiumModeration || {};
+    if (security.enabled !== true || security[settingKey] !== true) return;
+
+    const channel = security.logChannelId
+      ? guild.channels.cache.get(security.logChannelId)
+      : null;
+
+    const payload = {
+      embeds: [{
+        title,
+        description,
+        color: 0x9b59b6,
+        timestamp: new Date().toISOString(),
+        footer: { text: "HR GOD BOT • SECURITY PRO" }
+      }]
+    };
+
+    if (channel && channel.isTextBased()) {
+      await channel.send(payload).catch(error =>
+        console.error("[SECURITY PRO] Alert send failed:", error.message)
+      );
+    } else {
+      await sendModLog(guild, title, "Security event", "HR GOD BOT", description);
+    }
+  } catch (error) {
+    console.error("[SECURITY PRO] Alert error:", error.message);
+  }
+}
+
+async function monitorPremiumNukeEvent(guild, eventName, targetName, targetId) {
+  let executorText = "Unknown — Audit Log entry unavailable";
+  try {
+    const auditType = eventName === "Role Deleted" ? 32 : 12;
+    let matchedEntry = null;
+
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (attempt > 0) {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+      }
+
+      const logs = await guild.fetchAuditLogs({ type: auditType, limit: 8 });
+      matchedEntry = logs.entries.find(entry =>
+        String(entry.targetId || entry.target?.id || "") === String(targetId) &&
+        Date.now() - entry.createdTimestamp < 20000
+      );
+
+      if (matchedEntry) break;
+    }
+
+    if (matchedEntry?.executor) {
+      executorText = `${matchedEntry.executor.tag || matchedEntry.executor.username} (<@${matchedEntry.executor.id}>)\nExecutor ID: ${matchedEntry.executor.id}`;
+    }
+  } catch (error) {
+    console.error("[SECURITY PRO] Audit log lookup failed:", error.message);
+    executorText = "Unavailable — bot needs View Audit Log permission";
+  }
+
+  await sendPremiumSecurityAlert(
+    guild,
+    "🛡️ Anti-Nuke Monitor: " + eventName,
+    "**Detected:** " + eventName +
+    "\n**Target:** " + String(targetName || "Unknown") +
+    "\n**Target ID:** " + String(targetId || "Unknown") +
+    "\n**Executor:** " + executorText +
+    "\n**Action:** Alert only. No automatic punishment was taken.",
+    "antiNuke"
+  );
+}
+
+client.on("guildMemberAdd", async member => {
+  const joinKey = `${member.guild.id}:${member.id}`;
+  console.log("[NOTIFY EVENT] type=welcome pid=" + process.pid + " key=" + joinKey + " time=" + new Date().toISOString());
+  const previousJoin = processedWelcomeJoins.get(joinKey);
+
+  if (previousJoin && Date.now() - previousJoin < 120000) {
+    console.log("[JOIN] Duplicate event ignored:", joinKey);
+    return;
+  }
+
+  processedWelcomeJoins.set(joinKey, Date.now());
+  void recordGuildAnalytics(
+    member.guild.id,
+    "joins",
+    1,
+    member.guild.memberCount
+  ).catch(error =>
+    console.error("[ANALYTICS] Join tracking failed:", error.message)
+  );
+
+
+
+  if (processedWelcomeJoins.size > 5000) {
+    const cutoff = Date.now() - 120000;
+    for (const [key, timestamp] of processedWelcomeJoins) {
+      if (timestamp < cutoff) processedWelcomeJoins.delete(key);
+    }
+  }
+
+  const eventStarted = Date.now();
+
+  // Always read latest per-server settings from Neon.
+  let config;
+  try {
+    config = await getGuildSettings(member.guild.id);
+  } catch (error) {
+    console.error("[JOIN] Neon settings read failed:", error.message);
+    config = null;
+  }
+
+  if (!config) {
+    loadSettings();
+    config = settings[member.guild.id] || {};
+  } else {
+    settings[member.guild.id] = config;
+  }
+
+  try {
+    const security = config.premiumModeration || {};
+    const premiumSecurityActive =
+      config.premiumActive === true &&
+      Number(config.premiumExpiresAt) > Date.now() &&
+      security.enabled === true &&
+      security.antiRaid === true;
+
+    if (premiumSecurityActive && !member.user.bot) {
+      const guildId = member.guild.id;
+      const now = Date.now();
+      const windowMs = Math.min(60, Math.max(5, Number(security.raidWindowSeconds) || 10)) * 1000;
+      const threshold = Math.min(30, Math.max(5, Number(security.raidJoinThreshold) || 8));
+      const recent = (premiumRaidJoinEvents.get(guildId) || [])
+        .filter(timestamp => now - timestamp <= windowMs);
+      recent.push(now);
+      premiumRaidJoinEvents.set(guildId, recent);
+
+      const cooldownKey = guildId + ":raid";
+      const lastAlert = premiumSecurityAlertCooldowns.get(cooldownKey) || 0;
+
+      if (recent.length >= threshold && now - lastAlert > 60000) {
+        premiumSecurityAlertCooldowns.set(cooldownKey, now);
+        const logChannel = security.logChannelId
+          ? member.guild.channels.cache.get(security.logChannelId)
+          : null;
+        const description =
+          "**Joins detected:** " + recent.length +
+          "\n**Detection window:** " + Math.round(windowMs / 1000) + " seconds" +
+          "\n**Latest member:** " + member.user.tag + " (" + member.id + ")" +
+          "\n**Action:** Alert only. No members were automatically punished.";
+
+        if (logChannel && logChannel.isTextBased()) {
+          await logChannel.send({
+            embeds: [{
+              title: "🚨 HR GOD SECURITY • Possible Raid",
+              description,
+              color: 0xe67e22,
+              timestamp: new Date().toISOString()
+            }]
+          }).catch(error => console.error("[ANTI-RAID] Log error:", error.message));
+        } else {
+          await sendModLog(member.guild, "Possible Raid Detected",
+            String(recent.length) + " joins in " + Math.round(windowMs / 1000) + " seconds",
+            "HR GOD BOT", description);
+        }
+      }
+    }
+  } catch (error) {
+    console.error("[ANTI-RAID] Detection error:", error.message);
+  }
+
+  console.log("[JOIN] Settings loaded:", {
+    guildId: member.guild.id,
+    welcomeChannel: config.welcome || null
+  });
+
+  void premiumFeatures.handleMemberJoin(member).catch(error =>
+    console.error("[JOIN] Premium processing error:", error.message)
+  );
 
   void sendActivityLog(
     member.guild,
@@ -1967,191 +2449,338 @@ client.on("guildMemberAdd", async member => {
     member.user.displayAvatarURL({ size: 256 })
   );
 
+  // Autoroles run independently and never delay the welcome message.
+  void (async () => {
+    const autoroles = config.autoroles;
+    if (autoroles?.enabled !== true || !Array.isArray(autoroles.roleIds)) return;
 
-  // Automatically assign this server's configured autoroles.
-  const autoroles = config.autoroles;
-  if (autoroles?.enabled === true && Array.isArray(autoroles.roleIds)) {
     try {
       const botMember = member.guild.members.me;
-      if (botMember) {
-        const validRoles = autoroles.roleIds
-          .map(id => member.guild.roles.cache.get(id))
-          .filter(role =>
-            role &&
-            !role.managed &&
-            role.id !== member.guild.id &&
-            role.position < botMember.roles.highest.position
-          );
+      if (!botMember) return;
 
-        if (validRoles.length) {
-          await member.roles.add(validRoles, "Automatic role assignment");
-        }
+      const validRoles = autoroles.roleIds
+        .map(id => member.guild.roles.cache.get(id))
+        .filter(role =>
+          role &&
+          !role.managed &&
+          role.id !== member.guild.id &&
+          role.position < botMember.roles.highest.position
+        );
+
+      if (validRoles.length) {
+        await member.roles.add(validRoles, "Automatic role assignment");
       }
     } catch (error) {
-      console.error("Autoroles assignment error:", error.message);
+      console.error("[JOIN] Autoroles error:", error.message);
     }
+  })();
+
+  let channel = member.guild.channels.cache.get(config.welcome);
+  if (!channel && config.welcome) {
+    channel = await member.guild.channels.fetch(config.welcome).catch(error => {
+      console.error("[JOIN] Channel fetch failed:", error.message);
+      return null;
+    });
   }
+  if (!channel || !channel.isTextBased()) {
+    console.error("[JOIN] Welcome channel unavailable:", config.welcome);
+    return;
+  }
+
+  try {
+    const claimed = await claimNotificationEvent(`join:${joinKey}`);
+    console.log("[NOTIFY CLAIM] type=welcome pid=" + process.pid + " key=" + joinKey + " claimed=" + claimed);
+    if (!claimed) {
+      console.log("[JOIN] Shared duplicate event ignored:", joinKey);
+      return;
+    }
+  } catch (error) {
+    console.error("[JOIN] Shared dedupe unavailable; using local dedupe:", error.message);
+  }
+
   const trackerEnabled = config.inviteTrackerEnabled === true;
   const trackTotal = config.trackTotalInvites !== false;
   const trackActive = config.trackActiveInvites !== false;
   const showInviter = config.showInviterName !== false;
 
-  let inviterId = null;
-  let inviteDetails = "";
-  let inviterName = "Unknown";
-  let inviterAvatar = null;
-  let inviteCode = "Unknown";
-  let totalInvites = 0;
-  let activeInvites = 0;
+  const memberMention = `<@${member.id}>`;
+  const memberAvatar = member.user.displayAvatarURL({ size: 256 });
 
-  // Always refresh invite usage cache, even while tracking is disabled.
-  const usedInvite = await detectUsedInvite(member.guild);
-
-  if (trackerEnabled && usedInvite?.inviter?.id) {
-    inviterId = usedInvite.inviter.id;
-    inviteCode = usedInvite.code || "Unknown";
-
-    const inviterMember =
-      member.guild.members.cache.get(inviterId) ||
-      await member.guild.members.fetch(inviterId).catch(() => null);
-
-    inviterName =
-      inviterMember?.displayName ||
-      usedInvite.inviter.globalName ||
-      usedInvite.inviter.username ||
-      "Unknown";
-
-    inviterAvatar =
-      inviterMember?.user?.displayAvatarURL({ size: 256 }) ||
-      usedInvite.inviter.displayAvatarURL({ size: 256 });
-
-    const tracker = getInviteTracker(member.guild.id);
-
-    if (trackTotal) {
-      tracker.totalByInviter[inviterId] =
-        (Number(tracker.totalByInviter[inviterId]) || 0) + 1;
-    }
-
-    if (trackActive) {
-      tracker.activeByInviter[inviterId] =
-        (Number(tracker.activeByInviter[inviterId]) || 0) + 1;
-      tracker.joinedByMember[member.id] = inviterId;
-    }
-
-    totalInvites = Number(tracker.totalByInviter[inviterId]) || 0;
-    activeInvites = Number(tracker.activeByInviter[inviterId]) || 0;
-
-    saveSettings();
-
-    const details = [];
-    if (showInviter) {
-      details.push(`📨 **Invited By:** ${inviterName}`);
-      details.push(`🔗 **Invite Code:** ${inviteCode}`);
-    }
-    if (trackTotal) {
-      details.push(`🎟️ **Total Invites:** ${totalInvites}`);
-    }
-    if (trackActive) {
-      details.push(`👥 **Active Invites:** ${activeInvites}`);
-    }
-
-    if (details.length) inviteDetails = "\n\n" + details.join("\n");
-  }
-
-  const channel = member.guild.channels.cache.get(config.welcome);
-  if (!channel || !channel.isTextBased()) return;
-
-  const message = formatMemberMessage(
-    config.welcomeMessage || "👋 Welcome {displayName} to **{server}**! ❤️",
-    member,
-    {
-      inviterName,
-      inviterMention: inviterId && showInviter ? `<@${inviterId}>` : "Unknown",
-      inviteCode,
-      totalInvites,
-      activeInvites
-    }
-  );
-
+  // Optional Premium welcome wallpaper; OFF keeps the normal banner/embed.
   const bannerName = config.welcomeBanner
     ? path.basename(String(config.welcomeBanner))
     : "";
   const bannerPath = bannerName
     ? path.join(__dirname, "dashboard", "uploads", bannerName)
     : "";
+  const hasWelcomeBanner = Boolean(bannerPath && fs.existsSync(bannerPath));
 
   const accentColor = /^#[0-9a-fA-F]{6}$/.test(config.bannerColor || "")
     ? parseInt(config.bannerColor.slice(1), 16)
     : 0x171722;
 
-  const memberAvatar = member.user.displayAvatarURL({ size: 256 });
-  const showInviterDetails = trackerEnabled && showInviter && Boolean(inviterId);
+  const isHrGodMarket =
+    member.guild.name.toLowerCase().replace(/[^a-z0-9]/g, "") === "hrgodmarket";
 
-  const hasWelcomeBanner = Boolean(bannerPath && fs.existsSync(bannerPath));
+  function makeWelcomeEmbed(invite = {}) {
+    const inviterId = invite.inviterId || null;
+    const inviterName = invite.inviterName || "Unknown";
+    const inviterAvatar = invite.inviterAvatar || null;
 
-  const welcomeEmbeds = [];
-
-  const welcomeEmbed = new EmbedBuilder()
-    .setColor(accentColor)
-    .setTitle(`✦ WELCOME TO ${member.guild.name.toUpperCase().slice(0, 180)} ✦`)
-    .setAuthor({
-      name: showInviterDetails ? `Invited by ${inviterName}` : "HR GOD BOT • COMMUNITY",
-      iconURL: showInviterDetails && inviterAvatar ? inviterAvatar : memberAvatar
-    })
-    .setThumbnail(memberAvatar)
-    .setDescription(
-      `${message.replace(
-        new RegExp(`<@!?${member.id}>`, "g"),
-        member.displayName || member.user.username
-      )}\n\n👤 **NEW MEMBER:** <@${member.id}>`
-    )
-    .setFooter({ text: "HR GOD BOT • WELCOME EXPERIENCE" })
-    .setTimestamp();
-
-  welcomeEmbeds.push(welcomeEmbed);
-
-  if (hasWelcomeBanner) {
-    welcomeEmbeds.push(
-      new EmbedBuilder()
-        .setColor(accentColor)
-        .setImage(`attachment://${bannerName}`)
+    const message = formatMemberMessage(
+      config.welcomeMessage || '╔══════════════════════════════════╗\n✨ WELCOME TO {server} ✨\n╚══════════════════════════════════╝\n\n🎉 Welcome {user} 🎉\n\n🤝 Invited By: {inviterMention}\n\n📨 Members Invited: {invites}\n\n👥 Total Members: {memberCount}\n\n🎁 Trade Fair | 🤝 Stay Trusted\n\n💙 WELCOME TO HR GOD BOT! 👑🔥\n\n✦・𝐇𝐑 𝐆𝐎𝐃 𝐁𝐎𝐓',
+      member,
+      {
+        inviterName,
+        inviterMention: inviterId && showInviter ? `<@${inviterId}>` : "Unknown",
+        inviteCode: invite.inviteCode || "Unknown",
+        totalInvites: invite.totalInvites || 0,
+        activeInvites: invite.activeInvites || 0
+      }
     );
-  }
 
-  const payload = {
-    embeds: welcomeEmbeds,
-    allowedMentions: {
-      users: [member.id, showInviterDetails ? inviterId : null].filter(Boolean),
-      parse: []
+    const hasMemberMention = new RegExp(`<@!?${member.id}>`).test(message);
+    const welcomeDescription = isHrGodMarket
+      ? message.replace(new RegExp(`<@!?${member.id}>`, "g"), "").trim()
+      : hasMemberMention
+        ? message
+        : `${message}\n\nWelcome ${memberMention}!`;
+
+
+    const showInviterDetails =
+      trackerEnabled && showInviter && Boolean(inviterId);
+
+    const embed = new EmbedBuilder()
+      .setColor(accentColor)
+      .setTitle(`✦ WELCOME TO ${member.guild.name.toUpperCase().slice(0, 150)} ✦`)
+      .setAuthor({
+        name: showInviterDetails
+          ? `Invited by ${inviterName}`
+          : "HR GOD BOT • COMMUNITY",
+        iconURL: showInviterDetails && inviterAvatar
+          ? inviterAvatar
+          : memberAvatar
+      })
+      .setThumbnail(memberAvatar)
+      .setDescription(welcomeDescription.slice(0, 4096))
+      .setFooter({ text: "HR GOD BOT • WELCOME EXPERIENCE" })
+      .setTimestamp();
+
+    if (hasWelcomeBanner) {
+      embed.setImage(`attachment://${bannerName}`);
     }
-  };
 
-  if (hasWelcomeBanner) {
-    payload.files = [{ attachment: bannerPath, name: bannerName }];
+    return embed;
   }
 
-  channel.send(payload)
-    .catch(error => console.log("Welcome message error:", error.message));
+
+
+  let payload;
+
+  try {
+    payload = {
+      content: memberMention,
+      embeds: [makeWelcomeEmbed()],
+      allowedMentions: { users: [member.id], parse: [] }
+    };
+    if (hasWelcomeBanner) {
+      payload.files = [{ attachment: bannerPath, name: bannerName }];
+    }
+    console.log("[NOTIFY SEND START] type=welcome pid=" + process.pid + " key=" + joinKey + " channel=" + channel.id);
+    const sent = await channel.send(payload);
+    console.log("[NOTIFY SEND RESULT] type=welcome pid=" + process.pid + " key=" + joinKey + " message=" + sent.id);
+    console.log(
+      `[JOIN] Welcome sent in ${Date.now() - eventStarted}ms:`,
+      member.guild.name,
+      sent.id
+    );
+
+    // Reaction is independent of invite tracking.
+    const welcomeEmoji = String(config.welcomeEmoji || "👋").trim();
+    void sent.react(welcomeEmoji).catch(error =>
+      console.log("[JOIN] Welcome reaction error:", error.message)
+    );
+
+    // Invite lookup and tracking happen only after the welcome is sent.
+    if (trackerEnabled) {
+      void (async () => {
+        try {
+          const usedInvite = await detectUsedInvite(member.guild);
+          if (!usedInvite?.inviter?.id) return;
+
+          const inviterId = usedInvite.inviter.id;
+          const inviterMember =
+            member.guild.members.cache.get(inviterId) ||
+            await member.guild.members.fetch(inviterId).catch(() => null);
+
+          const inviterName =
+            inviterMember?.displayName ||
+            usedInvite.inviter.globalName ||
+            usedInvite.inviter.username ||
+            "Unknown";
+
+          const inviterAvatar =
+            inviterMember?.user?.displayAvatarURL({ size: 256 }) ||
+            usedInvite.inviter.displayAvatarURL({ size: 256 });
+
+          const updatedSettings = await updateGuildSettingsAtomic(
+            member.guild.id,
+            current => {
+              current.inviteTracker ||= {};
+              const tracker = current.inviteTracker;
+              tracker.totalByInviter ||= {};
+              tracker.activeByInviter ||= {};
+              tracker.joinedByMember ||= {};
+
+              if (trackTotal) {
+                tracker.totalByInviter[inviterId] =
+                  (Number(tracker.totalByInviter[inviterId]) || 0) + 1;
+              }
+
+              if (trackActive) {
+                tracker.activeByInviter[inviterId] =
+                  (Number(tracker.activeByInviter[inviterId]) || 0) + 1;
+                tracker.joinedByMember[member.id] = inviterId;
+              }
+
+              return current;
+            }
+          );
+
+          settings[member.guild.id] = updatedSettings;
+          const tracker = updatedSettings.inviteTracker || {};
+          const totalInvites =
+            Number(tracker.totalByInviter?.[inviterId]) || 0;
+          const activeInvites =
+            Number(tracker.activeByInviter?.[inviterId]) || 0;
+
+          const updatedInvite = {
+            inviterId,
+            inviterName,
+            inviterAvatar,
+            inviteCode: usedInvite.code || "Unknown",
+            totalInvites,
+            activeInvites
+          };
+
+          await sent.edit({
+            embeds: [makeWelcomeEmbed(updatedInvite)],
+            allowedMentions: {
+              users: [...new Set([member.id, showInviter ? inviterId : null].filter(Boolean))],
+              parse: []
+            }
+          });
+        } catch (error) {
+          console.error("[JOIN] Background invite tracking error:", error.message);
+        }
+      })();
+    }
+  } catch (error) {
+    console.error("[JOIN] Welcome message send failed:", error);
+  }
 });
 
+const recentNotificationEvents = new Map();
+
+function isDuplicateNotificationEvent(key, ttl = 10000) {
+  const now = Date.now();
+  const previous = recentNotificationEvents.get(key);
+
+  if (previous && now - previous < ttl) return true;
+
+  recentNotificationEvents.set(key, now);
+
+  if (recentNotificationEvents.size > 5000) {
+    for (const [savedKey, timestamp] of recentNotificationEvents) {
+      if (now - timestamp > 30000) recentNotificationEvents.delete(savedKey);
+    }
+  }
+  return false;
+}
+
 client.on("guildMemberRemove", async member => {
-  loadSettings();
-
-  const tracker = settings[member.guild.id]?.inviteTracker;
-  const inviterId = tracker?.joinedByMember?.[member.id];
-
-  // Decrement previously tracked active invites even if tracking is now OFF.
-  if (inviterId) {
-    tracker.activeByInviter[inviterId] = Math.max(
-      0,
-      (Number(tracker.activeByInviter[inviterId]) || 0) - 1
-    );
-
-    delete tracker.joinedByMember[member.id];
-    saveSettings();
+  console.log("[LEAVE EVENT RECEIVED]", new Date().toISOString(), "pid=" + process.pid, member.guild.id, member.id);
+  console.log("[NOTIFY EVENT] type=leave pid=" + process.pid + " key=" + member.guild.id + ":" + member.id);
+  const eventKey = `leave:${member.guild.id}:${member.id}`;
+  if (isDuplicateNotificationEvent(eventKey)) {
+    console.log("[LEAVE] Duplicate event ignored:", eventKey);
+    return;
   }
 
-  const config = settings[member.guild.id] || {};
+
+  const leaveStartedAt = Date.now();
+  void recordGuildAnalytics(
+    member.guild.id,
+    "leaves",
+    1,
+    Math.max(0, Number(member.guild.memberCount) || 0)
+  ).catch(error =>
+    console.error("[ANALYTICS] Leave tracking failed:", error.message)
+  );
+
+  console.log("[LEAVE TIMING] Event received:", member.guild.id, member.id);
+
+  // Read the latest local settings first.
+  // start.js restores Neon settings at boot and syncs settings.json to Neon.
+  // This prevents a slow database request from delaying leave notifications.
+  loadSettings();
+
+  let config = settings[member.guild.id] || null;
+
+  // Use Neon only when this guild is missing from local settings.
+  if (!config || typeof config !== "object") {
+    try {
+      config = await getGuildSettings(member.guild.id);
+      if (config && typeof config === "object") {
+        settings[member.guild.id] = config;
+      }
+    } catch (error) {
+      console.error("[LEAVE] Neon fallback read failed:", error.message);
+      config = null;
+    }
+  }
+
+  config = config || {};
+
+  console.log("[LEAVE] Settings loaded:", {
+    guildId: member.guild.id,
+    leaveChannel: config.leave || null
+  });
+
+  // Update invite tracking in the background.
+  // A slow or unavailable database must never block the leave message.
+  if (config.inviteTracker?.joinedByMember?.[member.id]) {
+    void (async () => {
+      try {
+        const updatedSettings = await updateGuildSettingsAtomic(
+          member.guild.id,
+          current => {
+            const tracker = current.inviteTracker || {};
+            tracker.totalByInviter ||= {};
+            tracker.activeByInviter ||= {};
+            tracker.joinedByMember ||= {};
+
+            const inviterId = tracker.joinedByMember[member.id] || null;
+
+            if (inviterId) {
+              tracker.activeByInviter[inviterId] = Math.max(
+                0,
+                (Number(tracker.activeByInviter[inviterId]) || 0) - 1
+              );
+              delete tracker.joinedByMember[member.id];
+            }
+
+            current.inviteTracker = tracker;
+            return current;
+          }
+        );
+
+        settings[member.guild.id] = updatedSettings;
+      } catch (error) {
+        console.error("[LEAVE] Background invite tracking failed:", error.message);
+      }
+    })();
+  }
 
   void sendActivityLog(
     member.guild,
@@ -2160,24 +2789,46 @@ client.on("guildMemberRemove", async member => {
     `**Member:** ${member.user.tag} (<@${member.id}>)\n**Member Count:** ${member.guild.memberCount}`
   );
 
-  const channel = member.guild.channels.cache.get(config.leave);
+  let channel = member.guild.channels.cache.get(config.leave);
 
-  if (!channel || !channel.isTextBased()) return;
+  if (!channel && config.leave) {
+    channel = await member.guild.channels.fetch(config.leave).catch(error => {
+      console.error("[LEAVE] Channel fetch failed:", error.message);
+      return null;
+    });
+  }
+
+  if (!channel || !channel.isTextBased()) {
+    console.error("[LEAVE] Channel unavailable or not text-based:", config.leave);
+    return;
+  }
+
+  try {
+    const claimed = await claimNotificationEvent(eventKey);
+    console.log("[NOTIFY CLAIM] type=leave pid=" + process.pid + " key=" + eventKey + " claimed=" + claimed);
+    if (!claimed) {
+      console.log("[LEAVE] Shared duplicate event ignored:", eventKey);
+      return;
+    }
+  } catch (error) {
+    console.error("[LEAVE] Shared dedupe unavailable; using local dedupe:", error.message);
+  }
 
   const leaveMemberCount = Math.max(0, Number(member.guild.memberCount) || 0);
   const message = formatMemberMessage(
-    config.leaveMessage || "👋 **{username}** has left **{server}**.",
+    config.leaveMessage || '👋 Goodbye {username}!\n\n🏠 Left Server: {server}\n\n👥 Members Now: {memberCount}\n\n💙 THANK YOU FOR BEING PART OF HR GOD BOT! 👑🔥\n\n✦・𝐇𝐑 𝐆𝐎𝐃 𝐁𝐎𝐓',
     member,
     { memberCount: leaveMemberCount }
   );
 
+  const leaveEmoji = String(config.leaveEmoji || "👋").trim();
   const leaveEmbed = new EmbedBuilder()
     .setColor(0x8B5CF6)
     .setTitle(`✦ ${member.displayName || member.user.username} LEFT THE SERVER ✦`)
-    .setDescription(`## 👋 GOODBYE!\n\n${message}\n\nThank you for being part of **${member.guild.name}**. We wish you all the best!`)
+    .setDescription(`## GOODBYE!\n\n${message}\n\nThank you for being part of **${member.guild.name}**. We wish you all the best!`)
     .setThumbnail(member.user.displayAvatarURL({ size: 256 }))
     .addFields(
-      { name: "👤 MEMBER", value: `${member.user.tag}\n<@${member.id}>`, inline: true },
+      { name: "👤 MEMBER", value: `<@${member.id}>\n@${member.user.username}`, inline: true },
       { name: "👥 MEMBERS NOW", value: String(leaveMemberCount), inline: true }
     )
     .setFooter({ text: "HR GOD BOT • COMMUNITY UPDATE" })
@@ -2192,7 +2843,7 @@ client.on("guildMemberRemove", async member => {
 
   const leavePayload = {
     embeds: [leaveEmbed],
-    allowedMentions: { parse: [] }
+    allowedMentions: { users: [member.id], parse: [] }
   };
 
   if (leaveBannerPath && fs.existsSync(leaveBannerPath)) {
@@ -2200,8 +2851,30 @@ client.on("guildMemberRemove", async member => {
     leavePayload.files = [{ attachment: leaveBannerPath, name: leaveBannerName }];
   }
 
-  channel.send(leavePayload)
-    .catch(error => console.log("Leave message error:", error.message));
+  try {
+    console.log("[LEAVE] Sending goodbye message:", {
+      guild: member.guild.name,
+      channel: channel.id,
+      member: member.user.tag
+    });
+
+    const sendStartedAt = Date.now();
+    console.log("[LEAVE TIMING] Sending to Discord:", sendStartedAt - leaveStartedAt, "ms after event");
+
+    console.log("[NOTIFY SEND START] type=leave pid=" + process.pid + " key=" + eventKey + " channel=" + channel.id);
+    const sent = await channel.send(leavePayload);
+    console.log("[NOTIFY SEND RESULT] type=leave pid=" + process.pid + " key=" + eventKey + " message=" + sent.id);
+    console.log("[LEAVE] Message sent successfully:", sent.id);
+    console.log("[LEAVE TIMING] Discord send took:", Date.now() - sendStartedAt, "ms");
+
+    const emoji = String(leaveEmoji || "👋").trim();
+
+    await sent.react(emoji).catch(error =>
+      console.log("[LEAVE] Reaction error:", error.message)
+    );
+  } catch (error) {
+    console.error("[LEAVE] MESSAGE SEND FAILED:", error);
+  }
 });
 
 async function handleReactionRole(reaction, user, add) {
@@ -2215,7 +2888,8 @@ async function handleReactionRole(reaction, user, add) {
 
     const messageId = reaction.message.id;
     const emoji = reaction.emoji.toString();
-    const config = settings[guild.id]?.reactionRoles?.[messageId + ":" + emoji];
+    const guildSettings = await getGuildSettings(guild.id) || {};
+    const config = guildSettings.reactionRoles?.[messageId + ":" + emoji];
 
     if (!config) return;
 
@@ -2350,90 +3024,116 @@ client.on("guildMemberUpdate", async (oldMember, newMember) => {
 
 
 client.on("guildBanAdd", async ban => {
-  console.log("[BAN EVENT RECEIVED]", ban.guild.name, ban.guild.id, ban.user.tag);
+  const eventKey = `ban:${ban.guild.id}:${ban.user.id}`;
+  if (isDuplicateNotificationEvent(eventKey)) {
+    console.log("[BAN] Duplicate event ignored:", eventKey);
+    return;
+  }
 
-  const config = settings[ban.guild.id]?.logs?.banAnnouncement || {};
-  const memberCount = ban.guild.memberCount;
-  const username = ban.user.username || ban.user.tag;
+  const eventStarted = Date.now();
 
-  const template = config.message || "A member has been banned from the server.";
-  const customMessage = String(template).replace(
-    /\{(user|username|userId|memberCount|server)\}/g,
-    (_, key) => ({
-      user: `<@${ban.user.id}>`,
-      username,
-      userId: ban.user.id,
-      memberCount,
-      server: ban.guild.name
-    })[key]
-  );
+  try {
+    loadSettings();
 
-  const description =
-    `${customMessage}\n\n**Member:** ${ban.user.tag} (<@${ban.user.id}>)` +
-    `\n**Server Members Now:** ${memberCount}`;
+    console.log("[BAN EVENT RECEIVED]", ban.guild.name, ban.guild.id, ban.user.tag);
 
-  const avatar = ban.user.displayAvatarURL({ size: 256 });
-  const banner = String(config.bannerUrl || "").startsWith("https://") ? config.bannerUrl : null;
+    const liveSettings = await getGuildSettings(ban.guild.id) || {};
+    const config = liveSettings.logs?.banAnnouncement || {};
+    const banEmoji = String(config.emoji || "⛔").trim();
+    const memberCount = ban.guild.memberCount;
+    const avatar = ban.user.displayAvatarURL({ size: 256 });
 
-  void sendActivityLog(
-    ban.guild,
-    "ban",
-    config.title || "Member Banned",
-    description,
-    avatar,
-    banner
-  );
+    const template = config.message ||
+      '⛔ A member has been banned from {server}.\n\n👥 Members in Server: {memberCount}\n\n💙 KEEP THE COMMUNITY SAFE!\n\n✦・𝐇𝐑 𝐆𝐎𝐃 𝐁𝐎𝐓';
 
-  const banChannelId = config.channelId || "";
-  const banChannel = banChannelId
-    ? (ban.guild.channels.cache.get(banChannelId) ||
-       await ban.guild.channels.fetch(banChannelId).catch(() => null))
-    : null;
+    const description = String(template).replace(
+      /\{(user|username|userId|memberCount|server)\}/g,
+      (_, key) => ({
+        user: "the member",
+        username: "the member",
+        userId: "the member",
+        memberCount,
+        server: ban.guild.name
+      })[key]
+    );
 
-  const bannerName = config.bannerFile
-    ? path.basename(String(config.bannerFile))
-    : "";
-  const bannerPath = bannerName
-    ? path.join(__dirname, "dashboard", "uploads", bannerName)
-    : "";
+    const banChannelId = config.channelId || "";
 
-  const botPermissions = banChannel?.permissionsFor(client.user);
-  console.log("[BAN ANNOUNCEMENT CHECK]", {
-    channelId: banChannelId,
-    channelFound: Boolean(banChannel),
-    textChannel: Boolean(banChannel?.isTextBased?.()),
-    viewChannel: Boolean(botPermissions?.has(PermissionFlagsBits.ViewChannel)),
-    sendMessages: Boolean(botPermissions?.has(PermissionFlagsBits.SendMessages)),
-    embedLinks: Boolean(botPermissions?.has(PermissionFlagsBits.EmbedLinks)),
-    attachFiles: Boolean(botPermissions?.has(PermissionFlagsBits.AttachFiles)),
-    bannerExists: Boolean(bannerName && fs.existsSync(bannerPath))
-  });
+    if (banChannelId) {
+      const bannerName = config.bannerFile
+        ? path.basename(String(config.bannerFile))
+        : "";
 
-  if (banChannel && banChannel.isTextBased() && typeof banChannel.send === "function") {
-    const banEmbed = new EmbedBuilder()
-      .setColor(0xDC2626)
-      .setTitle(`⛔ ${String(config.title || "MEMBER BANNED").slice(0, 220)}`)
-      .setDescription(`## MODERATION NOTICE\n\n${description.slice(0, 3000)}`)
-      .addFields(
-        { name: "👤 BANNED MEMBER", value: `${ban.user.tag}\n<@${ban.user.id}>`, inline: true },
-        { name: "👥 SERVER MEMBERS", value: String(memberCount ?? "Unknown"), inline: true },
-        { name: "🆔 USER ID", value: ban.user.id, inline: false }
-      )
-      .setThumbnail(avatar)
-      .setFooter({ text: "HR GOD BOT • MODERATION NOTICE" })
-      .setTimestamp();
+      const bannerPath = bannerName
+        ? path.join(__dirname, "dashboard", "uploads", bannerName)
+        : "";
 
-    const payload = { embeds: [banEmbed] };
-    if (bannerName && fs.existsSync(bannerPath)) {
-      banEmbed.setImage(`attachment://${bannerName}`);
-      payload.files = [{ attachment: bannerPath, name: bannerName }];
-    } else if (banner) {
-      banEmbed.setImage(banner);
+      const banner = String(config.bannerUrl || "").startsWith("https://")
+        ? config.bannerUrl
+        : null;
+
+      const banEmbed = new EmbedBuilder()
+        .setColor(0xDC2626)
+        .setTitle(String(config.title || "⛔ MEMBER BANNED").slice(0, 220))
+        .setDescription(`## MODERATION NOTICE\n\n${description.slice(0, 3000)}`)
+        .addFields(
+          { name: "👤 BANNED MEMBER", value: `<@${ban.user.id}>`, inline: true },
+          { name: "🆔 USER ID", value: ban.user.id, inline: true },
+          { name: "👥 SERVER MEMBERS", value: String(memberCount ?? "Unknown"), inline: true }
+        )
+        .setThumbnail(avatar)
+        .setFooter({ text: "HR GOD BOT • MODERATION NOTICE" })
+        .setTimestamp();
+
+      const payload = { embeds: [banEmbed] };
+
+      if (bannerName && fs.existsSync(bannerPath)) {
+        banEmbed.setImage(`attachment://${bannerName}`);
+        payload.files = [{ attachment: bannerPath, name: bannerName }];
+      } else if (banner) {
+        banEmbed.setImage(banner);
+      }
+
+      void (async () => {
+        try {
+          let channel = ban.guild.channels.cache.get(banChannelId);
+
+          if (!channel) {
+            channel = await ban.guild.channels.fetch(banChannelId).catch(() => null);
+          }
+
+          if (!channel || !channel.isTextBased() || typeof channel.send !== "function") {
+            console.error("[BAN] Channel unavailable:", banChannelId);
+            return;
+          }
+
+          const sent = await channel.send(payload);
+
+          console.log(
+            `[BAN] Announcement sent in ${Date.now() - eventStarted}ms:`,
+            sent.id
+          );
+
+          void sent.react(banEmoji).catch(error =>
+            console.log("[BAN] Reaction error:", error.message)
+          );
+        } catch (error) {
+          console.error("[BAN] Announcement send failed:", error);
+        }
+      })();
     }
 
-    void banChannel.send(payload).catch(error =>
-      console.log("Ban announcement error:", error.message)
-    );
+    void sendActivityLog(
+      ban.guild,
+      "ban",
+      config.title || "⛔ MEMBER BANNED",
+      description,
+      avatar,
+      config.bannerUrl || null
+    ).catch(error => console.error("[BAN] Activity log error:", error.message));
+
+  } catch (error) {
+    console.error("[BAN] Handler error:", error);
   }
 });
 
@@ -2450,6 +3150,7 @@ client.on("roleCreate", async role => {
 client.on("roleDelete", async role => {
   void sendActivityLog(role.guild, "roleDelete", "Role Deleted",
     `**Role:** ${role.name}\n**ID:** ${role.id}`);
+  void monitorPremiumNukeEvent(role.guild, "Role Deleted", role.name, role.id);
 });
 
 client.on("roleUpdate", async (oldRole, newRole) => {
@@ -2484,6 +3185,7 @@ client.on("channelDelete", async channel => {
   if (!channel.guild) return;
   void sendActivityLog(channel.guild, "channelDelete", "Channel Deleted",
     `**Channel:** ${channel.name}\n**ID:** ${channel.id}`);
+  void monitorPremiumNukeEvent(channel.guild, "Channel Deleted", channel.name, channel.id);
 });
 
 client.on("voiceStateUpdate", async (oldState, newState) => {
@@ -2514,11 +3216,10 @@ setInterval(async () => {
   voiceXpTickRunning = true;
 
   try {
-    loadSettings();
-    let changed = false;
+    const allGuildSettings = await getAllGuildSettings();
 
     for (const guild of client.guilds.cache.values()) {
-      const guildSettings = settings[guild.id] || {};
+      const guildSettings = allGuildSettings[guild.id] || {};
       const config = guildSettings.leveling || {};
 
       if (config.enabled === false || config.voiceXpEnabled !== true) continue;
@@ -2540,17 +3241,24 @@ setInterval(async () => {
 
         if (eligible.length < 2) continue;
 
-        guildSettings.levelingData ||= {};
-        const levelData = guildSettings.levelingData;
-
         for (const member of eligible) {
-          const userData = levelData[member.id] ||= { xp: 0, level: 0 };
-          const oldLevel = Math.floor(Math.sqrt(Math.max(0, Number(userData.xp) || 0) / 100));
+          let oldLevel = 0;
+          let newLevel = 0;
 
-          userData.xp = Math.max(0, Number(userData.xp) || 0) + xpPerMinute;
-          const newLevel = Math.floor(Math.sqrt(userData.xp / 100));
-          userData.level = newLevel;
-          changed = true;
+          const updatedSettings = await updateGuildUserData(
+            guild.id,
+            "levelingData",
+            member.id,
+            current => {
+              const currentXp = Math.max(0, Number(current?.xp) || 0);
+              oldLevel = Math.floor(Math.sqrt(currentXp / 100));
+              const xp = currentXp + xpPerMinute;
+              newLevel = Math.floor(Math.sqrt(xp / 100));
+              return { ...(current || {}), xp, level: newLevel };
+            }
+          );
+
+          const userData = updatedSettings.levelingData[member.id];
 
           if (newLevel > oldLevel) {
             const rewardLevel = Math.max(1, Number(config.rewardLevel) || 5);
@@ -2597,8 +3305,7 @@ setInterval(async () => {
       }
     }
 
-    if (changed) saveSettings();
-  } catch (error) {
+   } catch (error) {
     console.error("Voice XP timer error:", error.message);
   } finally {
     voiceXpTickRunning = false;
@@ -2654,9 +3361,14 @@ async function recordAutoModWarning(guildId, userId, reason) {
 
 client.on("messageCreate", async message => {
   if (!message.guild || message.author.bot) return;
+  queueAnalyticsMessage(message.guild.id);
+
 
   loadSettings();
-  await handleExtraMessage(message);
+  await handleExtraMessage(message).catch(error => {
+    console.error("[AFK] Neon handler error:", error.message);
+  });
+  await premiumFeatures.handleMessage(message);
 
   autoModCleanupCounter++;
   if (autoModCleanupCounter >= 100) {
@@ -2664,13 +3376,19 @@ client.on("messageCreate", async message => {
     cleanupAutoModUsers();
   }
 
+  const guildSettings = await getGuildSettings(message.guild.id) || {};
+  const generalSettings = guildSettings.generalSettings || {};
+  const commandsEnabled = generalSettings.commandsEnabled !== false;
+  const prefix = String(generalSettings.prefix || "!");
+  const escapedPrefix = prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
   const member = message.member;
 
-  if (message.content.trim().toLowerCase().startsWith("!clear")) {
-    const match = message.content.trim().match(/^!clear\\s+(\\d+)$/i);
+  if (commandsEnabled && message.content.trim().toLowerCase().startsWith((prefix + "clear").toLowerCase())) {
+    const match = new RegExp("^" + escapedPrefix + "clear\\s+(\\d+)$", "i").exec(message.content.trim());
 
     if (!match) {
-      await message.reply("Usage: `!clear 10` (1-99 messages)");
+      await message.reply("Usage: `" + prefix + "clear 10` (1-99 messages)");
       return;
     }
 
@@ -2704,8 +3422,8 @@ client.on("messageCreate", async message => {
     }
     return;
   }
-  const customCommands = settings[message.guild.id]?.customCommands;
-  if (Array.isArray(customCommands)) {
+  const customCommands = guildSettings.customCommands;
+  if (commandsEnabled && Array.isArray(customCommands)) {
     const commandText = message.content.trim().toLowerCase();
     const customCommand = customCommands.find(
       item => item.enabled !== false &&
@@ -2722,7 +3440,9 @@ client.on("messageCreate", async message => {
   }
 
   // Neon-backed message Economy commands
-  const economyCommand = message.content.trim().match(/^!(balance|daily|work|deposit|withdraw)(?:\s+(\d+))?$/i);
+  const economyCommand = commandsEnabled
+    ? new RegExp("^" + escapedPrefix + "(balance|daily|work|deposit|withdraw)(?:\\s+(\\d+))?$", "i").exec(message.content.trim())
+    : null;
 
   if (economyCommand) {
     const action = economyCommand[1].toLowerCase();
@@ -2741,7 +3461,7 @@ client.on("messageCreate", async message => {
           return;
         }
         if (result.status === "invalid_amount") {
-          await message.reply("Usage: !" + action + " <amount>");
+          await message.reply("Usage: " + prefix + action + " <amount>");
           return;
         }
         if (result.status === "insufficient_wallet") {
@@ -2783,7 +3503,14 @@ client.on("messageCreate", async message => {
   }
 
   // Per-server XP and level system
-  const levelingConfig = settings[message.guild.id]?.leveling || {};
+  const liveGuildSettings =
+    await getGuildSettings(message.guild.id) ||
+    settings[message.guild.id] ||
+    {};
+
+  settings[message.guild.id] = liveGuildSettings;
+  const levelingConfig = liveGuildSettings.leveling || {};
+
   if (levelingConfig.enabled !== false) {
     const now = Date.now();
     const cooldownKey = message.guild.id + ":" + message.author.id;
@@ -2793,19 +3520,36 @@ client.on("messageCreate", async message => {
     if (now - lastXp >= cooldownMs) {
       const minXp = Math.max(1, Number(levelingConfig.xpMin) || 15);
       const maxXp = Math.max(minXp, Number(levelingConfig.xpMax) || 25);
-      const earnedXp = Math.floor(Math.random() * (maxXp - minXp + 1)) + minXp;
+      const baseXp = Math.floor(Math.random() * (maxXp - minXp + 1)) + minXp;
+      const premiumLevelingActive =
+        liveGuildSettings.premiumActive === true &&
+        Number(liveGuildSettings.premiumExpiresAt) > Date.now();
+      const configuredMultiplier = Number(levelingConfig.premiumXpMultiplier) || 1;
+      const xpMultiplier = premiumLevelingActive
+        ? Math.min(3, Math.max(1, configuredMultiplier))
+        : 1;
+      const earnedXp = Math.floor(baseXp * xpMultiplier);
 
-      settings[message.guild.id] ||= {};
-      const levelData = settings[message.guild.id].levelingData ||= {};
-      const userData = levelData[message.author.id] ||= { xp: 0, level: 0 };
-      const oldLevel = Math.floor(Math.sqrt(Math.max(0, userData.xp) / 100));
+      let oldLevel = 0;
+      let newLevel = 0;
 
-      userData.xp = Math.max(0, Number(userData.xp) || 0) + earnedXp;
-      const newLevel = Math.floor(Math.sqrt(userData.xp / 100));
-      userData.level = newLevel;
+      const updatedSettings = await updateGuildUserData(
+        message.guild.id,
+        "levelingData",
+        message.author.id,
+        current => {
+          const currentXp = Math.max(0, Number(current?.xp) || 0);
+          oldLevel = Math.floor(Math.sqrt(currentXp / 100));
+          const xp = currentXp + earnedXp;
+          newLevel = Math.floor(Math.sqrt(xp / 100));
+          return { ...(current || {}), xp, level: newLevel };
+        }
+      );
+
+      const userData = updatedSettings.levelingData[message.author.id];
+      const levelData = updatedSettings.levelingData;
 
       levelingCooldowns.set(cooldownKey, now);
-      saveSettings();
 
       if (newLevel > oldLevel) {
         const rewardLevel = Math.max(1, Number(levelingConfig.rewardLevel) || 5);
@@ -2824,6 +3568,36 @@ client.on("messageCreate", async message => {
             }
           } catch (error) {
             console.error("Level reward role error:", error.message);
+          }
+        }
+
+        const premiumRewardsActive =
+          liveGuildSettings.premiumActive === true &&
+          Number(liveGuildSettings.premiumExpiresAt) > Date.now();
+
+        if (premiumRewardsActive && Array.isArray(levelingConfig.premiumRewards)) {
+          for (const reward of levelingConfig.premiumRewards.slice(0, 5)) {
+            const requiredLevel = Number(reward?.level);
+            const roleId = String(reward?.roleId || "");
+
+            if (!roleId || !Number.isInteger(requiredLevel) ||
+                requiredLevel < 1 || requiredLevel > 100 ||
+                oldLevel >= requiredLevel || newLevel < requiredLevel) continue;
+
+            try {
+              const role = message.guild.roles.cache.get(roleId);
+              const botMember = message.guild.members.me;
+
+              if (role && !role.managed && botMember &&
+                  role.position < botMember.roles.highest.position &&
+                  !message.member.roles.cache.has(role.id)) {
+                await message.member.roles.add(
+                  role, `Premium level ${requiredLevel} reward`
+                );
+              }
+            } catch (error) {
+              console.error("Premium level reward error:", error.message);
+            }
           }
         }
 
@@ -2894,8 +3668,33 @@ client.on("messageCreate", async message => {
     ? autoModSettings.enabled
     : config.automodEnabled !== false;
 
+  // Shared per-channel permission check for all AutoMod delete paths.
+  const canBotDeleteMessage = () => {
+    const botMember = message.guild.members.me;
+
+    if (!botMember) {
+      console.error("[AUTOMOD] Bot member unavailable in guild:", message.guild.id);
+      return false;
+    }
+
+    const permissions = botMember.permissionsIn(message.channel);
+
+    if (
+      !permissions.has(PermissionFlagsBits.ViewChannel) ||
+      !permissions.has(PermissionFlagsBits.ManageMessages)
+    ) {
+      console.error(
+        `[AUTOMOD] Missing View Channel or Manage Messages permission in #${message.channel.id} (guild ${message.guild.id})`
+      );
+      return false;
+    }
+
+    return true;
+  };
+
   const applyAutoModViolation = async reason => {
     try {
+      if (!canBotDeleteMessage()) return;
       await message.delete();
     } catch (error) {
       console.error(
@@ -2973,7 +3772,8 @@ client.on("messageCreate", async message => {
 
     if (matchedWord) {
       try {
-        await message.delete();
+        if (!canBotDeleteMessage()) return;
+      await message.delete();
 
         if (autoModIsEnabled && autoModSettings.warnSystemEnabled === true) {
           await recordAutoModWarning(
@@ -3231,7 +4031,8 @@ client.on("messageCreate", async message => {
     if (premiumViolationReason) {
       try {
         try {
-          await message.delete();
+          if (!canBotDeleteMessage()) return;
+      await message.delete();
         } catch (error) {
           console.log(
             "Premium AutoMod could not delete message. Check Manage Messages permission:",
@@ -3315,6 +4116,7 @@ client.on("messageCreate", async message => {
 
   try {
     try {
+      if (!canBotDeleteMessage()) return;
       await message.delete();
     } catch (deleteError) {
       console.error(

@@ -1,4 +1,4 @@
-require("dotenv").config();
+require("dotenv").config({ override: true });
 
 const { spawn } = require("node:child_process");
 const path = require("node:path");
@@ -6,15 +6,13 @@ const fs = require("node:fs");
 
 const {
   getAllGuildSettings,
-  saveGuildSettings,
   closeStorage
 } = require("./storage");
 
 const SETTINGS_FILE = path.join(__dirname, "settings.json");
 const children = [];
-let lastSnapshot = null;
-let syncTimer = null;
-let syncQueue = Promise.resolve();
+let settingsRefreshTimer = null;
+let settingsRefreshRunning = false;
 let shuttingDown = false;
 
 function readLocalSettings() {
@@ -31,24 +29,32 @@ function writeLocalSettings(data) {
   fs.renameSync(temp, SETTINGS_FILE);
 }
 
-function syncSettingsToDatabase(force = false) {
-  const task = syncQueue.then(async () => {
-    const current = readLocalSettings();
-    const snapshot = JSON.stringify(current);
 
-    if (!force && snapshot === lastSnapshot) return;
+async function refreshSettingsFromNeon() {
+  if (shuttingDown || settingsRefreshRunning) return;
 
-    for (const [guildId, config] of Object.entries(current)) {
-      if (!config || typeof config !== "object" || Array.isArray(config)) continue;
-      await saveGuildSettings(guildId, config);
+  settingsRefreshRunning = true;
+  try {
+    const databaseSettings = await getAllGuildSettings();
+    const localSettings = readLocalSettings();
+    const merged = { ...localSettings };
+
+    for (const [guildId, config] of Object.entries(databaseSettings)) {
+      merged[guildId] = {
+        ...(localSettings[guildId] || {}),
+        ...(config || {})
+      };
     }
 
-    lastSnapshot = snapshot;
-    console.log("NEON SETTINGS SYNCED:", Object.keys(current).length, "guilds");
-  });
-
-  syncQueue = task.catch(() => {});
-  return task;
+    if (JSON.stringify(merged) !== JSON.stringify(localSettings)) {
+      writeLocalSettings(merged);
+      console.log("[SETTINGS CACHE] Refreshed from Neon.");
+    }
+  } catch (error) {
+    console.error("[SETTINGS CACHE] Neon refresh failed:", error.message);
+  } finally {
+    settingsRefreshRunning = false;
+  }
 }
 
 function scheduleRestart(record, reason) {
@@ -150,9 +156,9 @@ async function shutdown(exitCode = 0) {
   if (shuttingDown) return;
   shuttingDown = true;
 
-  if (syncTimer) {
-    clearInterval(syncTimer);
-    syncTimer = null;
+  if (settingsRefreshTimer) {
+    clearInterval(settingsRefreshTimer);
+    settingsRefreshTimer = null;
   }
 
   for (const record of children) {
@@ -195,13 +201,6 @@ async function shutdown(exitCode = 0) {
   }
 
   try {
-    await syncSettingsToDatabase(true);
-  } catch (error) {
-    console.error("FINAL NEON SYNC FAILED:", error.message);
-    exitCode = 1;
-  }
-
-  try {
     await closeStorage();
   } catch (error) {
     console.error("DATABASE CLOSE ERROR:", error.message);
@@ -226,17 +225,17 @@ async function boot() {
   }
 
   writeLocalSettings(merged);
-  lastSnapshot = JSON.stringify(merged);
 
   console.log("SETTINGS RESTORED:", Object.keys(merged).length, "guilds");
 
   startChildren();
 
-  syncTimer = setInterval(() => {
-    syncSettingsToDatabase().catch(error => {
-      console.error("NEON SYNC ERROR:", error.message);
-    });
-  }, 2000);
+  settingsRefreshTimer = setInterval(() => {
+    void refreshSettingsFromNeon();
+  }, 5000);
+
+  settingsRefreshTimer.unref?.();
+
 }
 
 process.on("SIGTERM", () => void shutdown(0));

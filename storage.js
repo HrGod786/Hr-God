@@ -41,8 +41,57 @@ async function saveGuildSettings(guildId, settings) {
     `INSERT INTO guild_settings (guild_id, settings, updated_at)
      VALUES ($1, $2::jsonb, NOW())
      ON CONFLICT (guild_id)
-     DO UPDATE SET settings = EXCLUDED.settings,
-                   updated_at = NOW()`,
+     DO UPDATE SET
+       settings = (jsonb_set(
+         jsonb_set(
+           jsonb_set(
+             jsonb_set(
+               jsonb_set(
+                 jsonb_set(
+                   EXCLUDED.settings,
+                   '{levelingData}',
+                   COALESCE(EXCLUDED.settings->'levelingData', '{}'::jsonb)
+                   || COALESCE(guild_settings.settings->'levelingData', '{}'::jsonb),
+                   true
+                 ),
+                 '{welcomeBanner}',
+                 COALESCE(guild_settings.settings->'welcomeBanner', EXCLUDED.settings->'welcomeBanner', 'null'::jsonb),
+                 true
+               ),
+               '{leaveBannerFile}',
+               COALESCE(guild_settings.settings->'leaveBannerFile', EXCLUDED.settings->'leaveBannerFile', 'null'::jsonb),
+               true
+             ),
+             '{welcomeEmoji}',
+             COALESCE(guild_settings.settings->'welcomeEmoji', EXCLUDED.settings->'welcomeEmoji', 'null'::jsonb),
+             true
+           ),
+           '{leaveEmoji}',
+           COALESCE(guild_settings.settings->'leaveEmoji', EXCLUDED.settings->'leaveEmoji', 'null'::jsonb),
+           true
+         ),
+         '{logs}',
+         COALESCE(EXCLUDED.settings->'logs', '{}'::jsonb) ||
+         CASE
+           WHEN guild_settings.settings #> '{logs,banAnnouncement,emoji}' IS NOT NULL
+             OR guild_settings.settings #> '{logs,banAnnouncement,bannerFile}' IS NOT NULL
+           THEN jsonb_build_object(
+             'banAnnouncement',
+             COALESCE(EXCLUDED.settings #> '{logs,banAnnouncement}', '{}'::jsonb) ||
+             jsonb_strip_nulls(jsonb_build_object(
+               'emoji', guild_settings.settings #> '{logs,banAnnouncement,emoji}',
+               'bannerFile', guild_settings.settings #> '{logs,banAnnouncement,bannerFile}'
+             ))
+           )
+           ELSE '{}'::jsonb
+         END,
+         true
+       )) || CASE
+         WHEN guild_settings.settings->>'bannerColor' IS NOT NULL
+         THEN jsonb_build_object('bannerColor', guild_settings.settings->'bannerColor')
+         ELSE '{}'::jsonb
+       END,
+       updated_at = NOW()`,
     [String(guildId), JSON.stringify(settings)]
   );
 }
@@ -102,6 +151,37 @@ async function updateGuildSettingsAtomic(guildId, updater) {
   }
 }
 
+
+let notificationDedupeTableReady = null;
+
+async function claimNotificationEvent(eventKey, ttlMs = 120000) {
+  if (!notificationDedupeTableReady) {
+    notificationDedupeTableReady = pool.query(`
+      CREATE TABLE IF NOT EXISTS hr_god_notification_dedupe (
+        event_key TEXT PRIMARY KEY,
+        claimed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `).catch(error => {
+      notificationDedupeTableReady = null;
+      throw error;
+    });
+  }
+
+  await notificationDedupeTableReady;
+
+  const result = await pool.query(`
+    INSERT INTO hr_god_notification_dedupe (event_key, claimed_at)
+    VALUES ($1, NOW())
+    ON CONFLICT (event_key)
+    DO UPDATE SET claimed_at = NOW()
+    WHERE hr_god_notification_dedupe.claimed_at
+      < NOW() - ($2::bigint * INTERVAL '1 millisecond')
+    RETURNING event_key
+  `, [String(eventKey), Number(ttlMs)]);
+
+  return result.rowCount === 1;
+}
+
 async function updateGuildUserData(guildId, section, userId, updater) {
   return updateGuildSettingsAtomic(guildId, async settings => {
     settings[section] ||= {};
@@ -113,6 +193,88 @@ async function updateGuildUserData(guildId, section, userId, updater) {
     return settings;
   });
 }
+
+let analyticsTableReady = null;
+
+async function ensureAnalyticsTable() {
+  if (!analyticsTableReady) {
+    analyticsTableReady = pool.query(`
+      CREATE TABLE IF NOT EXISTS hr_god_analytics_daily (
+        guild_id TEXT NOT NULL,
+        day DATE NOT NULL,
+        messages BIGINT NOT NULL DEFAULT 0,
+        joins BIGINT NOT NULL DEFAULT 0,
+        leaves BIGINT NOT NULL DEFAULT 0,
+        member_count BIGINT,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        PRIMARY KEY (guild_id, day)
+      )
+    `).catch(error => {
+      analyticsTableReady = null;
+      throw error;
+    });
+  }
+  await analyticsTableReady;
+}
+
+async function recordGuildAnalytics(guildId, metric, amount = 1, memberCount = null) {
+  const columns = {
+    messages: "messages",
+    joins: "joins",
+    leaves: "leaves"
+  };
+  const column = columns[metric];
+  if (!column) throw new Error("Invalid analytics metric");
+
+  const safeAmount = Math.max(0, Math.floor(Number(amount) || 0));
+  if (!safeAmount && memberCount == null) return;
+
+  await ensureAnalyticsTable();
+
+  await pool.query(`
+    INSERT INTO hr_god_analytics_daily
+      (guild_id, day, ${column}, member_count, updated_at)
+    VALUES ($1, CURRENT_DATE, $2, $3, NOW())
+    ON CONFLICT (guild_id, day)
+    DO UPDATE SET
+      ${column} = hr_god_analytics_daily.${column} + EXCLUDED.${column},
+      member_count = COALESCE(EXCLUDED.member_count, hr_god_analytics_daily.member_count),
+      updated_at = NOW()
+  `, [
+    String(guildId),
+    safeAmount,
+    Number.isFinite(Number(memberCount)) && memberCount != null
+      ? Math.max(0, Math.floor(Number(memberCount)))
+      : null
+  ]);
+}
+
+async function getGuildAnalytics(guildId, days = 30) {
+  const safeDays = Math.min(90, Math.max(1, Math.floor(Number(days) || 30)));
+  await ensureAnalyticsTable();
+
+  const result = await pool.query(`
+    SELECT
+      TO_CHAR(day, 'YYYY-MM-DD') AS date,
+      messages::bigint AS messages,
+      joins::bigint AS joins,
+      leaves::bigint AS leaves,
+      member_count::bigint AS member_count
+    FROM hr_god_analytics_daily
+    WHERE guild_id = $1
+      AND day >= CURRENT_DATE - ($2::int - 1)
+    ORDER BY day ASC
+  `, [String(guildId), safeDays]);
+
+  return result.rows.map(row => ({
+    date: row.date,
+    messages: Number(row.messages) || 0,
+    joins: Number(row.joins) || 0,
+    leaves: Number(row.leaves) || 0,
+    memberCount: row.member_count == null ? null : Number(row.member_count)
+  }));
+}
+
 async function closeStorage() {
   await pool.end();
 }
@@ -124,6 +286,9 @@ module.exports = {
   saveGuildSettings,
   updateGuildSettings,
   updateGuildSettingsAtomic,
+  claimNotificationEvent,
   updateGuildUserData,
+  recordGuildAnalytics,
+  getGuildAnalytics,
   closeStorage
 };

@@ -1033,193 +1033,272 @@ body {
 }
 
 
-/* HR GOD ELITE OVERVIEW REDESIGN */
-#content:has(.hero-profile) {
-  display:flex;
-  flex-direction:column;
-  gap:22px;
+/* HR GOD PREMIUM OVERVIEW CONTROL CENTER */
+#content:has(.ov-page){
+ display:block;
 }
-
-#content:has(.hero-profile) .hero-profile {
-  min-height:190px;
-  padding:34px !important;
-  gap:28px;
-  border-radius:24px !important;
-  border:1px solid rgba(172,133,255,.48) !important;
-  background:
-    radial-gradient(ellipse at 90% 5%,#925cff55,transparent 45%),
-    linear-gradient(120deg,#211638,#171d38 65%,#10182d) !important;
-  box-shadow:0 18px 50px #0006,0 0 35px #8955e522 !important;
+#content .ov-page{
+ display:flex;
+ flex-direction:column;
+ gap:20px;
+ min-width:0;
 }
-
-#content:has(.hero-profile) .hero-avatar {
-  width:112px;
-  height:112px;
-  border-radius:30px;
-  border-width:3px;
+#content .ov-hero{
+ position:relative;
+ display:flex;
+ align-items:center;
+ gap:25px;
+ min-height:210px;
+ padding:30px;
+ overflow:hidden;
+ border:1px solid #7655b8;
+ border-radius:24px;
+ background:linear-gradient(115deg,#211638 0%,#171d38 58%,#10182d 100%);
+ box-shadow:0 18px 45px #0005,0 0 30px #8955e51c;
 }
-
-#content:has(.hero-profile) .hero-kicker {
-  font-size:13px;
-  letter-spacing:3.5px;
-  font-weight:900;
+#content .ov-hero-glow{
+ position:absolute;
+ width:280px;height:280px;
+ right:5%;top:-150px;
+ border-radius:50%;
+ background:#925cff35;
+ filter:blur(45px);
+ pointer-events:none;
 }
-
-#content:has(.hero-profile) .hero-profile-info h2 {
-  font-size:36px;
-  font-weight:900;
-  letter-spacing:.5px;
-  margin:12px 0;
+#content .ov-bot-avatar-wrap{position:relative;flex:0 0 auto;z-index:1}
+#content .ov-bot-avatar{
+ width:108px;height:108px;
+ display:block;
+ object-fit:cover;
+ border-radius:29px;
+ border:3px solid #a77aff;
+ box-shadow:0 0 25px #925cff55;
 }
-
-#content:has(.hero-profile) .hero-status {
-  font-size:12px;
-  padding:9px 15px;
-  letter-spacing:1px;
+#content .ov-avatar-placeholder{
+ display:grid;place-items:center;
+ background:#30234c;color:white;
+ font-size:30px;font-weight:900;
 }
-
-#content:has(.hero-profile) .hero-caption {
-  font-size:15px;
-  line-height:1.7;
-  margin-top:13px;
-  color:#c2bdd8;
+#content .ov-online-dot{
+ position:absolute;right:3px;bottom:4px;
+ width:18px;height:18px;
+ border:3px solid #211638;
+ border-radius:50%;
+ background:#39df9b;
 }
-
-#content:has(.hero-profile) > .section:not(.hero-profile) {
-  padding:25px !important;
-  min-height:112px;
-  display:flex;
-  align-items:center;
-  gap:22px !important;
-  border-radius:20px !important;
+#content .ov-hero-info{position:relative;z-index:1;min-width:0}
+#content .ov-eyebrow{
+ color:#c2a5ff;font-size:11px;
+ font-weight:900;letter-spacing:2.3px;
 }
-
-#content:has(.hero-profile) > .section:not(.hero-profile) img {
-  width:82px !important;
-  height:82px !important;
-  border-radius:23px !important;
-  border:2px solid #9c75e9;
-  box-shadow:0 0 20px #8554d944;
+#content .ov-hero-info h2{
+ margin:10px 0 7px;
+ color:#fff;font-size:clamp(25px,4vw,37px);
+ font-weight:950;overflow-wrap:anywhere;
 }
-
-#content:has(.hero-profile) > .section:not(.hero-profile) h2 {
-  font-size:24px;
-  font-weight:850;
-  margin:0 0 8px;
-  color:#f4edff;
+#content .ov-hero-info p{
+ margin:0 0 15px;color:#c1bfd5;
+ font-size:13px;line-height:1.6;
 }
-
-#content:has(.hero-profile) > .section:not(.hero-profile) p {
-  font-size:14px;
-  line-height:1.6;
+#content .ov-connected{
+ display:inline-flex;align-items:center;gap:8px;
+ padding:8px 12px;border:1px solid #49d99a55;
+ border-radius:30px;background:#39df9b12;
+ color:#83edbd;font-size:10px;font-weight:850;
+ letter-spacing:1px;
 }
-
-#content:has(.hero-profile) .cards {
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:20px !important;
+#content .ov-connected i,#content .ov-live i,
+#content .ov-server-badge span{
+ width:7px;height:7px;border-radius:50%;
+ background:#43e3a0;display:inline-block;
+ box-shadow:0 0 10px #43e3a0;
 }
-
-#content:has(.hero-profile) .cards .card {
-  min-height:155px;
-  padding:25px !important;
-  border-radius:21px !important;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  gap:12px;
-  background:
-    radial-gradient(ellipse at 100% 0%,#8252bb22,transparent 60%),
-    linear-gradient(145deg,#202039,#141a2d) !important;
-  border:1px solid #51416e !important;
+#content .ov-hero-mark{
+ position:relative;z-index:1;
+ margin-left:auto;text-align:center;
+ color:#ffffff18;font-size:35px;
+ line-height:.9;font-weight:950;letter-spacing:2px;
 }
-
-#content:has(.hero-profile) .cards .card small:first-child {
-  font-size:12px;
-  font-weight:850;
-  letter-spacing:1.6px;
-  color:#c0a5ff;
+#content .ov-hero-mark b{color:#c5a1ff55}
+#content .ov-server-panel{
+ display:flex;align-items:center;justify-content:space-between;
+ flex-wrap:wrap;gap:16px;padding:20px 23px;
+ border:1px solid #35405e;border-radius:19px;
+ background:linear-gradient(120deg,#19233b,#151a2d);
 }
-
-#content:has(.hero-profile) .cards .card h2 {
-  font-size:39px !important;
-  font-weight:900;
-  line-height:1.15;
-  margin:0;
-  color:#fff !important;
+#content .ov-server-left{display:flex;align-items:center;gap:16px;min-width:0}
+#content .ov-server-icon,#content .ov-server-placeholder{
+ width:65px;height:65px;flex:0 0 65px;
+ object-fit:cover;border-radius:19px;
+ border:2px solid #9870e8;
 }
-
-#content:has(.hero-profile) .cards .card small:last-child {
-  font-size:13px;
-  color:#aeb5ce;
+#content .ov-server-placeholder{
+ display:grid;place-items:center;
+ background:#30234c;color:#d8c4ff;font-size:27px;
 }
-
-#content:has(.hero-profile) > .section:last-child {
-  padding:27px !important;
-  border-radius:21px !important;
+#content .ov-server-info{min-width:0}
+#content .ov-label{
+ color:#9f8acb;font-size:10px;
+ font-weight:900;letter-spacing:1.7px;
 }
-
-#content:has(.hero-profile) > .section:last-child h2 {
-  font-size:24px;
-  font-weight:850;
-  color:#eee5ff;
+#content .ov-server-info h2{
+ margin:6px 0;color:#fff;font-size:21px;
+ font-weight:850;overflow-wrap:anywhere;
 }
-
-#content:has(.hero-profile) > .section:last-child p {
-  font-size:14px;
-  margin:10px 0 18px;
+#content .ov-server-info p{
+ margin:0;color:#929bb5;font-size:12px;
 }
-
-#content:has(.hero-profile) > .section:last-child .item {
-  font-size:14px;
-  padding:13px 15px;
-  margin-top:9px;
-  border-radius:12px;
-  background:#ffffff07;
+#content .ov-server-badge{
+ display:flex;align-items:center;gap:8px;
+ padding:9px 12px;border:1px solid #3c9f7955;
+ border-radius:30px;background:#39df9b0d;
+ color:#8ee6bd;font-size:10px;font-weight:850;
+ letter-spacing:.7px;
 }
-
-@media(max-width:700px) {
-  #content:has(.hero-profile) {gap:15px}
-  #content:has(.hero-profile) .hero-profile {
-    padding:23px !important;
-    gap:17px;
-    min-height:unset;
-  }
-  #content:has(.hero-profile) .hero-avatar {
-    width:85px;
-    height:85px;
-    border-radius:23px;
-  }
-  #content:has(.hero-profile) .hero-profile-info h2 {
-    font-size:29px;
-  }
-  #content:has(.hero-profile) .hero-kicker {
-    font-size:10px;
-    letter-spacing:2px;
-  }
-  #content:has(.hero-profile) .hero-caption {
-    font-size:13px;
-  }
-  #content:has(.hero-profile) .cards {
-    grid-template-columns:1fr;
-    gap:13px !important;
-  }
-  #content:has(.hero-profile) .cards .card {
-    min-height:125px;
-    padding:22px !important;
-  }
-  #content:has(.hero-profile) .cards .card h2 {
-    font-size:35px !important;
-  }
-  #content:has(.hero-profile) > .section:not(.hero-profile) {
-    padding:19px !important;
-    gap:15px !important;
-  }
-  #content:has(.hero-profile) > .section:not(.hero-profile) h2 {
-    font-size:19px;
-  }
+#content .ov-section-heading{
+ display:flex;align-items:flex-end;
+ justify-content:space-between;gap:12px;
 }
-
+#content .ov-section-heading h3{
+ margin:5px 0 0;color:#f3edff;
+ font-size:21px;font-weight:900;
+}
+#content .ov-live{
+ display:flex;align-items:center;gap:7px;
+ color:#7de5b4;font-size:10px;font-weight:850;
+ letter-spacing:1px;
+}
+#content .ov-stats{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:15px;
+}
+#content .ov-stat{
+ position:relative;min-width:0;
+ min-height:165px;padding:19px;
+ overflow:hidden;border:1px solid #ffffff19;
+ border-radius:19px;
+ background:linear-gradient(145deg,#1b2037,#121829);
+ box-shadow:0 12px 28px #0002;
+}
+#content .ov-stat:after{
+ content:"";position:absolute;
+ width:130px;height:130px;right:-55px;top:-65px;
+ border-radius:50%;filter:blur(2px);
+ pointer-events:none;
+}
+#content .ov-stat-purple{border-color:#9164d755}
+#content .ov-stat-purple:after{background:#945cff35}
+#content .ov-stat-blue{border-color:#557dce66}
+#content .ov-stat-blue:after{background:#4b8fff35}
+#content .ov-stat-pink{border-color:#b45dba66}
+#content .ov-stat-pink:after{background:#e05acb2b}
+#content .ov-stat-top{
+ display:flex;align-items:center;
+ justify-content:space-between;margin-bottom:17px;
+}
+#content .ov-stat-icon{
+ width:37px;height:37px;display:grid;
+ place-items:center;border-radius:12px;
+ background:#ffffff10;color:#d7c0ff;
+ font-size:20px;
+}
+#content .ov-stat-tag{
+ color:#8791ad;font-size:9px;
+ font-weight:850;letter-spacing:1px;
+}
+#content .ov-stat-name{
+ display:block;color:#b5b8ce;
+ font-size:10px;font-weight:850;
+ letter-spacing:1.3px;
+}
+#content .ov-stat strong{
+ display:block;margin:7px 0;
+ color:#fff;font-size:34px;
+ font-weight:950;line-height:1.15;
+ overflow-wrap:anywhere;
+}
+#content .ov-stat small{
+ display:block;color:#8992aa;
+ font-size:10px;line-height:1.5;
+}
+#content .ov-bottom-panel{
+ padding:22px;border:1px solid #343c5c;
+ border-radius:20px;
+ background:linear-gradient(145deg,#191e32,#121727);
+}
+#content .ov-bottom-heading{
+ display:flex;align-items:center;gap:13px;
+ margin-bottom:16px;
+}
+#content .ov-bottom-icon{
+ width:42px;height:42px;display:grid;
+ place-items:center;border-radius:13px;
+ background:#8b5cf625;color:#c6a5ff;font-size:22px;
+}
+#content .ov-bottom-heading h3{
+ margin:0 0 4px;font-size:17px;color:#f3edff;
+}
+#content .ov-bottom-heading p{
+ margin:0;color:#8f99b4;font-size:11px;
+}
+#content .ov-status-list{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:10px;
+}
+#content .ov-status-row{
+ display:flex;flex-direction:column;gap:12px;
+ padding:14px;border:1px solid #ffffff12;
+ border-radius:12px;background:#ffffff06;
+ color:#d4d9ea;font-size:11px;
+}
+#content .ov-status-row span{display:flex;align-items:center;gap:8px}
+#content .ov-status-row i{
+ color:#62e2a7;font-style:normal;font-weight:900;
+}
+#content .ov-status-row b{
+ color:#70dfaa;font-size:9px;letter-spacing:1px;
+}
+#content .ov-footer-note{
+ margin-top:17px;padding-top:13px;
+ border-top:1px solid #ffffff12;
+ color:#717d9c;font-size:9px;
+ font-weight:800;letter-spacing:1.5px;
+ text-align:center;
+}
+@media(max-width:850px){
+ #content .ov-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #content .ov-stat:last-child{grid-column:1/-1}
+}
+@media(max-width:600px){
+ #content .ov-page{gap:14px}
+ #content .ov-hero{
+  min-height:unset;padding:21px 17px;
+  gap:14px;border-radius:19px;
+ }
+ #content .ov-bot-avatar{width:75px;height:75px;border-radius:21px}
+ #content .ov-online-dot{width:15px;height:15px}
+ #content .ov-eyebrow{font-size:9px;letter-spacing:1.3px}
+ #content .ov-hero-info h2{font-size:23px}
+ #content .ov-hero-info p{font-size:11px;margin-bottom:10px}
+ #content .ov-connected{font-size:8px;padding:7px 9px}
+ #content .ov-hero-mark{display:none}
+ #content .ov-server-panel{padding:15px;border-radius:16px}
+ #content .ov-server-icon,#content .ov-server-placeholder{
+  width:53px;height:53px;flex-basis:53px;border-radius:15px
+ }
+ #content .ov-server-info h2{font-size:17px}
+ #content .ov-server-badge{font-size:8px;padding:7px 9px}
+ #content .ov-section-heading h3{font-size:18px}
+ #content .ov-live{font-size:8px}
+ #content .ov-stats{grid-template-columns:1fr;gap:11px}
+ #content .ov-stat,#content .ov-stat:last-child{
+  grid-column:auto;min-height:135px;padding:17px
+ }
+ #content .ov-stat strong{font-size:30px}
+ #content .ov-status-list{grid-template-columns:1fr}
+ #content .ov-bottom-panel{padding:17px}
+}
 
 
 /* HR GOD ELITE MODERATION DESIGN - FINAL */
@@ -1342,6 +1421,799 @@ body {
   }
 }
 
+
+
+/* HR GOD ULTRA PREMIUM SIDEBAR V3 */
+
+.side-menu .nav-title {
+  font-size: 13px !important;
+  font-weight: 900 !important;
+  letter-spacing: 2px !important;
+  margin: 27px 10px 13px !important;
+  padding: 3px 0 3px 13px !important;
+  border-left: 3px solid #a477ff !important;
+  color: #c2afff !important;
+}
+
+.side-menu .nav {
+  display: flex !important;
+  align-items: center !important;
+  min-height: 50px !important;
+  padding: 13px 15px !important;
+  margin: 5px 0 !important;
+  border-radius: 13px !important;
+  font-size: 15.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+  letter-spacing: .15px !important;
+}
+
+.side-menu .nav:hover {
+  background: linear-gradient(100deg,#39275f,#202b4b) !important;
+  border-color: #7955bd !important;
+  color: #fff !important;
+}
+
+.side-menu .nav.active {
+  background: linear-gradient(105deg,#7044c9,#303c70) !important;
+  border-color: #a17aff !important;
+  color: #fff !important;
+  box-shadow: inset 4px 0 #c09aff, 0 5px 18px #7952d533 !important;
+}
+
+.side-menu .nav.logout {
+  margin-top: 22px !important;
+}
+
+@media (max-width:700px) {
+  .sidebar .side-menu {
+    width: min(390px, 88vw) !important;
+    left: 0 !important;
+    right: auto !important;
+    padding: 27px 18px !important;
+    border-radius: 0 22px 22px 0 !important;
+    background: linear-gradient(180deg,#151c34,#101528 60%,#151126) !important;
+    border: 1px solid #514078 !important;
+    box-shadow: 15px 0 50px #000c !important;
+  }
+
+  .side-menu .nav-title {
+    font-size: 13.5px !important;
+    margin: 25px 9px 14px !important;
+    letter-spacing: 2.2px !important;
+  }
+
+  .side-menu .nav {
+    min-height: 56px !important;
+    padding: 15px 16px !important;
+    margin: 6px 0 !important;
+    font-size: 18px !important;
+    font-weight: 700 !important;
+    border-radius: 14px !important;
+  }
+
+  .side-menu .nav:active {
+    background: #493477 !important;
+  }
+
+  .sidebar .server {
+    padding: 15px !important;
+  }
+
+  .sidebar #serverSelect {
+    min-height: 48px !important;
+    font-size: 14px !important;
+  }
+
+  .sidebar .side-menu::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  .sidebar .side-menu::-webkit-scrollbar-thumb {
+    background: #8059c5;
+    border-radius: 10px;
+  }
+}
+
+
+
+/* HR GOD PREMIUM INTERACTION FEEDBACK */
+button, .nav, input, select, textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+button, .nav {
+  transition: transform .12s ease, filter .15s ease,
+              box-shadow .15s ease !important;
+}
+button:active, .nav:active {
+  transform: scale(.97) !important;
+  filter: brightness(1.2);
+}
+input:focus, textarea:focus, select:focus {
+  transition: box-shadow .18s ease, border-color .18s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  button, .nav, input, select, textarea {
+    transition: none !important;
+  }
+}
+
+
+/* HR GOD - INDIVIDUAL GLOBAL SETTING PICKER */
+.gs-search{
+ width:100%;box-sizing:border-box;padding:13px 15px;margin:8px 0 12px;
+ border:1px solid rgba(166,125,255,.3);border-radius:12px;
+ background:#100f19;color:#fff;font-size:13px;outline:none;
+}
+.gs-search:focus{border-color:#a879ff;box-shadow:0 0 0 3px rgba(151,100,255,.12)}
+.gs-picker{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+ max-height:260px;overflow-y:auto;padding:5px;
+ border:1px solid rgba(163,125,230,.16);border-radius:13px;
+ background:rgba(8,7,15,.55);
+}
+.gs-pick{
+ display:flex;align-items:center;gap:9px;min-width:0;
+ padding:11px 10px;border:1px solid rgba(255,255,255,.08);
+ border-radius:10px;background:rgba(255,255,255,.035);
+ color:#dcd4ed;font-size:12px;cursor:pointer;
+ transition:.18s ease;
+}
+.gs-pick:hover{border-color:#9870e8;background:rgba(137,91,220,.13)}
+.gs-pick:has(input:checked){
+ border-color:#a477ff;background:linear-gradient(110deg,rgba(117,69,212,.35),rgba(160,92,255,.17));
+ color:#fff;box-shadow:inset 0 0 0 1px rgba(170,125,255,.12);
+}
+.gs-pick input{width:17px;height:17px;flex:0 0 17px;accent-color:#9b6aff}
+.gs-pick span{overflow-wrap:anywhere;line-height:1.4}
+@media(max-width:480px){.gs-picker{grid-template-columns:1fr;max-height:300px}}
+
+/* ===== HR GOD GLOBAL SETTINGS PREMIUM REDESIGN ===== */
+.gs-page {
+  max-width: 1120px;
+  gap: 22px;
+  padding-bottom: 24px;
+}
+.gs-page .gs-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 25px !important;
+  border: 1px solid rgba(160,115,255,.32) !important;
+  border-radius: 22px !important;
+  background:
+    radial-gradient(ellipse at 90% 0%,rgba(139,92,246,.23),transparent 48%),
+    linear-gradient(135deg,#201a35,#11121f 75%) !important;
+  box-shadow: 0 12px 35px rgba(0,0,0,.2);
+}
+.gs-page .gs-hero h2 {
+  font-size: clamp(21px,4vw,29px);
+  font-weight: 850;
+  letter-spacing: -.5px;
+  color: #f1eaff;
+}
+.gs-page .gs-hero p {
+  line-height: 1.65;
+}
+.gs-page .gs-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 18px;
+  align-items: start;
+}
+.gs-page .gs-card {
+  padding: 21px !important;
+  border: 1px solid rgba(157,125,220,.2) !important;
+  border-radius: 20px !important;
+  background:
+    radial-gradient(circle at 100% 0%,rgba(124,83,190,.09),transparent 42%),
+    linear-gradient(145deg,#1b1a29,#12121d) !important;
+  box-shadow: 0 10px 28px rgba(0,0,0,.17);
+}
+.gs-page .gs-card h3 {
+  margin-bottom: 17px;
+  padding-bottom: 14px;
+  color: #eee5ff;
+  font-size: 17px;
+  font-weight: 850;
+  letter-spacing: -.2px;
+  border-bottom: 1px solid rgba(255,255,255,.09);
+}
+.gs-page .gs-field {
+  margin: 17px 0 20px;
+}
+.gs-page .gs-label {
+  margin-bottom: 10px;
+  color: #e7ddf8;
+  font-size: 13px;
+  font-weight: 800;
+}
+.gs-page .gs-search {
+  min-height: 45px;
+  padding: 11px 14px;
+  border: 1px solid rgba(151,119,220,.28);
+  border-radius: 12px;
+  background: #0d1020;
+  color: #f5efff;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.gs-page .gs-search:focus {
+  border-color: #a77aff;
+  box-shadow: 0 0 0 3px rgba(151,100,255,.13);
+}
+.gs-page .gs-picker {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 8px;
+  max-height: 265px;
+  margin-top: 10px;
+  padding: 9px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid rgba(151,119,220,.15);
+  border-radius: 15px;
+  background: rgba(7,8,17,.55);
+  scrollbar-width: thin;
+  scrollbar-color: #7254a9 transparent;
+}
+.gs-page .gs-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 48px;
+  margin: 0;
+  padding: 9px 11px;
+  border: 1px solid rgba(130,145,190,.16);
+  border-radius: 11px;
+  background: rgba(28,37,59,.58);
+  color: #e9e8f5;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .18s,border-color .18s;
+}
+.gs-page .gs-pick:hover {
+  border-color: rgba(165,125,255,.65);
+  background: rgba(116,78,180,.17);
+}
+.gs-page .gs-pick:has(input:checked) {
+  border-color: #9870e8;
+  background: linear-gradient(110deg,rgba(121,83,190,.27),rgba(75,67,125,.18));
+  color: #fff;
+}
+.gs-page .gs-pick input {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  margin: 0;
+  accent-color: #a77aff;
+}
+.gs-page .gs-pick span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+.gs-page .gs-help {
+  margin: 9px 2px 0;
+  color: #aaa4bd;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.gs-page .gs-option {
+  padding: 13px 14px !important;
+  border: 1px solid rgba(151,119,220,.18) !important;
+  border-radius: 12px !important;
+  background: rgba(255,255,255,.035) !important;
+  color: #e9e3f5 !important;
+  font-size: 12px !important;
+}
+.gs-page .gs-option input {
+  accent-color: #a77aff;
+}
+.gs-page .gs-single {
+  min-height: 46px;
+  border: 1px solid rgba(151,119,220,.28) !important;
+  border-radius: 12px !important;
+  background: #0d1020 !important;
+}
+.gs-page #gsGlobalSave {
+  width: 100%;
+  min-height: 49px;
+  margin-top: 12px;
+  border: 1px solid rgba(196,164,255,.35);
+  border-radius: 13px;
+  background: linear-gradient(110deg,#7042c5,#9563e8);
+  color: white;
+  font-weight: 900;
+  letter-spacing: .5px;
+  box-shadow: 0 7px 20px rgba(112,66,197,.22);
+  transition: transform .18s,filter .18s;
+}
+.gs-page #gsGlobalSave:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+.gs-page #gsGlobalSave:disabled {
+  opacity: .65;
+  transform: none;
+}
+.gs-page #gsGlobalStatus {
+  min-height: 18px;
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+.gs-page .gs-note {
+  padding: 15px 18px !important;
+  border: 1px solid rgba(151,119,220,.17) !important;
+  border-radius: 14px !important;
+  background: rgba(255,255,255,.025) !important;
+}
+@media(max-width:760px) {
+  .gs-page { gap: 15px; }
+  .gs-page .gs-grid { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  .gs-page .gs-hero { padding: 19px !important; }
+  .gs-page .gs-card { padding: 17px !important; }
+}
+@media(max-width:420px) {
+  .gs-page .gs-picker {
+    grid-template-columns: minmax(0,1fr);
+    max-height: 235px;
+  }
+  .gs-page .gs-pick { min-height: 45px; }
+}
+/* ===== END HR GOD GLOBAL SETTINGS PREMIUM REDESIGN ===== */
+
+
+/* ===== HR GOD BUTTON CHIP SELECT SYSTEM ===== */
+#content .gs-page .gs-picker-tools{
+  display:flex!important;
+  flex-wrap:wrap;
+  gap:9px;
+  margin:10px 0 11px;
+}
+#content .gs-page .gs-pick-action{
+  width:auto!important;
+  min-height:36px;
+  margin:0!important;
+  padding:8px 15px!important;
+  border:1px solid rgba(165,125,255,.32)!important;
+  border-radius:999px!important;
+  background:linear-gradient(135deg,#242039,#171629)!important;
+  color:#e9dcff!important;
+  font-size:12px!important;
+  font-weight:800!important;
+}
+#content .gs-page .gs-pick-action:first-child{
+  background:linear-gradient(110deg,#7042c5,#8956dc)!important;
+  color:#fff!important;
+}
+#content .gs-page .gs-picker{
+  display:flex!important;
+  flex-wrap:wrap;
+  align-content:flex-start;
+  gap:10px;
+  max-height:260px;
+  padding:12px;
+  border:1px solid rgba(151,119,220,.2);
+  border-radius:16px;
+  background:rgba(7,8,17,.62);
+  overflow-y:auto;
+}
+#content .gs-page .gs-card .gs-pick{
+  position:relative;
+  display:inline-flex!important;
+  flex:0 1 auto;
+  align-items:center;
+  justify-content:center;
+  width:auto!important;
+  max-width:100%;
+  min-height:39px;
+  margin:0!important;
+  padding:9px 15px!important;
+  border:1px solid rgba(145,130,190,.25)!important;
+  border-radius:999px!important;
+  background:linear-gradient(145deg,#20243a,#171a2b)!important;
+  color:#dcd9ed!important;
+  font-size:12px!important;
+  font-weight:750!important;
+  line-height:1.35;
+  cursor:pointer;
+  transition:all .18s ease;
+}
+#content .gs-page .gs-card .gs-pick:hover{
+  border-color:#a77aff!important;
+  background:rgba(125,82,200,.22)!important;
+  transform:translateY(-1px);
+}
+#content .gs-page .gs-card .gs-pick:has(input:checked){
+  border-color:#b18aff!important;
+  background:linear-gradient(110deg,#7042c5,#9560e8)!important;
+  color:#fff!important;
+  box-shadow:0 4px 15px rgba(112,66,197,.25);
+}
+#content .gs-page .gs-card .gs-pick:has(input:checked) span:before{
+  content:"✓ ";
+  font-weight:900;
+}
+#content .gs-page .gs-card .gs-pick input[type="checkbox"]{
+  position:absolute!important;
+  width:1px!important;
+  height:1px!important;
+  min-width:1px!important;
+  min-height:1px!important;
+  padding:0!important;
+  margin:0!important;
+  opacity:0!important;
+  pointer-events:none!important;
+}
+#content .gs-page .gs-card .gs-pick span{
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+@media(max-width:480px){
+  #content .gs-page .gs-picker{gap:8px;padding:10px}
+  #content .gs-page .gs-card .gs-pick{min-height:37px;padding:8px 12px!important}
+}
+/* ===== END HR GOD BUTTON CHIP SELECT SYSTEM ===== */
+
+
+/* ===== HR GOD SHOW ALL CHANNELS AND ROLES ===== */
+#content .gs-page .gs-picker {
+  max-height: none !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+\n
+/* ===== HR GOD COLLAPSIBLE SELECTORS ===== */
+#content .gs-page .gs-picker-toggle{
+ display:flex!important;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ width:100%!important;
+ min-height:52px;
+ margin:10px 0!important;
+ padding:12px 15px!important;
+ border:1px solid rgba(160,120,240,.35)!important;
+ border-radius:14px!important;
+ background:linear-gradient(120deg,#211b36,#151727)!important;
+ color:#f1eaff!important;
+ font-weight:800!important;
+ text-align:left;
+}
+#content .gs-page .gs-picker-toggle.is-open{
+ border-color:#a77aff!important;
+ background:linear-gradient(120deg,#38265c,#1b1930)!important;
+}
+#content .gs-page .gs-toggle-count{
+ margin-left:auto;
+ color:#c8adff;
+ font-size:12px;
+ white-space:nowrap;
+}
+#content .gs-page .gs-toggle-arrow{
+ font-size:20px;
+ transition:transform .2s;
+}
+#content .gs-page .gs-picker-toggle.is-open .gs-toggle-arrow{
+ transform:rotate(180deg);
+}
+#content .gs-page .gs-picker-panel[hidden]{
+ display:none!important;
+}
+#content .gs-page .gs-picker-panel{
+ padding:12px;
+ margin:8px 0 12px;
+ border:1px solid rgba(160,120,240,.2);
+ border-radius:15px;
+ background:rgba(9,10,22,.65);
+}
+#content .gs-page .gs-picker-panel .gs-search{
+ margin-top:0!important;
+}
+#content .gs-page .gs-picker-panel .gs-picker{
+ max-height:260px!important;
+ overflow-y:auto!important;
+}
+#content .gs-page .gs-picker-done{
+ width:100%!important;
+ min-height:42px;
+ margin:12px 0 0!important;
+ border:0!important;
+ border-radius:11px!important;
+ background:linear-gradient(110deg,#7042c5,#9560e8)!important;
+ color:white!important;
+ font-weight:850!important;
+}
+\n
+/* ===== HR GOD PREMIUM LOGOUT DESIGN ===== */
+.side-menu .nav.logout {
+ display:flex!important;
+ align-items:center!important;
+ justify-content:flex-start!important;
+ gap:13px!important;
+ width:100%!important;
+ min-height:54px!important;
+ margin-top:25px!important;
+ padding:11px 15px!important;
+ border:1px solid rgba(255,85,110,.35)!important;
+ border-radius:14px!important;
+ background:linear-gradient(110deg,rgba(105,27,49,.42),rgba(43,20,39,.85))!important;
+ color:#ff9baa!important;
+ font-size:13px!important;
+ font-weight:900!important;
+ letter-spacing:1.5px!important;
+ box-shadow:0 5px 18px rgba(255,55,90,.08),inset 0 1px rgba(255,255,255,.04)!important;
+ transition:all .22s ease!important;
+}
+.side-menu .nav.logout .logout-icon {
+ display:grid;
+ place-items:center;
+ width:31px;
+ height:31px;
+ border:1px solid rgba(255,115,135,.3);
+ border-radius:10px;
+ background:rgba(255,75,105,.13);
+ color:#ff8195;
+ font-size:22px;
+}
+.side-menu .nav.logout .logout-label {
+ flex:1;
+ text-align:left;
+}
+.side-menu .nav.logout .logout-arrow {
+ font-size:19px;
+ opacity:.7;
+ transition:transform .22s ease;
+}
+.side-menu .nav.logout:hover {
+ transform:translateY(-2px)!important;
+ border-color:rgba(255,100,125,.7)!important;
+ background:linear-gradient(110deg,#69243f,#351a35)!important;
+ color:#fff!important;
+ box-shadow:0 7px 22px rgba(255,55,90,.18)!important;
+}
+.side-menu .nav.logout:hover .logout-arrow {
+ transform:translateX(4px);
+ opacity:1;
+}
+.side-menu .nav.logout:active {
+ transform:scale(.98)!important;
+}
+
+
+/* ===== HR GOD LOGOUT CONFIRMATION MODAL ===== */
+#hrGodLogoutModal{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:99999;
+ align-items:center;
+ justify-content:center;
+ padding:20px;
+ background:rgba(3,5,15,.78);
+ backdrop-filter:blur(9px);
+}
+#hrGodLogoutModal.is-open{display:flex}
+#hrGodLogoutModal .logout-dialog{
+ width:min(390px,100%);
+ padding:27px 23px 22px;
+ border:1px solid rgba(166,125,255,.38);
+ border-radius:22px;
+ background:linear-gradient(145deg,#20203a,#111426 75%,#21162f);
+ box-shadow:0 22px 75px rgba(0,0,0,.55),0 0 35px rgba(135,83,220,.13);
+ text-align:center;
+ animation:hrLogoutPop .2s ease-out;
+}
+@keyframes hrLogoutPop{
+ from{opacity:0;transform:translateY(12px) scale(.97)}
+ to{opacity:1;transform:translateY(0) scale(1)}
+}
+#hrGodLogoutModal .logout-symbol{
+ display:grid;
+ place-items:center;
+ width:61px;
+ height:61px;
+ margin:0 auto 16px;
+ border:1px solid rgba(255,105,130,.35);
+ border-radius:19px;
+ background:rgba(255,75,105,.12);
+ color:#ff8298;
+ font-size:32px;
+}
+#hrGodLogoutModal h2{
+ margin:0 0 10px;
+ color:#fff;
+ font-size:21px;
+ font-weight:900;
+ letter-spacing:1px;
+}
+#hrGodLogoutModal p{
+ margin:0 0 23px;
+ color:#aeb5d0;
+ font-size:13px;
+ line-height:1.6;
+}
+#hrGodLogoutModal .logout-actions{
+ display:flex;
+ gap:10px;
+}
+#hrGodLogoutModal .logout-actions button{
+ flex:1;
+ min-height:45px;
+ border-radius:12px;
+ font-weight:850;
+ cursor:pointer;
+}
+#hrGodLogoutModal .logout-cancel{
+ border:1px solid #454761;
+ background:#252940;
+ color:#dce0f4;
+}
+#hrGodLogoutModal .logout-confirm{
+ border:1px solid #a33c5b;
+ background:linear-gradient(110deg,#a52e50,#e04c69);
+ color:white;
+ box-shadow:0 5px 16px rgba(220,55,90,.2);
+}
+#hrGodLogoutModal button:active{transform:scale(.97)}
+@media(max-width:420px){
+ #hrGodLogoutModal .logout-dialog{padding:24px 17px 18px}
+}
+
+
+/* ===== HR GOD PREMIUM SIDEBAR V2 ===== */
+.side-menu{
+ padding:15px 11px 20px!important;
+ border-top:1px solid rgba(170,130,255,.14)!important;
+}
+
+/* Section headings */
+.side-menu .nav-title{
+ display:flex!important;
+ align-items:center;
+ gap:10px;
+ margin:24px 8px 11px!important;
+ padding:0 5px 9px 10px!important;
+ border-left:3px solid #a477ff!important;
+ border-bottom:1px solid rgba(157,119,235,.17);
+ color:#bca9e8!important;
+ font-size:10px!important;
+ font-weight:900!important;
+ letter-spacing:2px!important;
+ line-height:1.5!important;
+ text-transform:uppercase;
+}
+.side-menu .nav-title:first-child{
+ margin-top:5px!important;
+}
+.side-menu .nav-title::after{
+ content:"";
+ flex:1;
+ height:1px;
+ background:linear-gradient(90deg,rgba(164,119,255,.3),transparent);
+}
+
+/* All navigation buttons */
+.side-menu .nav:not(.logout){
+ display:flex!important;
+ align-items:center!important;
+ gap:10px!important;
+ width:100%!important;
+ min-height:45px!important;
+ margin:4px 0!important;
+ padding:10px 13px!important;
+ border:1px solid transparent!important;
+ border-radius:12px!important;
+ background:linear-gradient(110deg,rgba(255,255,255,.018),rgba(255,255,255,.006))!important;
+ color:#c1bfd2!important;
+ font-size:12.5px!important;
+ font-weight:700!important;
+ letter-spacing:.2px!important;
+ text-align:left!important;
+ line-height:1.5!important;
+ transition:all .2s ease!important;
+}
+
+/* Hover effect */
+.side-menu .nav:not(.logout):hover{
+ transform:translateX(4px)!important;
+ border-color:rgba(165,124,255,.3)!important;
+ background:linear-gradient(100deg,rgba(127,82,211,.2),rgba(85,65,140,.08))!important;
+ color:#fff!important;
+ box-shadow:0 4px 15px rgba(100,65,180,.1)!important;
+}
+
+/* Active navigation */
+.side-menu .nav:not(.logout).active{
+ transform:none!important;
+ border-color:rgba(174,137,255,.4)!important;
+ background:linear-gradient(105deg,#39265f,#211d39 75%,#19182c)!important;
+ color:#fff!important;
+ font-weight:850!important;
+ box-shadow:inset 3px 0 #b58cff,0 5px 18px rgba(90,55,160,.15)!important;
+}
+
+/* Overview special highlight */
+.side-menu .nav[data-page="Overview"]:not(.logout){
+ min-height:49px!important;
+ margin-bottom:13px!important;
+ background:linear-gradient(105deg,rgba(124,77,218,.18),rgba(48,38,78,.25))!important;
+ border-color:rgba(160,120,245,.22)!important;
+}
+
+/* Keep active Overview appearance */
+.side-menu .nav[data-page="Overview"].active{
+ background:linear-gradient(105deg,#6541a5,#292044)!important;
+ border-color:#a77aff!important;
+}
+
+/* Premium menu typography */
+.side-menu .nav:not(.logout):focus-visible{
+ outline:2px solid #a77aff!important;
+ outline-offset:2px;
+}
+
+/* Mobile spacing */
+@media(max-width:700px){
+ .side-menu{
+  padding:13px 9px 18px!important;
+ }
+ .side-menu .nav:not(.logout){
+  min-height:46px!important;
+  font-size:13px!important;
+ }
+ .side-menu .nav-title{
+  margin-top:21px!important;
+ }
+}
+
+
+/* ===== HR GOD SIDEBAR BIG TEXT V1 ===== */
+.side-menu .nav:not(.logout){
+ font-size:15px!important;
+ font-weight:750!important;
+ min-height:50px!important;
+ padding:12px 14px!important;
+ gap:12px!important;
+ letter-spacing:.2px!important;
+}
+.side-menu .nav-title{
+ font-size:12px!important;
+ font-weight:900!important;
+ letter-spacing:2px!important;
+ padding-bottom:11px!important;
+}
+.side-menu .nav[data-page="Overview"]:not(.logout){
+ min-height:53px!important;
+}
+@media(max-width:700px){
+ .side-menu .nav:not(.logout){
+  font-size:15px!important;
+  min-height:51px!important;
+ }
+ .side-menu .nav-title{
+  font-size:12px!important;
+ }
+}
+
+/* ===== HR GOD SIDEBAR BIG CAPITAL TEXT ===== */
+
+/* ===== HR GOD SIDEBAR BIG CAPITAL TEXT ===== */
+.side-menu .nav:not(.logout) {
+ font-size:16px!important;
+ font-weight:850!important;
+ min-height:52px!important;
+ padding:13px 14px!important;
+ letter-spacing:.35px!important;
+}
+.side-menu .nav-title {
+ font-size:13px!important;
+ font-weight:950!important;
+ letter-spacing:2px!important;
+}
+
 </style>
 </head>
 <body>
@@ -1378,34 +2250,39 @@ body {
   <div class="server">
    <small class="muted">SELECT SERVER</small>
    <select id="serverSelect">
-    <option value="">Loading servers...</option>
+
    </select>
   </div>
 
   <div class="side-menu" id="sideMenu">
    <div class="nav-title">MAIN MENU</div>
-   <button class="nav active" data-page="Overview">⌂ Overview</button>
+   <button class="nav active" data-page="Overview">⌂ OVERVIEW</button>
    <div class="nav-title">BOT MANAGEMENT</div>
-   <button class="nav" data-page="Welcome">✦ Welcome & Leave</button>
-   <button class="nav" data-page="Moderation">🛡 Moderation</button>
-   <button class="nav" data-page="AutoMod">⚙ AutoMod</button>
-   <button class="nav" data-page="Bad Words Blocker">🚫 Bad Words Blocker</button>
-   <button class="nav" data-page="Premium Moderation">👑 Premium Moderation</button>
-   <button class="nav" data-page="Reaction Roles">◎ Reaction Roles</button>
-   <button class="nav" data-page="Announcements">✉ Announcements</button>
-   <button class="nav" data-page="Logs">▤ Logs</button>
-   <button class="nav" data-page="Tickets">🎫 Tickets</button>
-   <button class="nav" data-page="Giveaways">🎁 Giveaways</button>
-   <button class="nav" data-page="Leveling">⭐ Leveling</button>
-   <button class="nav" data-page="Economy">🪙 Economy</button>
-   <button class="nav" data-page="Suggestions">💡 Suggestions</button>
-   <button class="nav" data-page="Server Stats">📊 Server Stats</button>
-   <button class="nav" data-page="Custom Commands">⌨ Custom Commands</button>
-   <button class="nav" data-page="Autoroles">👥 Autoroles</button>
+   <button class="nav" data-page="Welcome">✦ WELCOME & LEAVE</button>
+   <button class="nav" data-page="Moderation">🛡 MODERATION</button>
+   <button class="nav" data-page="AutoMod">⚙ AUTOMOD</button>
+   <button class="nav" data-page="Bad Words Blocker">🚫 BAD WORDS BLOCKER</button>
+   <button class="nav" data-page="Premium Moderation">👑 PREMIUM MODERATION</button>
+   <button class="nav" data-page="Reaction Roles">◎ REACTION ROLES</button>
+   <button class="nav" data-page="Announcements">✉ ANNOUNCEMENTS</button>
+   <button class="nav" data-page="Logs">▤ LOGS</button>
+   <button class="nav" data-page="Tickets">🎫 TICKETS</button>
+   <button class="nav" data-page="Giveaways">🎁 GIVEAWAYS</button>
+   <button class="nav" data-page="Leveling">⭐ LEVELING</button>
+   <button class="nav" data-page="Economy">🪙 ECONOMY</button>
+   <button class="nav" data-page="Suggestions">💡 SUGGESTIONS</button>
+   <button class="nav" data-page="Server Stats">📊 SERVER STATS</button>
+   <button class="nav" data-page="Custom Commands">⌨ CUSTOM COMMANDS</button>
+   <button class="nav" data-page="Autoroles">👥 AUTOROLES</button>
    <div class="nav-title">CONFIGURATION</div>
-   <button class="nav" data-page="Settings">⚙ General Settings</button>
-   <button class="nav" data-page="Premium">👑 Premium</button>
-   <button class="nav logout" onclick="logout()">↪ Logout</button>
+   <button class="nav" data-page="General Settings">⚙ GENERAL SETTINGS</button>
+   <button class="nav" data-page="Settings">🌐 GLOBAL SETTINGS</button>
+   <button class="nav" data-page="Premium">👑 PREMIUM</button>
+   <button class="nav logout" type="button" onclick="openLogoutConfirm()">
+    <span class="logout-icon" aria-hidden="true">⏻</span>
+    <span class="logout-label">LOGOUT</span>
+    <span class="logout-arrow" aria-hidden="true">→</span>
+   </button>
   </div>
  </aside>
 
@@ -1487,7 +2364,25 @@ document.getElementById('serverSelect').addEventListener('change',e=>{
  showPage(document.getElementById('pageTitle').textContent);
 });
 
-function showPage(page){
+async function showPage(page){
+ const selectedForPremium=document.getElementById('serverSelect');
+ const premiumNav=document.querySelector('.side-menu .nav[data-page="Premium Moderation"]');
+ const selectedGuildId=selectedForPremium?.value;
+ if(premiumNav){
+  try{
+   const navResponse=await fetch('/api/premium?guildId='+encodeURIComponent(selectedGuildId||''));
+   const navData=await navResponse.json();
+   premiumNav.style.display=navResponse.ok && navData.active===true ? '' : 'none';
+  }catch(e){ premiumNav.style.display='none'; }
+ }
+ if(page==='Premium Moderation'){
+  try{
+   const gateResponse=await fetch('/api/premium?guildId='+encodeURIComponent(selectedGuildId||''));
+   const gateData=await gateResponse.json();
+   if(!gateResponse.ok || gateData.active!==true) page='Premium';
+  }catch(e){ page='Premium'; }
+ }
+
  document.getElementById('pageTitle').textContent=page;
  document.querySelectorAll('.nav[data-page]').forEach(b=>{
   b.classList.toggle('active',b.dataset.page===page);
@@ -1527,6 +2422,8 @@ function showPage(page){
   renderSuggestions();
  }else if(page==='Server Stats'){
   renderServerStats();
+ }else if(page==='General Settings'){
+  renderGeneralSettings();
  }else if(page==='Settings'){
   renderGlobalSettings();
  }else if(page==='Autoroles'){
@@ -1545,6 +2442,7 @@ function showPage(page){
    </div>`;
  }
 }
+
 
 
 
@@ -2130,6 +3028,9 @@ async function renderLogs(){
    <div class="section" style="margin-top:14px">
     <h3>👑 Custom Ban Announcement</h3>
     <p class="muted">Customize the banner and announcement shown when a member is banned.</p>
+    <label><b>Ban Emoji</b></label>
+    <input id="banEmoji" maxlength="100" value="${escapeHTML(data.banAnnouncement?.emoji || '⛔')}" placeholder="⛔ or <:name:id>">
+    <p class="muted">Available for all servers, including Free servers.</p>
 
     ${premiumActive ? `
     <p class="muted">Premium custom Ban Announcement, banner and channel settings.</p>
@@ -2141,8 +3042,8 @@ async function renderLogs(){
     </select>
 
     <label><b>Custom Ban Banner</b></label>
-    <p class="muted">PNG, JPG or WEBP · Max 2 MB.</p>
-    <input id="banBannerFileInput" type="file" accept="image/png,image/jpeg,image/webp"
+    <p class="muted">PNG, JPG, WEBP or animated GIF · Max 8 MB.</p>
+    <input id="banBannerFileInput" type="file" accept=".gif,.png,.jpg,.jpeg,.webp,application/octet-stream"
      style="display:block;width:100%;max-width:600px;margin:8px 0 12px;padding:10px">
 
     <div id="banBannerPreview" style="margin:10px 0;${data.banAnnouncement?.bannerFile || data.banAnnouncement?.bannerUrl ? 'display:block' : 'display:none'}">
@@ -2187,10 +3088,10 @@ if(premiumActive){
  banUploadButton.addEventListener('click',async()=>{
   const file=banFileInput.files[0];
   if(!file){banStatus.textContent='Please select an image first.';return;}
-  if(!['image/png','image/jpeg','image/webp'].includes(file.type)){
-   banStatus.textContent='Choose PNG, JPG or WEBP.';return;
+  if(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)){
+   banStatus.textContent='Choose PNG, JPG, WEBP or GIF.';return;
   }
-  if(file.size>2*1024*1024){banStatus.textContent='Image must be under 2 MB.';return;}
+  if(file.size>8 * 1024 * 1024){banStatus.textContent='Image must be under 8 MB.';return;}
 
   banUploadButton.disabled=true;
   banUploadButton.textContent='UPLOADING...';
@@ -2226,12 +3127,15 @@ const saveButton=document.getElementById('saveLogs');
 
   saveButton.addEventListener('click',async()=>{
    const channelId=document.getElementById('logsChannel').value;
-   const banAnnouncement=premiumActive ? {
-    bannerUrl:'',
-    channelId:document.getElementById('banAnnouncementChannel').value,
-    title:document.getElementById('banTitle').value.trim(),
-    message:document.getElementById('banMessage').value.trim()
-   } : {};
+   const banAnnouncement={
+    emoji:document.getElementById('banEmoji').value.trim(),
+    ...(premiumActive ? {
+     bannerUrl:'',
+     channelId:document.getElementById('banAnnouncementChannel').value,
+     title:document.getElementById('banTitle').value.trim(),
+     message:document.getElementById('banMessage').value.trim()
+    } : {})
+   };
    const events={};
    document.querySelectorAll('.log-event').forEach(input=>{
     events[input.dataset.event]=input.checked;
@@ -2338,7 +3242,39 @@ async function renderTickets(){
    </div>
   `;
 
-  const saveButton=document.getElementById('saveTickets');
+  // Advanced Ticket PRO reports
+try {
+  const reportResponse = await fetch('/api/tickets/reports?guildId=' + encodeURIComponent(guildId));
+  const report = await reportResponse.json();
+  if (reportResponse.ok) {
+    const staffRows = (report.staff || []).map(item =>
+      `<p class="muted"><strong><@${escapeHTML(item.userId)}></strong> — ${item.count} claimed & closed</p>`
+    ).join('') || '<p class="muted">No claimed tickets recorded yet.</p>';
+
+    const ratingRows = (report.distribution || []).map(item =>
+      `<span style="display:inline-block;margin:4px 8px 4px 0">${item.stars}⭐: ${item.count}</span>`
+    ).join('');
+
+    content.insertAdjacentHTML('beforeend', `
+      <div class="section" style="margin-top:14px">
+        <h3>📊 Advanced Ticket PRO Reports</h3>
+        <div style="display:flex;gap:18px;flex-wrap:wrap;margin:12px 0">
+          <div><strong>${Number(report.totalClosed) || 0}</strong><p class="muted">Closed tickets</p></div>
+          <div><strong>${report.averageRating === null ? '—' : Number(report.averageRating).toFixed(1) + ' / 5 ⭐'}</strong><p class="muted">Average rating</p></div>
+          <div><strong>${Number(report.ratedCount) || 0}</strong><p class="muted">Ratings received</p></div>
+        </div>
+        <h4>Rating breakdown</h4>
+        <p>${ratingRows || 'No ratings received yet.'}</p>
+        <h4>Staff activity</h4>
+        ${staffRows}
+      </div>
+    `);
+  }
+} catch (reportError) {
+  console.warn('Ticket reports unavailable:', reportError.message);
+}
+
+const saveButton=document.getElementById('saveTickets');
   const publishButton=document.getElementById('publishTickets');
   const status=document.getElementById('ticketsStatus');
 
@@ -2424,15 +3360,33 @@ async function renderLeveling(){
   content.innerHTML=`
    <div class="section"><h2>⭐ Leveling System</h2><label><input id="lvEnabled" type="checkbox" ${data.enabled?'checked':''}> Enable Leveling</label></div>
    <div class="section"><h2>XP Settings</h2><label>Minimum XP</label><input id="lvMin" type="number" min="1" max="100" value="${data.xpMin}"><label>Maximum XP</label><input id="lvMax" type="number" min="1" max="100" value="${data.xpMax}"><label>Cooldown (seconds)</label><input id="lvCool" type="number" min="5" max="3600" value="${data.cooldown}"></div>
+   <div class="section"><h2>👑 PREMIUM XP BOOST</h2>
+   ${data.premiumActive ? `<label>XP Multiplier</label><select id="lvPremiumMultiplier">
+   <option value="1" ${data.premiumXpMultiplier===1?'selected':''}>1x — Normal</option>
+   <option value="1.5" ${data.premiumXpMultiplier===1.5?'selected':''}>1.5x — Boost</option>
+   <option value="2" ${data.premiumXpMultiplier===2?'selected':''}>2x — Double XP</option>
+   <option value="3" ${data.premiumXpMultiplier===3?'selected':''}>3x — Triple XP</option>
+   </select><p class="muted">Premium servers earn multiplied message XP.</p>` : `<p class="muted">🔒 Active Premium required to unlock XP Boost.</p>`}
+   </div>
    <div class="section"><h2>🎙️ Voice XP</h2><label><input id="lvVoiceEnabled" type="checkbox" ${data.voiceXpEnabled?'checked':''}> Enable Voice XP</label><label>XP per minute (1–50)</label><input id="lvVoiceXp" type="number" min="1" max="50" value="${data.voiceXpPerMinute}"><p class="muted">Minimum 2 eligible human members required. Muted, deafened and AFK members do not earn XP.</p></div>
    <div class="section"><h2>Level-Up Announcement</h2><label>Channel</label><select id="lvChannel"><option value="">Disabled</option>${channels}</select><label>Message</label><textarea id="lvMessage" rows="4" maxlength="1000">${escapeHTML(data.message)}</textarea><p class="muted">Placeholders: {user}, {level}</p></div>
    <div class="section"><h2>Level Reward</h2><label>Reward Level</label><input id="lvRewardLevel" type="number" min="1" max="100" value="${data.rewardLevel}"><label>Reward Role</label><select id="lvRole"><option value="">No reward role</option>${roles}</select></div>
+   <div class="section"><h2>👑 PREMIUM MULTIPLE LEVEL REWARDS</h2>
+   ${data.premiumActive ? `<p class="muted">Configure up to 5 additional level-role rewards. Each role is awarded when a member reaches its level.</p>
+   ${Array.from({length:5},(_,i)=>{
+     const reward=data.premiumRewards?.[i]||{};
+     return `<div class="lv-premium-reward" style="display:grid;grid-template-columns:1fr 2fr;gap:10px;margin:10px 0;">
+       <div><label>Reward ${i+1} Level</label><input class="lv-premium-level" type="number" min="1" max="100" value="${reward.level||''}" placeholder="1–100"></div>
+       <div><label>Reward Role</label><select class="lv-premium-role"><option value="">No extra reward</option>${data.roles.map(role=>`<option value="${escapeHTML(role.id)}" ${role.id===reward.roleId?'selected':''}>${escapeHTML(role.name)}</option>`).join('')}</select></div>
+     </div>`;
+   }).join('')}` : `<p class="muted">🔒 Active Premium required for additional level rewards.</p>`}
+   </div>
    <div class="section"><button id="lvSave" class="primary">SAVE LEVELING SETTINGS</button><p id="lvStatus" class="muted"></p></div>
    <div class="section"><p class="muted">Settings save here. Live XP tracking and automatic rewards still require bot integration.</p></div>`;
   document.getElementById('lvSave').addEventListener('click',async()=>{
    const btn=document.getElementById('lvSave'),status=document.getElementById('lvStatus');btn.disabled=true;btn.textContent='SAVING...';
    try{
-    const r=await fetch('/api/leveling',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({guildId,enabled:document.getElementById('lvEnabled').checked,xpMin:Number(document.getElementById('lvMin').value),xpMax:Number(document.getElementById('lvMax').value),cooldown:Number(document.getElementById('lvCool').value),channelId:document.getElementById('lvChannel').value,message:document.getElementById('lvMessage').value,rewardLevel:Number(document.getElementById('lvRewardLevel').value),rewardRole:document.getElementById('lvRole').value,voiceXpEnabled:document.getElementById('lvVoiceEnabled').checked,voiceXpPerMinute:Number(document.getElementById('lvVoiceXp').value)})});
+    const r=await fetch('/api/leveling',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({guildId,enabled:document.getElementById('lvEnabled').checked,xpMin:Number(document.getElementById('lvMin').value),xpMax:Number(document.getElementById('lvMax').value),cooldown:Number(document.getElementById('lvCool').value),channelId:document.getElementById('lvChannel').value,message:document.getElementById('lvMessage').value,rewardLevel:Number(document.getElementById('lvRewardLevel').value),rewardRole:document.getElementById('lvRole').value,voiceXpEnabled:document.getElementById('lvVoiceEnabled').checked,voiceXpPerMinute:Number(document.getElementById('lvVoiceXp').value),premiumXpMultiplier:data.premiumActive ? Number(document.getElementById('lvPremiumMultiplier').value) : 1,premiumRewards:data.premiumActive ? [...document.querySelectorAll('.lv-premium-reward')].map(row=>({level:Number(row.querySelector('.lv-premium-level').value),roleId:row.querySelector('.lv-premium-role').value})).filter(r=>r.roleId) : []})});
     const result=await r.json();if(!r.ok)throw new Error(result.error||'Save failed');status.textContent='✓ '+result.message;
    }catch(e){status.textContent='Error: '+e.message;}finally{btn.disabled=false;btn.textContent='SAVE LEVELING SETTINGS';}
   });
@@ -2658,9 +3612,30 @@ async function renderGlobalSettings(){
 
   const makeOptions=(items,chosen)=>items.map(x=>'<option value="'+escapeHTML(x.id)+'" '+(chosen.includes(x.id)?'selected':'')+'>'+escapeHTML(x.name)+'</option>').join('');
 
-  const channelSelect=(id,label,chosen)=>'<div class="gs-field"><label class="gs-label">'+label+'</label><select class="gs-multi" id="'+id+'" multiple size="5">'+makeOptions(data.channels,chosen)+'</select><p class="gs-help">Select multiple channels if needed.</p></div>';
+  const choiceSelect=(id,label,items,chosen,type)=>{
+   const selected=(chosen||[]).map(String);
+   return '<div class="gs-field gs-selector-field"><label class="gs-label">'+label+'</label>'+
+    '<button type="button" class="gs-picker-toggle" data-picker="'+id+'" aria-expanded="false">'+
+     '<span>☷ Select '+(type==='role'?'Roles':'Channels')+'</span>'+
+     '<span class="gs-toggle-count"><b data-count="'+id+'">'+selected.length+'</b> Selected</span>'+
+     '<span class="gs-toggle-arrow">⌄</span></button>'+
+    '<div class="gs-picker-panel" data-panel="'+id+'" hidden>'+
+     '<input class="gs-search" type="search" placeholder="🔎 Search '+label+'..." data-target="'+id+'">'+
+     '<div class="gs-picker-tools">'+
+      '<button type="button" class="gs-pick-action" data-pick-action="all" data-target="'+id+'">✓ Select All</button>'+
+      '<button type="button" class="gs-pick-action" data-pick-action="clear" data-target="'+id+'">✕ Clear</button>'+
+     '</div>'+
+     '<div class="gs-picker" id="'+id+'">'+items.map(x=>
+      '<label class="gs-pick"><input type="checkbox" value="'+escapeHTML(x.id)+'" '+(selected.includes(String(x.id))?'checked':'')+'><span>'+escapeHTML(x.name)+'</span></label>'
+     ).join('')+'</div>'+
+     '<p class="gs-help">Select the channels or roles needed for this function.</p>'+
+     '<button type="button" class="gs-picker-done" data-close-picker="'+id+'">DONE ✓</button>'+
+    '</div></div>';
+  };
+  const channelSelect=(id,label,chosen)=>choiceSelect(id,label,data.channels,chosen,'channel');
+  const roleSelect=(id,label,chosen)=>choiceSelect(id,label,data.roles,chosen,'role');
 
-  const roleSelect=(id,label,chosen)=>'<div class="gs-field"><label class="gs-label">'+label+'</label><select class="gs-multi" id="'+id+'" multiple size="5">'+makeOptions(data.roles,chosen)+'</select><p class="gs-help">Select multiple roles if needed.</p></div>';
+
 
   content.innerHTML=`
    <div class="gs-page">
@@ -2708,7 +3683,63 @@ async function renderGlobalSettings(){
     </div>
    </div>`;
 
-  const getSelected=id=>Array.from(document.getElementById(id).selectedOptions).map(o=>o.value);
+  const getSelected=id=>Array.from(document.querySelectorAll('#'+id+' input[type="checkbox"]:checked')).map(o=>o.value);
+
+  document.querySelectorAll('.gs-picker-toggle').forEach(button=>{
+   button.addEventListener('click',()=>{
+    const panel=document.querySelector('[data-panel="'+button.dataset.picker+'"]');
+    if(!panel)return;
+    const opening=panel.hidden;
+    panel.hidden=!opening;
+    button.setAttribute('aria-expanded',String(opening));
+    button.classList.toggle('is-open',opening);
+   });
+  });
+
+  document.querySelectorAll('[data-close-picker]').forEach(button=>{
+   button.addEventListener('click',()=>{
+    const id=button.dataset.closePicker;
+    const panel=document.querySelector('[data-panel="'+id+'"]');
+    const toggle=document.querySelector('[data-picker="'+id+'"]');
+    if(panel)panel.hidden=true;
+    if(toggle){
+     toggle.setAttribute('aria-expanded','false');
+     toggle.classList.remove('is-open');
+    }
+   });
+  });
+
+  document.querySelectorAll('.gs-search').forEach(search=>{
+   search.addEventListener('input',()=>{
+    const target=document.getElementById(search.dataset.target);
+    const term=search.value.toLowerCase();
+    target.querySelectorAll('.gs-pick').forEach(item=>{
+     item.style.display=item.textContent.toLowerCase().includes(term)?'flex':'none';
+    });
+   });
+  });
+
+  document.querySelectorAll('.gs-pick-action').forEach(button=>{
+   button.addEventListener('click',()=>{
+    const picker=document.getElementById(button.dataset.target);
+    if(!picker)return;
+    const check=button.dataset.pickAction==='all';
+    picker.querySelectorAll('input[type="checkbox"]').forEach(input=>{
+     input.checked=check;
+    });
+    picker.dispatchEvent(new Event('change',{bubbles:true}));
+   });
+  });
+
+  document.querySelectorAll('.gs-picker').forEach(picker=>{
+   const update=()=>{
+    const count=picker.querySelectorAll('input:checked').length;
+    const output=document.querySelector('[data-count="'+picker.id+'"]');
+    if(output) output.textContent=count;
+   };
+   picker.addEventListener('change',update);
+   update();
+  });
 
   document.getElementById('gsGlobalSave').onclick=async()=>{
    const btn=document.getElementById('gsGlobalSave');
@@ -3085,9 +4116,15 @@ async function renderPremiumModeration(){
   return;
  }
 
- content.innerHTML='<div class="section">Loading Premium Moderation settings...</div>';
+ content.innerHTML='<div class="section">Loading...</div>';
 
  try{
+  const gateResponse=await fetch('/api/premium?guildId='+encodeURIComponent(guildId));
+  const gateData=await gateResponse.json();
+  if(!gateResponse.ok || gateData.active!==true){
+   content.innerHTML='<div class="section"><h2>Page unavailable</h2><p class="muted">This page is not available for the selected server.</p><button class="primary" onclick="showPage(\'Premium\')">BACK</button></div>';
+   return;
+  }
   const [premiumResponse, settingsResponse]=await Promise.all([
    fetch('/api/premium?guildId='+encodeURIComponent(guildId)),
    fetch('/api/premium-moderation?guildId='+encodeURIComponent(guildId))
@@ -3165,6 +4202,26 @@ async function renderPremiumModeration(){
       ${[2,3,4,5,6,7,8,9,10].map(n=>`<option value="${n}" ${Number(cfg.maxMentions||5)===n?'selected':''}>${n} mentions</option>`).join('')}
      </select>
     </label>
+   </div>
+
+   <div class="section">
+    <h2>🚨 Anti-Raid Protection</h2>
+    ${toggle('antiRaid','Enable Anti-Raid Alerts','Alert when many members join within a short period. No automatic bans.',cfg.antiRaid)}
+    <label>Join threshold
+     <select data-pm="raidJoinThreshold" ${lock}>
+      ${[5,8,10,12,15,20,25,30].map(n=>`<option value="${n}" ${Number(cfg.raidJoinThreshold||8)===n?'selected':''}>${n} joins</option>`).join('')}
+     </select>
+    </label>
+    <label>Detection window
+     <select data-pm="raidWindowSeconds" ${lock}>
+      ${[5,10,15,20,30,45,60].map(n=>`<option value="${n}" ${Number(cfg.raidWindowSeconds||10)===n?'selected':''}>${n} seconds</option>`).join('')}
+     </select>
+    </label>
+   </div>
+
+   <div class="section">
+    <h2>🛡️ Anti-Nuke Monitoring</h2>
+    ${toggle('antiNuke','Enable Anti-Nuke Alerts','Alert on role or channel deletion. Monitoring only; no automatic punishment.',cfg.antiNuke)}
    </div>
 
    <div class="section">
@@ -3314,6 +4371,10 @@ async function renderPremiumModeration(){
     maxCapsPercent:Number(value('maxCapsPercent')),
     mentionProtection:checked('mentionProtection'),
     maxMentions:Number(value('maxMentions')),
+    antiRaid:checked('antiRaid'),
+    raidJoinThreshold:Number(value('raidJoinThreshold')),
+    raidWindowSeconds:Number(value('raidWindowSeconds')),
+    antiNuke:checked('antiNuke'),
     logChannelId:value('logChannelId'),
     exemptRoleIds:selectedValues('exemptRoleIds'),
     exemptChannelIds:selectedValues('exemptChannelIds')
@@ -3363,6 +4424,27 @@ async function renderPremium(){
   if(!response.ok) throw new Error(data.error||'Could not load Premium status.');
 
   const active=data.active===true;
+
+  let featureSettings = {
+   sticky: null,
+   scheduledAutorole: null,
+   autoThread: false
+  };
+
+  if (active) {
+   const featureResponse = await fetch(
+    '/api/premium-features?guildId=' + encodeURIComponent(guildId)
+   );
+   const featureResult = await featureResponse.json();
+
+   if (!featureResponse.ok) {
+    throw new Error(featureResult.error || 'Could not load Premium settings.');
+   }
+
+   featureSettings = featureResult;
+  }
+
+
   const expiry=data.expiresAt
    ? new Date(data.expiresAt).toLocaleString()
    : 'No expiry recorded';
@@ -3379,6 +4461,7 @@ async function renderPremium(){
     <p class="muted">Expiry: ${escapeHTML(expiry)}</p>
    </div>
 
+   ${active ? `
    <div class="section">
     <h2>✦ Premium Features</h2>
     <div class="item">🎨 <b>Custom Welcome Banners</b><p class="muted">Personalize your member welcome experience.</p></div>
@@ -3387,8 +4470,156 @@ async function renderPremium(){
     <div class="item">🛡️ <b>Advanced Protection</b><p class="muted">Additional tools as they become available.</p></div>
    </div>
 
+
+
+   <div class="section" id="premiumFeatureControls">
+    <h2>⚙️ Premium Feature Controls</h2>
+    <p class="muted">
+     ${active ? 'Configure your Premium features below.' : 'Activate Premium to unlock these controls.'}
+    </p>
+
+    <div class="item">
+     <h3>📌 Sticky Message</h3>
+     <label>Text Channel ID</label>
+     <select id="pfStickyChannel" data-selected="${escapeHTML(String(featureSettings.sticky?.channelId || ''))}" ${active ? '' : 'disabled'} style="width:100%;padding:12px;margin:8px 0">
+      <option value="">Select a text channel</option>
+     </select>
+
+     <label>Sticky Message</label>
+     <textarea id="pfStickyMessage" maxlength="1800" rows="3"
+      placeholder="Enter sticky message"
+      ${active ? '' : 'disabled'}
+      style="width:100%;padding:12px;margin:8px 0">${escapeHTML(String(featureSettings.sticky?.message || ''))}</textarea>
+     <p class="muted">Leave both fields empty to disable Sticky Message.</p>
+    </div>
+
+    <div class="item">
+     <h3>⏱️ Scheduled Auto Role</h3>
+     <label>Role ID</label>
+     <input id="pfAutorole" maxlength="20"
+      placeholder="Discord role ID"
+      value="${escapeHTML(String(featureSettings.scheduledAutorole?.roleId || ''))}"
+      ${active ? '' : 'disabled'}
+      style="width:100%;padding:12px;margin:8px 0">
+
+     <label>Delay in minutes (0–10080)</label>
+     <input id="pfAutoroleDelay" type="number" min="0" max="10080"
+      value="${Number(featureSettings.scheduledAutorole?.delayMinutes || 0)}"
+      ${active ? '' : 'disabled'}
+      style="width:100%;padding:12px;margin:8px 0">
+     <p class="muted">Leave Role ID empty to disable Scheduled Auto Role.</p>
+    </div>
+
+    <div class="item">
+     <h3>🧵 Auto Thread</h3>
+     <label>
+      <input id="pfAutoThread" type="checkbox"
+       ${featureSettings.autoThread ? 'checked' : ''}
+       ${active ? '' : 'disabled'}>
+      Enable automatic threads
+     </label>
+    </div>
+
+
+    <div class="item">
+     <h3>🎂 Birthday Wishes PRO</h3>
+     <label><input id="pfBirthdayEnabled" type="checkbox" ${(featureSettings.birthdaySettings?.enabled !== false) ? 'checked' : ''} ${active ? '' : 'disabled'}> Enable automatic birthday wishes</label>
+     <label>Birthday Wishes Channel</label>
+     <select id="pfBirthdayChannel" data-selected="${escapeHTML(String(featureSettings.birthdaySettings?.channelId || ''))}" ${active ? '' : 'disabled'} style="width:100%;padding:12px;margin:8px 0">
+      <option value="">Loading server channels...</option>
+     </select>
+     <p class="muted" id="pfBirthdayChannelStatus">Choose a text channel from this server.</p>
+     <label>Birthday Message (use {user} to mention member)</label>
+     <textarea id="pfBirthdayMessage" maxlength="1800" rows="3" ${active ? '' : 'disabled'} style="width:100%;padding:12px;margin:8px 0">${escapeHTML(String(featureSettings.birthdaySettings?.message || '🎂 Happy Birthday {user}! Have a wonderful day! 🎉'))}</textarea>
+     <p class="muted">Members save dates using /birthday date:MM-DD. Saved birthdays: <b>${Number(featureSettings.birthdayCount || 0)}</b>. The scheduler checks daily and prevents duplicate wishes.</p>
+    </div>
+
+    <div class="item">
+     <h3>🎉 Advanced Giveaway PRO</h3>
+     <label>Giveaway Text Channel ID</label>
+     <select id="pfGiveawayChannel" ${active ? '' : 'disabled'} style="width:100%;padding:12px;margin:8px 0"><option value="">Select a text channel</option></select>
+     <label>Prize</label>
+     <input id="pfGiveawayPrize" maxlength="200" placeholder="Giveaway prize" ${active ? '' : 'disabled'} style="width:100%;padding:12px;margin:8px 0">
+     <label>Duration in minutes (1–10080)</label>
+     <input id="pfGiveawayDuration" type="number" min="1" max="10080" value="60" ${active ? '' : 'disabled'} style="width:100%;padding:12px;margin:8px 0">
+     <button id="pfCreateGiveaway" class="primary" ${active ? '' : 'disabled'}>CREATE GIVEAWAY</button>
+     <p class="muted">Active giveaways saved: ${Number(featureSettings.giveawayCount || 0)}</p>
+    </div>
+
+    <div class="item">
+     <h3>🏆 Invite Leaderboard PRO</h3>
+     <p class="muted">Top inviters from the bot's invite tracker:</p>
+     <div id="pfInviteLeaderboard">
+      ${(featureSettings.inviteLeaderboard || []).length
+        ? featureSettings.inviteLeaderboard.map((r, i) => '<p>' + (i + 1) + '. <code>' + escapeHTML(String(r.userId)) + '</code> — ' + escapeHTML(String(r.count)) + ' invites</p>').join('')
+        : '<p class="muted">No invite records available yet. Use /inviteleaderboard in Discord.</p>'}
+     </div>
+    </div>
+
+    <div class="item">
+     <h3>💡 Suggestion & Voting PRO</h3>
+     <label>Suggestions Text Channel ID</label>
+     <select id="pfSuggestionChannel" data-selected="${escapeHTML(String(featureSettings.suggestionChannel || ''))}" ${active ? '' : 'disabled'} style="width:100%;padding:12px;margin:8px 0">
+      <option value="">Select a text channel</option>
+     </select>
+     <p class="muted">Members submit with /suggestionpro idea. 👍 and 👎 voting reactions are added automatically.</p>
+    </div>
+
+    <div class="item">
+     <h3>📊 Server Activity Reports PRO</h3>
+     <p class="muted">Run /activityreport in Discord to view persistent tracked message and member totals. Statistics are saved every 60 seconds.</p>
+    </div>
+
+    <div class="item">
+     <h3>🖼️ Custom Embed Builder PRO</h3>
+     <label>Text Channel ID</label>
+     <select id="pfEmbedChannel" ${active ? '' : 'disabled'} style="width:100%;padding:12px;margin:8px 0"><option value="">Select a text channel</option></select>
+     <label>Embed Title</label>
+     <input id="pfEmbedTitle" maxlength="256" placeholder="Embed title" ${active ? '' : 'disabled'} style="width:100%;padding:12px;margin:8px 0">
+     <label>Description</label>
+     <textarea id="pfEmbedDescription" maxlength="3500" rows="3" placeholder="Embed description" ${active ? '' : 'disabled'} style="width:100%;padding:12px;margin:8px 0"></textarea>
+     <label>Hex Color</label>
+     <input id="pfEmbedColor" maxlength="7" value="#5865F2" ${active ? '' : 'disabled'} style="width:100%;padding:12px;margin:8px 0">
+     <button id="pfSendEmbed" class="primary" ${active ? '' : 'disabled'}>SEND PREMIUM EMBED</button>
+<p id="pfEmbedMessage" class="muted" aria-live="polite"></p>
+    </div>
+
+    <div class="item">
+     <h3>📦 Server Settings Backup PRO</h3>
+     <p class="muted">Download a JSON backup of this server's saved settings. Sensitive token/secret fields are excluded.</p>
+     <button id="pfDownloadBackup" class="primary" ${active ? '' : 'disabled'}>DOWNLOAD SETTINGS BACKUP</button>
+    </div>
+
+    <button id="savePremiumFeatures" class="primary"
+     ${active ? '' : 'disabled'}>SAVE PREMIUM SETTINGS</button>
+    <p id="premiumFeatureMessage" class="muted"></p>
+   </div>
+
    <div class="section">
-    <h2>✦ Choose Your Plan</h2>
+
+
+<div class="section" id="vipSupportPanel" style="border:1px solid #7652b5;background:linear-gradient(145deg,#211638,#11111b)">
+  <h2>👑 VIP SERVER SUPPORT</h2>
+  <p class="muted">Priority support for active Premium servers.</p>
+  <div class="item">
+    <label>Request subject</label>
+    <input id="vipSupportSubject" maxlength="120" placeholder="Briefly describe the issue" style="width:100%;padding:12px;margin:8px 0">
+    <label>Details</label>
+    <textarea id="vipSupportMessage" maxlength="3000" rows="4" placeholder="Explain what help you need. Never include passwords or tokens." style="width:100%;padding:12px;margin:8px 0"></textarea>
+    <button id="vipSupportSubmit" class="primary">SUBMIT VIP REQUEST</button>
+    <p id="vipSupportStatus" class="muted"></p>
+  </div>
+  <h3>Your support requests</h3>
+  <div id="vipSupportRequests" class="item">Loading...</div>
+</div>
+${data.isAdmin ? `<div class="section" id="vipSupportAdminPanel">
+  <h2>🛡️ VIP SUPPORT ADMIN QUEUE</h2>
+  <button id="vipSupportAdminRefresh" class="primary">REFRESH VIP QUEUE</button>
+  <div id="vipSupportAdminQueue" class="item">Loading...</div>
+</div>` : ''}
+
+` : ''}
+<h2>✦ Choose Your Plan</h2>
     <div class="item"><h3>30 Days</h3><h2>₹99</h2><p class="muted">One month Premium access</p>
      ${data.isOwner?'<button class="primary planButton" data-days="30">SELECT 30 DAYS</button>':''}
     </div>
@@ -3438,6 +4669,265 @@ async function renderPremium(){
     </div>
    `:''}
   `;
+
+
+
+
+// VIP Support dashboard
+const vipList = document.getElementById('vipSupportRequests');
+const vipStatus = document.getElementById('vipSupportStatus');
+
+async function loadVipRequests() {
+  if (!vipList) return;
+  try {
+    const r = await fetch('/api/vip-support?guildId=' + encodeURIComponent(guildId));
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Could not load requests.');
+    if (!d.requests?.length) {
+      vipList.textContent = 'No VIP support requests yet.';
+      return;
+    }
+    vipList.innerHTML = d.requests.map(x => `
+      <div style="padding:12px 0;border-bottom:1px solid #383044">
+        <b>${escapeHTML(x.subject || 'Support request')}</b>
+        <div class="muted">Status: ${escapeHTML(x.status || 'open')} · ${escapeHTML(new Date(x.createdAt).toLocaleString())}</div>
+        <p style="white-space:pre-wrap">${escapeHTML(x.message || '')}</p>
+        ${x.adminReply ? `<div class="item"><b>Admin reply</b><p>${escapeHTML(x.adminReply)}</p></div>` : ''}
+      </div>`).join('');
+  } catch (e) { vipList.textContent = e.message; }
+}
+
+const vipSubmit = document.getElementById('vipSupportSubmit');
+if (vipSubmit) vipSubmit.addEventListener('click', async () => {
+  const subject = document.getElementById('vipSupportSubject').value.trim();
+  const message = document.getElementById('vipSupportMessage').value.trim();
+  if (!subject || !message) { vipStatus.textContent = 'Enter subject and details.'; return; }
+  vipSubmit.disabled = true;
+  vipStatus.textContent = 'Submitting...';
+  try {
+    const r = await fetch('/api/vip-support', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({guildId,subject,message})
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Submit failed.');
+    document.getElementById('vipSupportSubject').value = '';
+    document.getElementById('vipSupportMessage').value = '';
+    vipStatus.textContent = 'VIP request submitted.';
+    await loadVipRequests();
+  } catch (e) { vipStatus.textContent = e.message; }
+  finally { vipSubmit.disabled = false; }
+});
+loadVipRequests();
+
+const vipQueue = document.getElementById('vipSupportAdminQueue');
+async function loadVipQueue() {
+  if (!vipQueue) return;
+  try {
+    const r = await fetch('/api/vip-support/admin');
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Could not load queue.');
+    if (!d.requests?.length) { vipQueue.textContent = 'No VIP requests.'; return; }
+    vipQueue.innerHTML = d.requests.map(x => `
+      <div class="item" style="margin:10px 0">
+        <b>${escapeHTML(x.subject || 'Support request')}</b>
+        <div class="muted">Server: ${escapeHTML(x.guildId)} · ${escapeHTML(x.createdByName || x.createdBy || 'Unknown')}</div>
+        <p style="white-space:pre-wrap">${escapeHTML(x.message || '')}</p>
+        <label>Status</label>
+        <select id="vip-status-${escapeHTML(x.id)}">
+          <option value="open" ${x.status==='open'?'selected':''}>Open</option>
+          <option value="in_progress" ${x.status==='in_progress'?'selected':''}>In progress</option>
+          <option value="resolved" ${x.status==='resolved'?'selected':''}>Resolved</option>
+        </select>
+        <textarea id="vip-reply-${escapeHTML(x.id)}" maxlength="3000" rows="2" placeholder="Admin reply" style="width:100%;margin:8px 0">${escapeHTML(x.adminReply || '')}</textarea>
+        <button class="primary" data-vip-save="${escapeHTML(x.id)}" data-vip-guild="${escapeHTML(x.guildId)}">SAVE RESPONSE</button>
+      </div>`).join('');
+  } catch (e) { vipQueue.textContent = e.message; }
+}
+const vipRefresh = document.getElementById('vipSupportAdminRefresh');
+if (vipRefresh) vipRefresh.addEventListener('click', loadVipQueue);
+if (vipQueue) vipQueue.addEventListener('click', async event => {
+  const button = event.target.closest('[data-vip-save]');
+  if (!button) return;
+  button.disabled = true;
+  try {
+    const id = button.dataset.vipSave;
+    const guild = button.dataset.vipGuild;
+    const status = document.getElementById('vip-status-' + id).value;
+    const adminReply = document.getElementById('vip-reply-' + id).value.trim();
+    const r = await fetch('/api/vip-support/admin/' + encodeURIComponent(guild) + '/' + encodeURIComponent(id), {
+      method:'PATCH', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({status,adminReply})
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Update failed.');
+    alert('VIP response saved successfully!');
+        await loadVipQueue();
+  } catch (e) { alert(e.message); }
+  finally { button.disabled = false; }
+});
+if (vipQueue) loadVipQueue();
+
+// Populate every Premium channel control from this server's real channel list.
+  const premiumChannelSelects = [
+   ['pfStickyChannel', featureSettings.sticky?.channelId || ''],
+   ['pfBirthdayChannel', featureSettings.birthdaySettings?.channelId || ''],
+   ['pfGiveawayChannel', ''],
+   ['pfSuggestionChannel', featureSettings.suggestionChannel || ''],
+   ['pfEmbedChannel', '']
+  ];
+  const birthdayChannelStatus = document.getElementById('pfBirthdayChannelStatus');
+  fetch('/api/premium-channels?guildId=' + encodeURIComponent(guildId))
+   .then(async response => {
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Could not load channels.');
+    for (const [elementId, savedValue] of premiumChannelSelects) {
+     const select = document.getElementById(elementId);
+     if (!select) continue;
+     select.innerHTML = '<option value="">Select a text channel</option>';
+     for (const channel of (result.channels || [])) {
+      const option = document.createElement('option');
+      option.value = channel.id;
+      option.textContent = '# ' + channel.name;
+      if (channel.id === savedValue) option.selected = true;
+      select.appendChild(option);
+     }
+    }
+    if (birthdayChannelStatus) birthdayChannelStatus.textContent = result.channels?.length
+     ? 'Choose a channel from this server for birthday wishes.'
+     : 'No text channels found for the bot.';
+   })
+   .catch(error => {
+    for (const [elementId] of premiumChannelSelects) {
+     const select = document.getElementById(elementId);
+     if (select) select.innerHTML = '<option value="">Channel list unavailable</option>';
+    }
+    if (birthdayChannelStatus) birthdayChannelStatus.textContent = error.message;
+   });
+
+  const saveFeaturesButton = document.getElementById('savePremiumFeatures');
+
+  if (saveFeaturesButton) {
+   saveFeaturesButton.addEventListener('click', async () => {
+    const message = document.getElementById('premiumFeatureMessage');
+
+    const stickyChannelId =
+     document.getElementById('pfStickyChannel').value.trim();
+    const stickyMessage =
+     document.getElementById('pfStickyMessage').value.trim();
+    const autoroleRoleId =
+     document.getElementById('pfAutorole').value.trim();
+    const autoroleDelay =
+     Number(document.getElementById('pfAutoroleDelay').value);
+    const autoThread =
+     document.getElementById('pfAutoThread').checked;
+
+    if (!Number.isInteger(autoroleDelay) ||
+        autoroleDelay < 0 || autoroleDelay > 10080) {
+     message.textContent = 'Delay must be between 0 and 10080 minutes.';
+     return;
+    }
+
+    saveFeaturesButton.disabled = true;
+    message.textContent = 'Saving Premium settings...';
+
+    try {
+     const response = await fetch('/api/premium-features', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+       guildId,
+       stickyChannelId,
+       stickyMessage,
+       autoroleRoleId,
+       autoroleDelay,
+       autoThread,
+       suggestionChannelId: document.getElementById('pfSuggestionChannel').value.trim(),
+       birthdayEnabled: document.getElementById('pfBirthdayEnabled').checked,
+       birthdayChannelId: document.getElementById('pfBirthdayChannel').value.trim(),
+       birthdayMessage: document.getElementById('pfBirthdayMessage').value.trim()
+      })
+     });
+
+     const result = await response.json();
+     if (!response.ok) {
+      throw new Error(result.error || 'Could not save settings.');
+     }
+
+     message.textContent = '✓ ' + result.message;
+    } catch (error) {
+     message.textContent = 'Error: ' + error.message;
+    } finally {
+     saveFeaturesButton.disabled = false;
+    }
+   });
+  }
+
+
+  async function runPremiumAction(payload, button, output) {
+   button.disabled = true;
+   output.textContent = 'Please wait...';
+   try {
+    const response = await fetch('/api/premium-action', {
+     method: 'POST',
+     headers: {'Content-Type': 'application/json'},
+     body: JSON.stringify({...payload, guildId})
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Action failed.');
+    output.textContent = '✓ ' + result.message;
+   } catch (error) {
+    output.textContent = 'Error: ' + error.message;
+   } finally {
+    button.disabled = false;
+   }
+  }
+
+  const giveawayButton = document.getElementById('pfCreateGiveaway');
+  if (giveawayButton) giveawayButton.addEventListener('click', () => {
+   runPremiumAction({
+    action: 'giveaway',
+    channelId: document.getElementById('pfGiveawayChannel').value.trim(),
+    prize: document.getElementById('pfGiveawayPrize').value.trim(),
+    duration: Number(document.getElementById('pfGiveawayDuration').value)
+   }, giveawayButton, giveawayButton.nextElementSibling || giveawayButton.parentElement);
+  });
+
+  const embedButton = document.getElementById('pfSendEmbed');
+  if (embedButton) embedButton.addEventListener('click', () => {
+   runPremiumAction({
+    action: 'embed',
+    channelId: document.getElementById('pfEmbedChannel').value.trim(),
+    title: document.getElementById('pfEmbedTitle').value.trim(),
+    description: document.getElementById('pfEmbedDescription').value.trim(),
+    color: document.getElementById('pfEmbedColor').value.trim()
+   }, embedButton, document.getElementById('pfEmbedMessage'));
+  });
+
+  const backupButton = document.getElementById('pfDownloadBackup');
+  if (backupButton) backupButton.addEventListener('click', async () => {
+   backupButton.disabled = true;
+   try {
+    const response = await fetch('/api/premium-backup?guildId=' + encodeURIComponent(guildId));
+    if (!response.ok) {
+     const result = await response.json();
+     throw new Error(result.error || 'Backup failed.');
+    }
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'hr-god-backup-' + guildId + '.json';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+   } catch (error) {
+    alert('Backup error: ' + error.message);
+   } finally {
+    backupButton.disabled = false;
+   }
+  });
 
   document.getElementById('openBannerStudio').addEventListener('click',()=>{
    showPage('Welcome');
@@ -3695,50 +5185,135 @@ async function renderOverview(){
   return;
  }
 
- content.innerHTML='<div class="section">Loading real server information...</div>';
+ content.innerHTML='<div class="section">Loading HR GOD Control Center...</div>';
 
  try{
   const response=await fetch('/api/server-overview?guildId='+encodeURIComponent(guildId));
   const data=await response.json();
   if(!response.ok) throw new Error(data.error||'Could not load server data');
 
-  const icon=data.iconUrl
-   ? `<img src="${data.iconUrl}" alt="Server icon" style="width:64px;height:64px;border-radius:18px;object-fit:cover">`
-   : '<div style="width:64px;height:64px;border-radius:18px;background:#292238;display:grid;place-items:center;font-size:26px">◆</div>';
+  const botAvatar=document.querySelector('[data-bot-avatar]')?.src||'';
+  const botName=document.querySelector('[data-bot-name]')?.textContent||'HR GOD BOT';
+  const serverName=data.name||fallback;
+  const serverIcon=data.iconUrl
+   ? '<img class="ov-server-icon" src="'+escapeHTML(data.iconUrl)+'" alt="Server icon">'
+   : '<div class="ov-server-placeholder">◆</div>';
 
-  const botAvatar = document.querySelector('[data-bot-avatar]')?.src || '';
- const botName = document.querySelector('[data-bot-name]')?.textContent || 'HR GOD BOT';
+  const members=data.memberCount==null?'—':Number(data.memberCount).toLocaleString();
+  const online=data.onlineCount==null?'—':Number(data.onlineCount).toLocaleString();
 
- content.innerHTML=`<div class="section hero-profile">
-   <img class="hero-avatar" src="${botAvatar}" alt="HR GOD BOT Profile Picture">
-   <div class="hero-profile-info">
-    <div class="hero-kicker">OFFICIAL BOT CONTROL CENTER</div>
-    <h2>${escapeHTML(botName)}</h2>
-    <div class="hero-status">PROFILE CONNECTED</div>
-    <div class="hero-caption">Your server management experience, powered by HR GOD BOT.</div>
-   </div>
-  </div>
+  // ADVANCED ANALYTICS PANEL LIVE UI
+  let analyticsPanel =
+   '<section class="section" style="margin-top:20px;border:1px solid #7652b5;background:linear-gradient(145deg,#211638,#11111b);border-radius:16px;padding:22px">'+
+   '<h2 style="font-size:25px">📊 ADVANCED SERVER ANALYTICS</h2>'+
+   '<p class="muted">Loading 30-day server activity...</p></section>';
 
-   <div class="section" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
-    ${icon}
-    <div><h2>${escapeHTML(data.name||fallback)}</h2><p class="muted">Live Discord server overview</p></div>
-   </div>
-   <div class="cards">
-    <div class="card"><small>TOTAL MEMBERS</small><h2>${data.memberCount==null?'—':Number(data.memberCount).toLocaleString()}</h2><small>Approximate Discord count</small></div>
-    <div class="card"><small>ONLINE MEMBERS</small><h2>${data.onlineCount==null?'—':Number(data.onlineCount).toLocaleString()}</h2><small>Approximate presence count</small></div>
-    <div class="card"><small>AVAILABLE SERVERS</small><h2>${guilds.length}</h2><small>Servers you can manage</small></div>
-   </div>
-   <div class="section"><h2>HR GOD Control Panel</h2>
-    <p class="muted">Your Discord bot management dashboard.</p>
-    <div class="item">✓ Discord account connected</div>
-    <div class="item">✓ Bot profile connected</div>
-    <div class="item">✓ Server information loaded</div>
-   </div>`;
+  try{
+   const ar=await fetch('/api/advanced-analytics?guildId='+encodeURIComponent(guildId)+'&days=30');
+   const ad=await ar.json();
+
+   if(ar.status===403){
+    analyticsPanel='';
+   }else if(!ar.ok){
+    throw new Error(ad.error||'Analytics unavailable');
+   }else{
+    const t=ad.totals||{};
+    const rows=Array.isArray(ad.rows)?ad.rows:[];
+    const max=Math.max(1,...rows.map(x=>Number(x.messages)||0));
+    const bars=rows.map(x=>{
+     const n=Number(x.messages)||0;
+     const h=Math.max(3,Math.round(n/max*100));
+     return '<div title="'+escapeHTML(String(x.date||''))+' · '+n.toLocaleString()+' messages" style="height:'+h+'%;flex:1;min-width:3px;align-self:end;background:linear-gradient(180deg,#c9a5ff,#7652b5);border-radius:4px 4px 0 0"></div>';
+    }).join('');
+    analyticsPanel=
+     '<section class="section" style="margin-top:20px;border:1px solid #7652b5;background:linear-gradient(145deg,#211638,#11111b);border-radius:16px;padding:22px">'+
+      '<h2 style="font-size:25px">📊 ADVANCED SERVER ANALYTICS</h2>'+
+      '<p class="muted">LAST '+Number(ad.days||30)+' DAYS · THIS SERVER ONLY</p>'+
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-top:18px">'+
+       '<div class="item"><b>TOTAL MESSAGES</b><h2 style="font-size:27px">'+Number(t.messages||0).toLocaleString()+'</h2></div>'+
+       '<div class="item"><b>MEMBER JOINS</b><h2 style="font-size:27px">'+Number(t.joins||0).toLocaleString()+'</h2></div>'+
+       '<div class="item"><b>MEMBER LEAVES</b><h2 style="font-size:27px">'+Number(t.leaves||0).toLocaleString()+'</h2></div>'+
+      '</div>'+
+      '<h3 style="font-size:19px;margin-top:22px">DAILY MESSAGE ACTIVITY</h3>'+
+      (rows.length?'<div style="height:180px;display:flex;gap:4px;align-items:stretch;border-bottom:1px solid #51416b;padding-top:12px">'+bars+'</div>':'<p class="muted">No analytics data yet. New activity will appear here.</p>')+
+      '<p class="muted">Tracking starts from the time this feature is enabled. Earlier activity is not available.</p>'+
+     '</section>';
+   }
+  }catch(e){
+   console.error('[ANALYTICS UI]',e);
+   analyticsPanel='<section class="section" style="margin-top:20px"><h2>📊 ADVANCED SERVER ANALYTICS</h2><p class="muted">Could not load analytics. Please refresh later.</p></section>';
+  }
+
+
+  content.innerHTML=
+   '<div class="ov-page">'+
+    '<section class="ov-hero">'+
+     '<div class="ov-hero-glow"></div>'+
+     '<div class="ov-bot-avatar-wrap">'+
+      (botAvatar?'<img class="ov-bot-avatar" src="'+escapeHTML(botAvatar)+'" alt="HR GOD Bot">':'<div class="ov-bot-avatar ov-avatar-placeholder">HG</div>')+
+      '<span class="ov-online-dot"></span>'+
+     '</div>'+
+     '<div class="ov-hero-info">'+
+      '<span class="ov-eyebrow">✦ OFFICIAL BOT CONTROL CENTER</span>'+
+      '<h2>'+escapeHTML(botName)+'</h2>'+
+      '<p>Powerful tools. Smarter management. One control center.</p>'+
+      '<span class="ov-connected"><i></i> BOT PROFILE CONNECTED</span>'+
+     '</div>'+
+     '<div class="ov-hero-mark">HR<br><b>GOD</b></div>'+
+    '</section>'+
+
+    '<section class="ov-server-panel">'+
+     '<div class="ov-server-left">'+serverIcon+
+      '<div class="ov-server-info">'+
+       '<span class="ov-label">CURRENTLY MANAGING</span>'+
+       '<h2>'+escapeHTML(serverName)+'</h2>'+
+       '<p>Live Discord server overview</p>'+
+      '</div>'+
+     '</div>'+
+     '<div class="ov-server-badge"><span></span> SERVER SELECTED</div>'+
+    '</section>'+
+
+    '<div class="ov-section-heading">'+
+     '<div><span class="ov-label">LIVE ANALYTICS</span><h3>Server Statistics</h3></div>'+
+     '<span class="ov-live"><i></i> LIVE DATA</span>'+
+    '</div>'+
+
+    '<section class="ov-stats">'+
+     '<article class="ov-stat ov-stat-purple">'+
+      '<div class="ov-stat-top"><span class="ov-stat-icon">♙</span><span class="ov-stat-tag">COMMUNITY</span></div>'+
+      '<span class="ov-stat-name">TOTAL MEMBERS</span>'+
+      '<strong>'+members+'</strong>'+
+      '<small>Approximate Discord member count</small>'+
+     '</article>'+
+     '<article class="ov-stat ov-stat-blue">'+
+      '<div class="ov-stat-top"><span class="ov-stat-icon">◉</span><span class="ov-stat-tag">PRESENCE</span></div>'+
+      '<span class="ov-stat-name">ONLINE MEMBERS</span>'+
+      '<strong>'+online+'</strong>'+
+      '<small>Approximate online presence count</small>'+
+     '</article>'+
+     '<article class="ov-stat ov-stat-pink">'+
+      '<div class="ov-stat-top"><span class="ov-stat-icon">▣</span><span class="ov-stat-tag">ACCESS</span></div>'+
+      '<span class="ov-stat-name">AVAILABLE SERVERS</span>'+
+      '<strong>'+Number(guilds.length).toLocaleString()+'</strong>'+
+      '<small>Servers available to manage</small>'+
+     '</article>'+
+    '</section>'+
+
+    analyticsPanel+
+    '<section class="ov-bottom-panel">'+
+     '<div class="ov-bottom-heading"><span class="ov-bottom-icon">✦</span><div><h3>HR GOD System Status</h3><p>Your dashboard connection overview</p></div></div>'+
+     '<div class="ov-status-list">'+
+      '<div class="ov-status-row"><span><i>✓</i> Discord account</span><b>CONNECTED</b></div>'+
+      '<div class="ov-status-row"><span><i>✓</i> Bot profile</span><b>CONNECTED</b></div>'+
+      '<div class="ov-status-row"><span><i>✓</i> Server information</span><b>LOADED</b></div>'+
+     '</div>'+
+     '<div class="ov-footer-note">HR GOD · PREMIUM SERVER MANAGEMENT EXPERIENCE</div>'+
+    '</section>'+
+   '</div>';
  }catch(error){
-  content.innerHTML=`<div class="section"><h2>Server information unavailable</h2><p class="muted">${escapeHTML(error.message)}</p></div>`;
+  content.innerHTML='<div class="section"><h2>Server information unavailable</h2><p class="muted">'+escapeHTML(error.message)+'</p></div>';
  }
 }
-
 
 async function renderModeration(page){
  const content=document.getElementById('content');
@@ -4090,15 +5665,22 @@ async function renderWelcome(){
     <p class="muted">Variables: {user}, {username}, {server}, {memberCount}</p>
     <h3>🖼️ Leave Banner (FREE)</h3>
 
-     <p class="muted">Custom Leave Banner · PNG, JPG or WEBP · Max 2 MB.</p>
-     <input type="file" id="leaveBannerFileInput" accept="image/png,image/jpeg,image/webp"
+     <p class="muted">Custom Leave Banner · PNG, JPG, WEBP or animated GIF · Max 8 MB.</p>
+     <input type="file" id="leaveBannerFileInput" accept="image/png,image/jpeg,image/webp,image/gif,.gif"
       style="width:100%;padding:12px;margin:8px 0;background:#101019;color:white;border:1px solid #393950;border-radius:9px">
      <div id="leaveBannerPreview" style="margin:12px 0;${data.leaveBannerFile ? 'display:block' : 'display:none'}">
       ${data.leaveBannerFile ? `<img src="/uploads/${encodeURIComponent(data.leaveBannerFile)}" alt="Leave banner" style="width:100%;max-width:600px;max-height:180px;object-fit:cover;border-radius:10px">` : ''}
      </div>
-     <button id="uploadLeaveBanner" class="primary">UPLOAD LEAVE BANNER</button>
+     <button type="button" id="uploadLeaveBanner" class="primary">UPLOAD LEAVE BANNER</button>
      <p id="leaveBannerStatus" class="muted"></p>
 
+   </div>
+   <div class="section">
+    <h2>😀 Welcome & Leave Emoji Settings</h2>
+    <label><b>Welcome Emoji</b></label>
+    <input id="welcomeEmoji" maxlength="100" value="${escapeHTML(data.welcomeEmoji || '👋')}" placeholder="👋 or <:name:id>">
+    <label><b>Leave Emoji</b></label>
+    <input id="leaveEmoji" maxlength="100" value="${escapeHTML(data.leaveEmoji || '👋')}" placeholder="👋 or <:name:id>">
    </div>
    <div class="section">
     <h2>🎟️ Invite Tracker</h2>
@@ -4111,12 +5693,13 @@ async function renderWelcome(){
     <br><br>
     <label><input type="checkbox" id="showInviterName"> Show Inviter Name</label>
    </div>
+
    <div class="section">
     <h2>🖼️ FREE Welcome Banner Studio</h2>
-    <p class="muted">Upload your own welcome banner. PNG, JPG or WEBP · Max 2 MB.</p>
+    <p class="muted">Upload your own welcome banner. PNG, JPG, WEBP or animated GIF · Max 8 MB.</p>
     <label for="bannerColor">Embed Accent Color</label>
     <input type="color" id="bannerColor" value="${escapeHTML(data.bannerColor || '#171722')}" style="width:100%;height:44px;margin:8px 0 16px;background:#101019;border:1px solid #393950;border-radius:9px">
-    <input type="file" id="welcomeBannerFile" accept="image/png,image/jpeg,image/webp"
+    <input type="file" id="welcomeBannerFile"
      style="width:100%;padding:12px;background:#101019;color:white;border:1px solid #393950;border-radius:9px">
     <div id="welcomeBannerPreview" style="margin-top:15px;border:1px solid #393950;border-radius:12px;overflow:hidden;background:#101019;min-height:100px;display:grid;place-items:center">
      ${data.welcomeBanner ? `<img src="${escapeHTML(data.welcomeBanner)}" alt="Welcome banner" style="width:100%;display:block">` : '<span class="muted">Your banner preview will appear here</span>'}
@@ -4125,6 +5708,20 @@ async function renderWelcome(){
     <p id="bannerStatus" class="muted"></p>
     <p class="muted">Custom Welcome Banner is FREE for every server.</p>
    </div>
+   ${data.premiumActive ? `
+   <div class="section">
+    <h2>🌅 Premium Welcome Wallpaper</h2>
+    <p class="muted">Turn ON to use your uploaded Welcome Banner as the welcome card wallpaper. Change the image anytime in Welcome Banner Studio. Turn OFF for the normal welcome embed.</p>
+    <label class="setting-toggle">
+     <span><strong>Enable Welcome Wallpaper</strong><small>Premium feature · Default OFF</small></span>
+     <span class="switch">
+      <input type="checkbox" id="welcomeWallpaperEnabled" ${data.premiumActive ? "" : "disabled"}>
+      <span class="switch-slider"></span>
+     </span>
+    </label>
+    <p class="muted" id="wallpaperPremiumStatus">${data.premiumActive ? "Premium active: wallpaper is available." : "Active Premium is required to enable wallpaper."}</p>
+   </div>
+   ` : ''}
    <div class="section">
     <h2>Live Preview</h2>
     <div id="welcomePreview" class="item"></div>
@@ -4139,6 +5736,10 @@ async function renderWelcome(){
   document.getElementById('trackTotalInvites').checked=data.trackTotalInvites !== false;
   document.getElementById('trackActiveInvites').checked=data.trackActiveInvites !== false;
   document.getElementById('showInviterName').checked=data.showInviterName !== false;
+  const wallpaperToggle=document.getElementById('welcomeWallpaperEnabled');
+  if(wallpaperToggle) wallpaperToggle.checked=data.welcomeWallpaperEnabled === true;
+
+
 
   const preview=(template)=>String(template)
    .replace(/\{user\}/g,'@NewMember')
@@ -4168,13 +5769,13 @@ async function renderWelcome(){
   bannerFile.addEventListener('change',()=>{
    const file = bannerFile.files[0];
    if(!file) return;
-   if(!['image/png','image/jpeg','image/webp'].includes(file.type)){
-    document.getElementById('bannerStatus').textContent='Please choose PNG, JPG or WEBP.';
+   if(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type) && !file.name.toLowerCase().endsWith('.gif')){
+    document.getElementById('bannerStatus').textContent='Please choose PNG, JPG, WEBP or GIF.';
     bannerFile.value='';
     return;
    }
-   if(file.size > 2 * 1024 * 1024){
-    document.getElementById('bannerStatus').textContent='Image must be under 2 MB.';
+   if(file.size > 8 * 1024 * 1024){
+    document.getElementById('bannerStatus').textContent='Image must be under 8 MB.';
     bannerFile.value='';
     return;
    }
@@ -4238,15 +5839,20 @@ async function renderWelcome(){
    const leaveUploadButton=document.getElementById('uploadLeaveBanner');
    const leaveStatus=document.getElementById('leaveBannerStatus');
    const leavePreview=document.getElementById('leaveBannerPreview');
+   leaveFileInput.addEventListener('change',()=>{
+    const file=leaveFileInput.files && leaveFileInput.files[0];
+    if(file) leaveStatus.textContent='Selected: '+file.name+' ('+(file.size/1024).toFixed(1)+' KB)';
+   });
+
 
    leaveUploadButton.addEventListener('click',async()=>{
     const file=leaveFileInput.files[0];
     if(!file){leaveStatus.textContent='Please select an image first.';return;}
-    if(!['image/png','image/jpeg','image/webp'].includes(file.type)){
-     leaveStatus.textContent='Choose PNG, JPG or WEBP.';return;
+    if(!['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)){
+     leaveStatus.textContent='Choose PNG, JPG, WEBP or GIF.';return;
     }
-    if(file.size>2*1024*1024){
-     leaveStatus.textContent='Image must be under 2 MB.';return;
+    if(file.size>8 * 1024 * 1024){
+     leaveStatus.textContent='Image must be under 8 MB.';return;
     }
 
     leaveUploadButton.disabled=true;
@@ -4298,6 +5904,9 @@ async function renderWelcome(){
       trackTotalInvites:document.getElementById('trackTotalInvites').checked,
       trackActiveInvites:document.getElementById('trackActiveInvites').checked,
       showInviterName:document.getElementById('showInviterName').checked,
+      welcomeWallpaperEnabled:document.getElementById('welcomeWallpaperEnabled')?.checked === true,
+      welcomeEmoji:document.getElementById('welcomeEmoji').value.trim(),
+      leaveEmoji:document.getElementById('leaveEmoji').value.trim(),
         bannerColor:document.getElementById('bannerColor').value,
         bannerTextColor:data.bannerTextColor || '#ffffff'
      })
@@ -4338,6 +5947,26 @@ document.querySelectorAll('.nav[data-page]').forEach(b=>{
  });
 });
 
+
+function openLogoutConfirm(){
+ const modal=document.getElementById('hrGodLogoutModal');
+ if(modal) modal.classList.add('is-open');
+}
+function closeLogoutConfirm(){
+ const modal=document.getElementById('hrGodLogoutModal');
+ if(modal) modal.classList.remove('is-open');
+}
+function confirmLogout(){
+ closeLogoutConfirm();
+ logout();
+}
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape') closeLogoutConfirm();
+});
+document.getElementById('hrGodLogoutModal')?.addEventListener('click',event=>{
+ if(event.target.id==='hrGodLogoutModal') closeLogoutConfirm();
+});
+
 async function logout(){
  await fetch('/logout',{method:'POST'});
  localStorage.removeItem('hrGodSelectedGuild');
@@ -4346,22 +5975,46 @@ async function logout(){
 }
 
 
-// Handle Android/browser Back button safely
-if(!window.__hrGodBackHandler){
- window.__hrGodBackHandler=true;
- history.pushState({hrGodDashboard:true},"",location.href);
- window.addEventListener("popstate",()=>{
-  const menu=document.getElementById("sideMenu");
-  if(menu && menu.classList.contains("open")){
-   menu.classList.remove("open");
-   document.getElementById("menuToggle").setAttribute("aria-expanded","false");
-   history.pushState({hrGodDashboard:true},"",location.href);
-   return;
-  }
-  if(!window.confirm("Do you want to leave the Dashboard?")){
-   history.pushState({hrGodDashboard:true},"",location.href);
-  }
- });
+// HR GOD PAGE BACK NAVIGATION V2
+window.__hrGodPageStack = [];
+window.__hrGodGoingBack = false;
+
+if (!window.__hrGodBackHandler) {
+  window.__hrGodBackHandler = true;
+  history.pushState({hrGodDashboard:true}, "", location.href);
+
+  window.addEventListener("popstate", function () {
+    const menu = document.getElementById("sideMenu");
+
+    // First Back closes the open drawer.
+    if (menu && menu.classList.contains("open")) {
+      menu.classList.remove("open");
+      document.getElementById("menuToggle").setAttribute("aria-expanded", "false");
+      document.getElementById("drawerOverlay")?.classList.remove("open");
+      history.pushState({hrGodDashboard:true}, "", location.href);
+      return;
+    }
+
+    const stack = window.__hrGodPageStack || [];
+
+    // Go to the previously visited dashboard page.
+    if (stack.length > 1) {
+      stack.pop();
+      const previousPage = stack[stack.length - 1];
+
+      window.__hrGodGoingBack = true;
+      try {
+        window.showPage(previousPage);
+      } finally {
+        window.__hrGodGoingBack = false;
+      }
+
+      history.pushState({hrGodDashboard:true}, "", location.href);
+      return;
+    }
+
+    // On Overview, allow the browser Back action to leave the dashboard.
+  });
 }
 
 loadDashboard();
@@ -4385,7 +6038,131 @@ document.querySelectorAll('.side-menu .nav[data-page]').forEach(b=>{
  });
 });
 
+
+/* HR_GOD_HAPTICS_V1 */
+(function () {
+  if (window.__hrGodHapticsInstalled) return;
+  window.__hrGodHapticsInstalled = true;
+
+  let lastVibration = 0;
+  let lastTypingVibration = 0;
+  let audioContext = null;
+
+  function vibrate(ms) {
+    if (!navigator.vibrate) return;
+    const now = Date.now();
+    if (now - lastVibration < 55) return;
+    lastVibration = now;
+    try { navigator.vibrate(ms || 10); } catch (_) {}
+  }
+
+  function clickSound() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+
+      audioContext = audioContext || new AudioCtx();
+      if (audioContext.state === 'suspended') audioContext.resume();
+
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      const now = audioContext.currentTime;
+
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(620, now);
+      oscillator.frequency.exponentialRampToValueAtTime(470, now + 0.035);
+
+      gain.gain.setValueAtTime(0.018, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+
+      oscillator.connect(gain);
+      gain.connect(audioContext.destination);
+      oscillator.start(now);
+      oscillator.stop(now + 0.04);
+    } catch (_) {}
+  }
+
+  function feedback() {
+    vibrate(10);
+    clickSound();
+  }
+
+  document.addEventListener('click', function (event) {
+    const el = event.target.closest(
+      'button, a, input, select, textarea, [role="button"]'
+    );
+    if (!el || el.disabled) return;
+
+    // Page navigation feedback is handled by showPage().
+    if (el.matches('.nav[data-page]')) return;
+
+    feedback();
+  }, true);
+
+  function typingFeedback(event) {
+    const el = event.target;
+    if (!el || !el.matches('input:not([type="checkbox"]):not([type="radio"]), textarea, [contenteditable="true"]')) return;
+
+    const now = Date.now();
+    if (now - lastTypingVibration < 110) return;
+
+    lastTypingVibration = now;
+    vibrate(7);
+  }
+
+  document.addEventListener('input', typingFeedback, true);
+
+  // Add feedback whenever a dashboard page is opened.
+  const originalShowPage = window.showPage;
+  if (typeof originalShowPage === 'function') {
+    window.showPage = function (page) {
+      const previous = document.getElementById('pageTitle')?.textContent;
+      const result = originalShowPage.apply(this, arguments);
+
+      if (previous !== page) feedback();
+      return result;
+    };
+  }
+
+  console.log('HR GOD premium haptics enabled.');
+})();
+
+
+/* HR_GOD_PAGE_HISTORY_TRACKER_V2 */
+(function () {
+  const originalShowPage = window.showPage;
+  if (typeof originalShowPage !== 'function') return;
+
+  window.showPage = function (page) {
+    const result = originalShowPage.apply(this, arguments);
+    const stack = window.__hrGodPageStack;
+    const nextPage = String(page);
+
+    if (!window.__hrGodGoingBack && stack) {
+      if (!stack.length || stack[stack.length - 1] !== nextPage) {
+        stack.push(nextPage);
+      }
+    }
+    return result;
+  };
+})();
 </script>
+
+
+<div id="hrGodLogoutModal" role="dialog" aria-modal="true"
+ aria-labelledby="hrGodLogoutTitle">
+ <div class="logout-dialog">
+  <div class="logout-symbol" aria-hidden="true">⏻</div>
+  <h2 id="hrGodLogoutTitle">LOG OUT?</h2>
+  <p>Are you sure you want to logout from HR GOD?</p>
+  <div class="logout-actions">
+   <button type="button" class="logout-cancel"
+    onclick="closeLogoutConfirm()">CANCEL</button>
+   <button type="button" class="logout-confirm"
+    onclick="confirmLogout()">YES, LOGOUT</button>
+  </div>
+ </div>
+</div>
 
 </body>
 </html>
