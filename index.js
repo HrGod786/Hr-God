@@ -711,7 +711,7 @@ async function registerCommands(guild) {
   console.log(`Global commands ready: ${guild.name}`);
 }
 
-client.once("ready", async () => {
+client.once("clientReady", async () => {
   console.log(`Hr-God online as ${client.user.tag}`);
   client.user.setActivity("/help | HR God Bot");
   for (const guild of client.guilds.cache.values()) {

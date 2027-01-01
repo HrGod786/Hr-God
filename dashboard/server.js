@@ -1,14 +1,11 @@
 const express = require("express");
 const session = require("express-session");
-console.log("DASHBOARD OAUTH REDIRECT:", process.env.DISCORD_REDIRECT_URI);
 const { Pool } = require("pg");
 const PgSession = require("connect-pg-simple")(session);
 const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
-console.log("DASHBOARD OAUTH REDIRECT:", process.env.DISCORD_REDIRECT_URI);
 const { getGuildSettings, getAllGuildSettings, updateGuildSettingsAtomic, updateGuildUserData, getGuildAnalytics } = require("../storage");
-console.log("DASHBOARD OAUTH REDIRECT:", process.env.DISCORD_REDIRECT_URI);
 const {
   readAnnouncements,
   writeAnnouncements,
@@ -23,7 +20,7 @@ try {
 } catch {}
 console.log("DASHBOARD DATABASE HOST:", databaseHost);
 
-const pgPool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } });
+const pgPool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: true } });
 const sessionStore = new PgSession({ pool: pgPool, tableName: "user_sessions", createTableIfMissing: true });
 
 const app = express();
@@ -66,13 +63,51 @@ function isPremiumAdmin(req) {
 }
 
 async function discordRequest(url) {
-  const response = await fetch("https://discord.com/api/v10" + url, {
-    headers: { Authorization: "Bot " + BOT_TOKEN }
-  });
-  if (!response.ok) {
-    console.error("Discord API error:", response.status, url, (await response.clone().text()).slice(0, 500));
+  if (!BOT_TOKEN) {
+    return new Response(
+      JSON.stringify({ message: "Bot token is not configured.", code: "BOT_TOKEN_MISSING" }),
+      { status: 503, headers: { "Content-Type": "application/json" } }
+    );
   }
-  return response;
+
+  try {
+    const response = await fetch("https://discord.com/api/v10" + url, {
+      headers: { Authorization: "Bot " + BOT_TOKEN },
+      signal: AbortSignal.timeout(15000)
+    });
+
+    if (!response.ok) {
+      let details = {};
+      try {
+        details = await response.clone().json();
+      } catch {}
+
+      const code = Number(details.code || 0);
+
+      // Expected in a public bot: the bot may not have access to every guild.
+      if (![10004, 50001, 50013].includes(code)) {
+        console.warn(
+          "[DISCORD API]",
+          response.status,
+          url,
+          details.message || "Request failed",
+          code || ""
+        );
+      }
+    }
+
+    return response;
+  } catch (error) {
+    console.warn("[DISCORD API NETWORK]", url, error.message);
+
+    return new Response(
+      JSON.stringify({
+        message: "Discord API temporarily unavailable. Please try again.",
+        code: "DISCORD_API_UNAVAILABLE"
+      }),
+      { status: 503, headers: { "Content-Type": "application/json" } }
+    );
+  }
 }
 
 async function verifyAnnouncementPermissions(guildId, channelId, everyone) {
@@ -197,7 +232,6 @@ async function verifyAnnouncementPermissions(guildId, channelId, everyone) {
   return { status: 200, error: null };
 }
 
-console.log("DASHBOARD OAUTH REDIRECT:", process.env.DISCORD_REDIRECT_URI);
 const {
   DISCORD_CLIENT_ID,
   DISCORD_CLIENT_SECRET,
@@ -262,7 +296,6 @@ app.get("/auth/discord", (req, res) => {
 
 app.get("/auth/discord/callback", async (req, res) => {
   try {
-console.log("DASHBOARD OAUTH REDIRECT:", process.env.DISCORD_REDIRECT_URI);
     const { code, state } = req.query;
 
     if (!code || !state || state !== req.session.oauthState) {
@@ -551,7 +584,6 @@ app.post("/api/moderation", async (req, res) => {
       return res.status(403).json({ error: "Access denied" });
     }
 
-console.log("DASHBOARD OAUTH REDIRECT:", process.env.DISCORD_REDIRECT_URI);
     const { modlogs, automodEnabled, spamLimit, moderationCommands } = req.body;
     const commandNames = ["warn","warnings","clearwarns","mute","unmute","kick","ban","unban"];
     if (!moderationCommands || typeof moderationCommands !== "object" ||
@@ -1198,7 +1230,6 @@ app.post("/api/welcome", async (req, res) => {
     }
     if (!BOT_TOKEN) return res.status(500).json({ error: "Bot token is not configured." });
 
-console.log("DASHBOARD OAUTH REDIRECT:", process.env.DISCORD_REDIRECT_URI);
     const { welcome, leave, welcomeMessage, leaveMessage } = req.body;
     const welcomeEmoji = String(req.body.welcomeEmoji || "").trim().slice(0, 100);
     const leaveEmoji = String(req.body.leaveEmoji || "").trim().slice(0, 100);
@@ -1512,7 +1543,6 @@ app.get("/api/tickets/reports", async (req, res) => {
 app.post("/api/tickets", async (req, res) => {
   try {
     const guildId = String(req.body.guildId || "");
-console.log("DASHBOARD OAUTH REDIRECT:", process.env.DISCORD_REDIRECT_URI);
     const { categoryId = "", logChannelId = "", panelChannelId = "", staffRoleId = "", createMessage } = req.body;
 
     if (!allowedGuild(req, guildId)) {
@@ -2200,7 +2230,6 @@ app.post("/api/giveaways", async (req, res) => {
   try {
     const guildId = String(req.body.guildId || "");
     const channelId = String(req.body.channelId || "");
-console.log("DASHBOARD OAUTH REDIRECT:", process.env.DISCORD_REDIRECT_URI);
     const { prize, winners, duration, description = "", host = "" } = req.body;
 
     if (!allowedGuild(req, guildId)) {
