@@ -3542,7 +3542,8 @@ app.get("/api/vip-support", async (req, res) => {
   if (!(await hasActivePremium(guildId))) return res.status(403).json({error:"Active Premium is required."});
   try {
     const config = await getGuildSettings(guildId) || {};
-    const requests = Array.isArray(config.vipSupport?.requests) ? config.vipSupport.requests : [];
+    const requests = (Array.isArray(config.vipSupport?.requests) ? config.vipSupport.requests : [])
+      .filter(item => String(item.createdBy || "") === String(req.session.user.id));
     res.json({requests:requests.slice().reverse()});
   } catch (e) {
     console.error("VIP support load:", e.message);
