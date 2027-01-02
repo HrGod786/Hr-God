@@ -55,3 +55,28 @@ __pycache__/
 .inline-check-temp/
 .premium-designer-check/
 .welcome-designer-check/
+
+# Private environment files
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Local backups
+*.bak
+*.bak-*
+*.backup
+*.backup-*
+*.before
+*.before-*
+index.*backup*
+dashboard-server*.bak*
+README.md.bak*
+
+# Temporary test files
+*-temp.js
+dashboard-check*.js
+canvas-test.png
+.patch-*.py
