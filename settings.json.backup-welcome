@@ -1,0 +1,1823 @@
+{
+  "1415213349456842754": {
+    "welcome": "1559266324364919025",
+    "welcomeBanner": "/uploads/852b36d98da97b622e040ad3d1749fd3.gif",
+    "premiumActive": true,
+    "premiumExpiresAt": 1799080077517,
+    "premiumPlanDays": 30,
+    "modlogs": "1570905283578962054",
+    "automodEnabled": true,
+    "spamLimit": 6,
+    "autoroles": {
+      "enabled": true,
+      "roleIds": []
+    },
+    "warnings": {},
+    "leveling": {
+      "xpMax": 25,
+      "xpMin": 15,
+      "enabled": true,
+      "message": "🎉 Congratulations {user}!\n\n🏆 You have reached Level {level}!\n⭐ Keep chatting and keep leveling up!",
+      "cooldown": 60,
+      "channelId": "1570905283578962054",
+      "rewardRole": "",
+      "rewardLevel": 5
+    },
+    "economyData": {
+      "1390016149025984543": {
+        "bank": 300,
+        "wallet": 700,
+        "workAt": 1796287282467,
+        "dailyAt": 1796282178024
+      }
+    },
+    "levelingData": {
+      "1390016149025984543": {
+        "xp": 76,
+        "level": 0
+      },
+      "1493641772364992563": {
+        "xp": 22,
+        "level": 0
+      }
+    },
+    "leave": "1559266324364919025",
+    "welcomeMessage": "╔══════════════════════════╗\n👑✨ HR GOD MARKET ✨👑\n╚══════════════════════════╝\n\n🎉 Welcome {user} 🎉\n\n🤝 Invited By: {inviterMention}\n\n📨 Members Invited: {invites}\n\n👥 Total Market Members: {memberCount}\n\n🛍️ Trade Fair | 🤝 Stay Trusted\n\n💙 WELCOME TO HR GOD MARKET! 👑🔥\n\n✦・𝐇𝐑 𝐆𝐎𝐃 𝐁𝐎𝐓",
+    "leaveMessage": "╔══════════════════════════╗\n✦・𝐆𝐎𝐎𝐃𝐁𝐘𝐄・✦\n╚══════════════════════════╝\n\n💔 {username} has left {server}.\n\n👥 Remaining Members: {memberCount}\n\nWe hope to see you again! ❤️",
+    "inviteTrackerEnabled": true,
+    "trackTotalInvites": true,
+    "trackActiveInvites": true,
+    "showInviterName": true,
+    "bannerColor": "#ff0000",
+    "bannerTextColor": "#ffffff",
+    "inviteTracker": {
+      "joinedByMember": {
+        "1493641772364992563": "1390016149025984543",
+        "1524416026471825570": "1390016149025984543"
+      },
+      "totalByInviter": {
+        "1390016149025984543": 44
+      },
+      "activeByInviter": {
+        "1390016149025984543": 22
+      }
+    },
+    "premiumAdminActivatedBy": "1390016149025984543",
+    "premiumAdminActivatedAt": 1796488077517,
+    "leaveBannerFile": "94707b04ff53397887bd4cc9025d8997.gif",
+    "logs": {
+      "events": {
+        "ban": true,
+        "unban": true,
+        "voiceJoin": true,
+        "memberJoin": true,
+        "roleCreate": true,
+        "roleDelete": true,
+        "roleUpdate": true,
+        "voiceLeave": true,
+        "memberLeave": true,
+        "messageEdit": true,
+        "avatarChange": true,
+        "channelCreate": true,
+        "channelDelete": true,
+        "messageDelete": true,
+        "nicknameChange": true,
+        "usernameChange": true
+      },
+      "channelId": "1570905283578962054",
+      "banAnnouncement": {
+        "emoji": "⛔",
+        "title": "Member Banned",
+        "message": "╔══════════════════════╗\n🔨 USER BANNED 🔨\n╚══════════════════════╝\n\n🚫 User: {user}\n👤 Username: {username}\n🆔 User ID: \"{userId}\"\n\n🏠 Server: {server}\n👥 Total Members: {memberCount}\n\n⚖️ Punishment: Permanent Ban\n🛡️ Action Taken By: HR GOD BOT\n\n━━━━━━━━━━━━━━━━━━━━\n🚨 This user has been banned from the server.\n\n💜 HR GOD SECURITY SYSTEM\n━━━━━━━━━━━━━━━━━━━━",
+        "bannerUrl": "",
+        "channelId": "1559266324364919025",
+        "bannerFile": "04e3bf31671f6a5e6532b7f93d480a07.gif"
+      }
+    },
+    "welcomeEmoji": "💖",
+    "leaveEmoji": "💔",
+    "suggestions": {
+      "suggestionChannel": "1570905283578962054"
+    },
+    "premiumFeatures": {
+      "sticky": null,
+      "giveaways": [],
+      "autoThread": false,
+      "activityStats": {
+        "members": 5,
+        "messages": 0,
+        "startedAt": 1798568711901
+      },
+      "birthdaySettings": {
+        "enabled": true,
+        "message": "🎂 Happy Birthday {user}! Have a wonderful day! 🎉",
+        "channelId": null
+      },
+      "scheduledAutorole": null
+    }
+  },
+  "1469421046695198784": {
+    "modlogs": "1502741802422243408",
+    "warnings": {
+      "1455557243453046895": [
+        {
+          "date": "2026-12-03T18:58:56.031Z",
+          "reason": "AutoMod: Exceeded the attachment limit (3)",
+          "moderator": "HR GOD BOT AutoMod"
+        },
+        {
+          "date": "2026-12-04T18:44:59.204Z",
+          "reason": "AutoMod: Exceeded the attachment limit (3)",
+          "moderator": "HR GOD BOT AutoMod"
+        },
+        {
+          "date": "2026-12-05T13:28:56.333Z",
+          "reason": "AutoMod: External links are not allowed",
+          "moderator": "HR GOD BOT AutoMod"
+        },
+        {
+          "date": "2026-12-05T13:29:07.112Z",
+          "reason": "AutoMod: External links are not allowed",
+          "moderator": "HR GOD BOT AutoMod"
+        },
+        {
+          "date": "2026-12-05T13:33:04.859Z",
+          "reason": "AutoMod: External links are not allowed",
+          "moderator": "HR GOD BOT AutoMod"
+        }
+      ],
+      "1468502217572220993": [
+        {
+          "date": "2026-12-01T15:32:32.958Z",
+          "reason": "check",
+          "moderator": "armankhan07737"
+        },
+        {
+          "date": "2026-12-02T19:47:17.137Z",
+          "reason": "🌻",
+          "moderator": "armankhan07737"
+        }
+      ]
+    },
+    "logs": {
+      "events": {
+        "ban": true,
+        "unban": true,
+        "voiceJoin": true,
+        "memberJoin": true,
+        "roleCreate": true,
+        "roleDelete": true,
+        "roleUpdate": true,
+        "voiceLeave": true,
+        "memberLeave": true,
+        "messageEdit": true,
+        "avatarChange": true,
+        "channelCreate": true,
+        "channelDelete": true,
+        "messageDelete": true,
+        "nicknameChange": true,
+        "usernameChange": true
+      },
+      "channelId": "1502741802422243408",
+      "banAnnouncement": {
+        "emoji": "⛔",
+        "bannerFile": "0d50a27a50ac0261ccd1e91a7240bf8a.gif"
+      }
+    },
+    "automodEnabled": true,
+    "spamLimit": 6,
+    "moderationCommands": {
+      "ban": true,
+      "kick": true,
+      "mute": true,
+      "warn": true,
+      "unban": true,
+      "unmute": true,
+      "warnings": true,
+      "clearwarns": true
+    },
+    "autoroles": {
+      "enabled": true,
+      "roleIds": [
+        "1503442988179652698"
+      ]
+    },
+    "levelingData": {
+      "839076422563528714": {
+        "xp": 1060,
+        "level": 3
+      },
+      "1109910259159535616": {
+        "xp": 4484,
+        "level": 6
+      },
+      "1275425842717134915": {
+        "xp": 34,
+        "level": 0
+      },
+      "1302618665346400378": {
+        "xp": 2250,
+        "level": 4
+      },
+      "1315602847332696075": {
+        "xp": 723,
+        "level": 2
+      },
+      "1351834771365560365": {
+        "xp": 399,
+        "level": 1
+      },
+      "1390016149025984543": {
+        "xp": 2451,
+        "level": 4
+      },
+      "1407675363370467458": {
+        "xp": 516,
+        "level": 2
+      },
+      "1428824983093641357": {
+        "xp": 3793,
+        "level": 6
+      },
+      "1455557243453046895": {
+        "xp": 5593,
+        "level": 7
+      },
+      "1468267355346960456": {
+        "xp": 2547,
+        "level": 5
+      },
+      "1468502217572220993": {
+        "xp": 5583,
+        "level": 7
+      },
+      "1472085289714454539": {
+        "xp": 345,
+        "level": 1
+      },
+      "1483039347920863394": {
+        "xp": 3941,
+        "level": 6
+      },
+      "1485246185181548557": {
+        "xp": 30,
+        "level": 0
+      },
+      "1503353079796596819": {
+        "xp": 2112,
+        "level": 4
+      },
+      "1520340857893552238": {
+        "xp": 321,
+        "level": 1
+      },
+      "1523614835978534943": {
+        "xp": 20,
+        "level": 0
+      },
+      "1552925718910996517": {
+        "xp": 6365,
+        "level": 7
+      },
+      "1566663017540886648": {
+        "xp": 1214,
+        "level": 3
+      },
+      "1577984708090921066": {
+        "xp": 102,
+        "level": 1
+      }
+    },
+    "leveling": {
+      "xpMax": 25,
+      "xpMin": 15,
+      "enabled": true,
+      "message": "🎉 Congratulations {user}!\n\n🏆 You have reached Level {level}!\n⭐ Keep chatting and keep leveling up!",
+      "cooldown": 60,
+      "channelId": "1502743570854051942",
+      "rewardRole": "",
+      "rewardLevel": 5
+    },
+    "economy": {
+      "enabled": true,
+      "workMax": 500,
+      "workMin": 100,
+      "currency": "Coins",
+      "bankEnabled": true,
+      "dailyReward": 500,
+      "workCooldown": 3600,
+      "startingBalance": 1000
+    },
+    "premiumActive": true,
+    "premiumPlanDays": 365,
+    "premiumExpiresAt": 1827850805146,
+    "premiumAdminActivatedBy": "1390016149025984543",
+    "premiumAdminActivatedAt": 1796314805146,
+    "tickets": {
+      "categoryId": "1502717974866300948",
+      "openTickets": {},
+      "staffRoleId": "1503443924243583056",
+      "logChannelId": "1502741802422243408",
+      "createMessage": "🎫 NEED HELP?\n\nHaving an issue? Click the button below to create a support ticket. 💗\n\nOur staff will assist you shortly! ✨",
+      "ticketCounter": 3,
+      "panelChannelId": "1502721294427492463"
+    },
+    "welcome": "1502741706762748019",
+    "leave": "1560696408548581460",
+    "welcomeMessage": "╔══════════════════════════╗\n✦・𝐖𝐄𝐋𝐂𝐎𝐌𝐄・✦\n╚══════════════════════════╝\n\n👑 Welcome {displayName}!\n\n✨ Welcome to {server}\n\n━━━━━━━━━━━━━━━━━━━━\n\n📨 INVITATION DETAILS\n\n♛ Invited By: {inviterName}\n♛ Invite Code: \"{inviteCode}\"\n♛ Total Invites: \"{invites}\"\n♛ Active Invites: \"{activeInvites}\"\n\n━━━━━━━━━━━━━━━━━━━━\n\n💎 You are our #{memberCount} Member!\n\n❤️ Enjoy your stay & have fun!\n\n✦・𝐇𝐑 𝐆𝐎𝐃 𝐁𝐎𝐓",
+    "leaveMessage": "╔══════════════════════════╗\n✦・𝐆𝐎𝐎𝐃𝐁𝐘𝐄・✦\n╚══════════════════════════╝\n\n💔 {username} has left {server}.\n\n👥 Remaining Members: {memberCount}\n\nWe hope to see you again! ❤️",
+    "inviteTrackerEnabled": true,
+    "trackTotalInvites": true,
+    "trackActiveInvites": true,
+    "showInviterName": true,
+    "bannerColor": "#171722",
+    "bannerTextColor": "#ffffff",
+    "welcomeBanner": "/uploads/a7d8d7731e7b1584d54ac3056974ab81.gif",
+    "premiumModeration": {
+      "enabled": true,
+      "antiSpam": false,
+      "antiLinks": false,
+      "spamLimit": 6,
+      "updatedAt": 1796481246291,
+      "antiInvite": false,
+      "maxMentions": 5,
+      "logChannelId": "",
+      "exemptRoleIds": [
+        "1503443795679903785"
+      ],
+      "capsProtection": false,
+      "maxCapsPercent": 75,
+      "exemptChannelIds": [
+        "1502737626845806752",
+        "1502741594976161953",
+        "1502741760408031372",
+        "1502741802422243408",
+        "1502741849536991374"
+      ],
+      "mentionProtection": false
+    },
+    "badWords": {
+      "words": [
+        "Maderchod",
+        "Chinaar",
+        "Randi",
+        "Bahanchod",
+        "Bkl",
+        "Mc",
+        "Bc",
+        "Raand",
+        "Chinaal",
+        "Boor"
+      ],
+      "enabled": true,
+      "updatedAt": 1796320505386
+    },
+    "autoMod": {
+      "enabled": true,
+      "spamLimit": 6,
+      "updatedAt": 1796481296879,
+      "maxMentions": 5,
+      "minCapsLength": 12,
+      "maxAttachments": 3,
+      "maxCapsPercent": 75,
+      "trustedDomains": [],
+      "honeypotEnabled": false,
+      "linkSpamEnabled": false,
+      "slowmodeEnabled": false,
+      "slowmodeSeconds": 5,
+      "honeypotChannelId": "",
+      "inviteSpamEnabled": true,
+      "slowmodeChannelId": "",
+      "warnSystemEnabled": true,
+      "mentionSpamEnabled": true,
+      "attachmentSpamEnabled": false,
+      "capsProtectionEnabled": false,
+      "blockUntrustedLinksEnabled": false
+    },
+    "inviteTracker": {
+      "joinedByMember": {
+        "1407675363370467458": "1552925718910996517",
+        "1468502217572220993": "1390016149025984543",
+        "1490050675260919828": "1315602847332696075",
+        "1520340857893552238": "1503353079796596819"
+      },
+      "totalByInviter": {
+        "1315602847332696075": 1,
+        "1390016149025984543": 3,
+        "1483039347920863394": 1,
+        "1503353079796596819": 1,
+        "1552925718910996517": 1
+      },
+      "activeByInviter": {
+        "1315602847332696075": 1,
+        "1390016149025984543": 2,
+        "1483039347920863394": 0,
+        "1503353079796596819": 1,
+        "1552925718910996517": 1
+      }
+    },
+    "customCommands": [
+      {
+        "enabled": true,
+        "trigger": "!help",
+        "response": "💡 PRINCE FAMILY HELP\n\n!rules - Server Rules 📜\n!info - Server Info 🏰\n!ticket - Create Ticket 🎫\n!social - Social Links 🔗\n\nNeed help? Contact Staff 💗"
+      },
+      {
+        "enabled": true,
+        "trigger": "!info",
+        "response": "🏰 PRINCE FAMILY\n\nWelcome to our family! 💗\n\n✨ Stay Active\n🤝 Respect Everyone\n🎀 Make New Friends\n👑 Enjoy Your Time\n\nTHANK YOU FOR BEING HERE!"
+      },
+      {
+        "enabled": true,
+        "trigger": "!owner",
+        "response": "👑 PRINCE FAMILY OWNER\n\nNeed any help?\nContact Server Owner.\n\n💗 Respect the Owner & Staff!"
+      },
+      {
+        "enabled": true,
+        "trigger": "!ticket",
+        "response": "🎫 NEED SUPPORT?\n\nHaving any issue?\nOpen a ticket and our staff will help you.\n\n💗 PRINCE FAMILY SUPPORT"
+      },
+      {
+        "enabled": true,
+        "trigger": "!rules",
+        "response": "📜 PRINCE FAMILY RULES\n\n1. Respect Everyone 💗\n2. No Spamming 🚫\n3. No Abuse or Toxicity ⚠️\n4. No Advertising 🔒\n5. Follow Staff Instructions 👑\n\nEnjoy Your Stay! ✨"
+      }
+    ],
+    "economyData": {
+      "1390016149025984543": {
+        "bank": 1000,
+        "wallet": 0,
+        "workAt": 0,
+        "dailyAt": 0
+      }
+    },
+    "welcomeEmoji": "💖",
+    "leaveEmoji": "💔",
+    "premiumFeatures": {
+      "activityStats": {
+        "members": 0,
+        "messages": 16,
+        "startedAt": 1798467120726
+      }
+    },
+    "leaveBannerFile": "2e7a64d1985cc634c23bc5d2bed6e4da.gif"
+  },
+  "1417574585896796257": {
+    "levelingData": {
+      "497928327907115009": {
+        "xp": 40,
+        "level": 0
+      },
+      "683611673034096650": {
+        "xp": 70,
+        "level": 0
+      },
+      "757957854568251433": {
+        "xp": 83,
+        "level": 0
+      },
+      "839076422563528714": {
+        "xp": 24,
+        "level": 0
+      },
+      "873229499347664897": {
+        "xp": 186,
+        "level": 1
+      },
+      "887707611556876338": {
+        "xp": 41,
+        "level": 0
+      },
+      "892580491063099482": {
+        "xp": 24,
+        "level": 0
+      },
+      "912951616334880768": {
+        "xp": 21,
+        "level": 0
+      },
+      "916376088672882729": {
+        "xp": 55,
+        "level": 0
+      },
+      "936978189211815976": {
+        "xp": 54,
+        "level": 0
+      },
+      "992723322615902249": {
+        "xp": 68,
+        "level": 0
+      },
+      "1118835170758361129": {
+        "xp": 170,
+        "level": 1
+      },
+      "1225141444298145852": {
+        "xp": 163,
+        "level": 1
+      },
+      "1302618665346400378": {
+        "xp": 37,
+        "level": 0
+      },
+      "1307019751457030214": {
+        "xp": 22,
+        "level": 0
+      },
+      "1307581149761110049": {
+        "xp": 165,
+        "level": 1
+      },
+      "1315602847332696075": {
+        "xp": 73,
+        "level": 0
+      },
+      "1321369513610051625": {
+        "xp": 80,
+        "level": 0
+      },
+      "1330860735135223848": {
+        "xp": 16,
+        "level": 0
+      },
+      "1333691926943236136": {
+        "xp": 36,
+        "level": 0
+      },
+      "1338043780821159936": {
+        "xp": 588,
+        "level": 2
+      },
+      "1338458368133562380": {
+        "xp": 59,
+        "level": 0
+      },
+      "1351482179883896842": {
+        "xp": 79,
+        "level": 0
+      },
+      "1352582088825507861": {
+        "xp": 134,
+        "level": 1
+      },
+      "1353308482648145994": {
+        "xp": 22,
+        "level": 0
+      },
+      "1359207096435998750": {
+        "xp": 59,
+        "level": 0
+      },
+      "1362765350915281147": {
+        "xp": 17,
+        "level": 0
+      },
+      "1365265998948864011": {
+        "xp": 137,
+        "level": 1
+      },
+      "1370501473791770784": {
+        "xp": 580,
+        "level": 2
+      },
+      "1376175139980574781": {
+        "xp": 220,
+        "level": 1
+      },
+      "1376415295799033938": {
+        "xp": 108,
+        "level": 1
+      },
+      "1382628197593514030": {
+        "xp": 2982,
+        "level": 5
+      },
+      "1385503182565671023": {
+        "xp": 58,
+        "level": 0
+      },
+      "1389631516866379847": {
+        "xp": 116,
+        "level": 1
+      },
+      "1390016149025984543": {
+        "xp": 315,
+        "level": 1
+      },
+      "1392509222587207732": {
+        "xp": 21,
+        "level": 0
+      },
+      "1400860919679942708": {
+        "xp": 944,
+        "level": 3
+      },
+      "1401115696292958301": {
+        "xp": 23,
+        "level": 0
+      },
+      "1406565069202133062": {
+        "xp": 23,
+        "level": 0
+      },
+      "1407259916376346707": {
+        "xp": 59,
+        "level": 0
+      },
+      "1407675363370467458": {
+        "xp": 199,
+        "level": 1
+      },
+      "1412364233651257424": {
+        "xp": 20,
+        "level": 0
+      },
+      "1415142986999660547": {
+        "xp": 42,
+        "level": 0
+      },
+      "1421401100606771233": {
+        "xp": 648,
+        "level": 2
+      },
+      "1424249978108514335": {
+        "xp": 227,
+        "level": 1
+      },
+      "1424388630033465485": {
+        "xp": 81,
+        "level": 0
+      },
+      "1426143935130238977": {
+        "xp": 832,
+        "level": 2
+      },
+      "1428565916563537951": {
+        "xp": 1037,
+        "level": 3
+      },
+      "1428824983093641357": {
+        "xp": 936,
+        "level": 3
+      },
+      "1430275922837372984": {
+        "xp": 89,
+        "level": 0
+      },
+      "1431535611986051195": {
+        "xp": 58,
+        "level": 0
+      },
+      "1435469125991534633": {
+        "xp": 91,
+        "level": 0
+      },
+      "1435641975553527848": {
+        "xp": 19,
+        "level": 0
+      },
+      "1435925907880677468": {
+        "xp": 67,
+        "level": 0
+      },
+      "1439511060842545343": {
+        "xp": 37,
+        "level": 0
+      },
+      "1442532361723183266": {
+        "xp": 23,
+        "level": 0
+      },
+      "1444010606763180085": {
+        "xp": 114,
+        "level": 1
+      },
+      "1445729008443461672": {
+        "xp": 32,
+        "level": 0
+      },
+      "1449465584713470180": {
+        "xp": 327,
+        "level": 1
+      },
+      "1451912930940686408": {
+        "xp": 177,
+        "level": 1
+      },
+      "1451970949841948815": {
+        "xp": 62,
+        "level": 0
+      },
+      "1452127052479336589": {
+        "xp": 271,
+        "level": 1
+      },
+      "1453239318108967047": {
+        "xp": 110,
+        "level": 1
+      },
+      "1453965639986184385": {
+        "xp": 97,
+        "level": 0
+      },
+      "1455552721494085853": {
+        "xp": 92,
+        "level": 0
+      },
+      "1455557243453046895": {
+        "xp": 438,
+        "level": 2
+      },
+      "1456666307675291690": {
+        "xp": 46,
+        "level": 0
+      },
+      "1457339484386361404": {
+        "xp": 45,
+        "level": 0
+      },
+      "1458047769037246549": {
+        "xp": 50,
+        "level": 0
+      },
+      "1460292578392932524": {
+        "xp": 50,
+        "level": 0
+      },
+      "1462432464122413180": {
+        "xp": 17,
+        "level": 0
+      },
+      "1464913662937399444": {
+        "xp": 133,
+        "level": 1
+      },
+      "1465023184792191119": {
+        "xp": 18,
+        "level": 0
+      },
+      "1468267355346960456": {
+        "xp": 109,
+        "level": 1
+      },
+      "1470389083787235561": {
+        "xp": 152,
+        "level": 1
+      },
+      "1471472220571308155": {
+        "xp": 195,
+        "level": 1
+      },
+      "1476026441216032780": {
+        "xp": 400,
+        "level": 2
+      },
+      "1477698776503418981": {
+        "xp": 222,
+        "level": 1
+      },
+      "1483039347920863394": {
+        "xp": 1039,
+        "level": 3
+      },
+      "1483497400273473667": {
+        "xp": 81,
+        "level": 0
+      },
+      "1485957162864738414": {
+        "xp": 21,
+        "level": 0
+      },
+      "1486197460694077612": {
+        "xp": 65,
+        "level": 0
+      },
+      "1487052500820426863": {
+        "xp": 24,
+        "level": 0
+      },
+      "1487115212397084743": {
+        "xp": 78,
+        "level": 0
+      },
+      "1488151550701338744": {
+        "xp": 88,
+        "level": 0
+      },
+      "1488431304406990938": {
+        "xp": 81,
+        "level": 0
+      },
+      "1490178140541030591": {
+        "xp": 25,
+        "level": 0
+      },
+      "1491389737414693077": {
+        "xp": 37,
+        "level": 0
+      },
+      "1493156094359502888": {
+        "xp": 20,
+        "level": 0
+      },
+      "1493603903248404561": {
+        "xp": 80,
+        "level": 0
+      },
+      "1501973282667102228": {
+        "xp": 1634,
+        "level": 4
+      },
+      "1503353079796596819": {
+        "xp": 2274,
+        "level": 4
+      },
+      "1505175669368164404": {
+        "xp": 433,
+        "level": 2
+      },
+      "1506568127603802223": {
+        "xp": 78,
+        "level": 0
+      },
+      "1507233016320233514": {
+        "xp": 57,
+        "level": 0
+      },
+      "1507749170939957379": {
+        "xp": 43,
+        "level": 0
+      },
+      "1508843657426632715": {
+        "xp": 61,
+        "level": 0
+      },
+      "1511549491025678416": {
+        "xp": 139,
+        "level": 1
+      },
+      "1513052292088336385": {
+        "xp": 24,
+        "level": 0
+      },
+      "1516292433002893340": {
+        "xp": 21,
+        "level": 0
+      },
+      "1519638794045755432": {
+        "xp": 31,
+        "level": 0
+      },
+      "1520340857893552238": {
+        "xp": 444,
+        "level": 2
+      },
+      "1521478904076828773": {
+        "xp": 333,
+        "level": 1
+      },
+      "1522423238695714916": {
+        "xp": 56,
+        "level": 0
+      },
+      "1522831881585037414": {
+        "xp": 148,
+        "level": 1
+      },
+      "1523706436243427428": {
+        "xp": 15,
+        "level": 0
+      },
+      "1524014254213042288": {
+        "xp": 40,
+        "level": 0
+      },
+      "1525910574473543800": {
+        "xp": 101,
+        "level": 1
+      },
+      "1527117082943029370": {
+        "xp": 124,
+        "level": 1
+      },
+      "1527633217245417532": {
+        "xp": 950,
+        "level": 3
+      },
+      "1529857572847358003": {
+        "xp": 251,
+        "level": 1
+      },
+      "1530095198011396147": {
+        "xp": 196,
+        "level": 1
+      },
+      "1531386965746913442": {
+        "xp": 79,
+        "level": 0
+      },
+      "1531716373397639199": {
+        "xp": 479,
+        "level": 2
+      },
+      "1532976627901005908": {
+        "xp": 98,
+        "level": 0
+      },
+      "1533380872848277629": {
+        "xp": 15,
+        "level": 0
+      },
+      "1533814269252993125": {
+        "xp": 25,
+        "level": 0
+      },
+      "1535967742967160863": {
+        "xp": 63,
+        "level": 0
+      },
+      "1536058366546149508": {
+        "xp": 372,
+        "level": 1
+      },
+      "1538082613456011335": {
+        "xp": 314,
+        "level": 1
+      },
+      "1542183589943189682": {
+        "xp": 52,
+        "level": 0
+      },
+      "1542924022549840002": {
+        "xp": 130,
+        "level": 1
+      },
+      "1544894248292188222": {
+        "xp": 16,
+        "level": 0
+      },
+      "1545072006322585761": {
+        "xp": 1465,
+        "level": 3
+      },
+      "1545234298355974146": {
+        "xp": 150,
+        "level": 1
+      },
+      "1545771388399394883": {
+        "xp": 40,
+        "level": 0
+      },
+      "1545810202232885258": {
+        "xp": 91,
+        "level": 0
+      },
+      "1546579322960220273": {
+        "xp": 16,
+        "level": 0
+      },
+      "1546858562813435932": {
+        "xp": 33,
+        "level": 0
+      },
+      "1547262979861389353": {
+        "xp": 329,
+        "level": 1
+      },
+      "1550372501907972132": {
+        "xp": 193,
+        "level": 1
+      },
+      "1550961519162957954": {
+        "xp": 106,
+        "level": 1
+      },
+      "1552925718910996517": {
+        "xp": 623,
+        "level": 2
+      },
+      "1553712702369693716": {
+        "xp": 59,
+        "level": 0
+      },
+      "1553762437751378025": {
+        "xp": 409,
+        "level": 2
+      },
+      "1555847533945954306": {
+        "xp": 746,
+        "level": 2
+      },
+      "1556927476708548668": {
+        "xp": 23,
+        "level": 0
+      },
+      "1556942096206659736": {
+        "xp": 161,
+        "level": 1
+      },
+      "1557449878072725517": {
+        "xp": 20,
+        "level": 0
+      },
+      "1558018385177088092": {
+        "xp": 96,
+        "level": 0
+      },
+      "1558030143300178045": {
+        "xp": 35,
+        "level": 0
+      },
+      "1558144048190193865": {
+        "xp": 1204,
+        "level": 3
+      },
+      "1558723013073969205": {
+        "xp": 90,
+        "level": 0
+      },
+      "1559160919764766754": {
+        "xp": 15,
+        "level": 0
+      },
+      "1559269233295106058": {
+        "xp": 345,
+        "level": 1
+      },
+      "1559502158217617449": {
+        "xp": 16,
+        "level": 0
+      },
+      "1559768345199255666": {
+        "xp": 62,
+        "level": 0
+      },
+      "1559856894179418141": {
+        "xp": 24,
+        "level": 0
+      },
+      "1560293320893141037": {
+        "xp": 17,
+        "level": 0
+      },
+      "1562779422606495934": {
+        "xp": 61,
+        "level": 0
+      },
+      "1563088111435649045": {
+        "xp": 22,
+        "level": 0
+      },
+      "1563871874730037254": {
+        "xp": 168,
+        "level": 1
+      },
+      "1565040682513473627": {
+        "xp": 57,
+        "level": 0
+      },
+      "1566663017540886648": {
+        "xp": 566,
+        "level": 2
+      },
+      "1567831526073307207": {
+        "xp": 44,
+        "level": 0
+      },
+      "1569285066100580363": {
+        "xp": 31,
+        "level": 0
+      },
+      "1571175906653896754": {
+        "xp": 56,
+        "level": 0
+      },
+      "1571868535792078859": {
+        "xp": 41,
+        "level": 0
+      },
+      "1571878598384558113": {
+        "xp": 35,
+        "level": 0
+      },
+      "1572578046635147346": {
+        "xp": 66,
+        "level": 0
+      },
+      "1574242105637863606": {
+        "xp": 177,
+        "level": 1
+      },
+      "1574716797360279685": {
+        "xp": 68,
+        "level": 0
+      },
+      "1576153598528716944": {
+        "xp": 605,
+        "level": 2
+      },
+      "1577033418376487023": {
+        "xp": 16,
+        "level": 0
+      },
+      "1577273953859408002": {
+        "xp": 149,
+        "level": 1
+      },
+      "1577984708090921066": {
+        "xp": 41,
+        "level": 0
+      },
+      "1578416566880440511": {
+        "xp": 41,
+        "level": 0
+      },
+      "1579326714860015679": {
+        "xp": 96,
+        "level": 0
+      },
+      "1582781173505986724": {
+        "xp": 58,
+        "level": 0
+      },
+      "1586067730006802552": {
+        "xp": 92,
+        "level": 0
+      },
+      "1587396550127132786": {
+        "xp": 42,
+        "level": 0
+      }
+    },
+    "leveling": {
+      "xpMax": 25,
+      "xpMin": 15,
+      "enabled": true,
+      "message": "🎉 Congratulations {user}!\n\n🏆 You have reached Level {level}!\n⭐ Keep chatting and keep leveling up!",
+      "cooldown": 60,
+      "channelId": "1558894969371234354",
+      "rewardRole": "",
+      "rewardLevel": 5,
+      "voiceXpEnabled": false,
+      "voiceXpPerMinute": 5
+    },
+    "premiumActive": true,
+    "premiumPlanDays": 365,
+    "premiumExpiresAt": 1859386673862,
+    "premiumAdminActivatedBy": "1390016149025984543",
+    "premiumAdminActivatedAt": 1796314694298,
+    "welcome": "1528710891653173409",
+    "leave": "1528765684979470478",
+    "welcomeMessage": "╔══════════════════════════╗\n👑✨ HR GOD MARKET ✨👑\n╚══════════════════════════╝\n\n🎉 Welcome {user} 🎉\n\n🤝 Invited By: {inviterMention}\n\n📨 Members Invited: {invites}\n\n👥 Total Market Members: {memberCount}\n\n🛍️ Trade Fair | 🤝 Stay Trusted\n\n💙 WELCOME TO HR GOD MARKET! 👑🔥\n\n✦・𝐇𝐑 𝐆𝐎𝐃 𝐁𝐎𝐓",
+    "leaveMessage": "╔══════════════════════════╗\n✦・𝐆𝐎𝐎𝐃𝐁𝐘𝐄・✦\n╚══════════════════════════╝\n\n💔 {username} has left {server}.\n\n👥 Remaining Members: {memberCount}\n\nWe hope to see you again! ❤️",
+    "inviteTrackerEnabled": true,
+    "trackTotalInvites": true,
+    "trackActiveInvites": false,
+    "showInviterName": true,
+    "bannerColor": "#ff0000",
+    "bannerTextColor": "#ffffff",
+    "welcomeBanner": "/uploads/f0a373db1a4ce76c5460ca42863ef4a8.gif",
+    "inviteTracker": {
+      "joinedByMember": {
+        "1143524572172406815": "1552925718910996517",
+        "1302618665346400378": "1552925718910996517",
+        "1522511445399568463": "1552925718910996517"
+      },
+      "totalByInviter": {
+        "757957854568251433": 1,
+        "779562263093837904": 1,
+        "892580491063099482": 1,
+        "1313028354513047604": 1,
+        "1321369513610051625": 1,
+        "1390016149025984543": 5,
+        "1412364233651257424": 1,
+        "1424249978108514335": 1,
+        "1426143935130238977": 4,
+        "1428565916563537951": 1,
+        "1428824983093641357": 1,
+        "1439511060842545343": 2,
+        "1452127052479336589": 1,
+        "1455557243453046895": 1,
+        "1472085289714454539": 5,
+        "1483039347920863394": 2,
+        "1485957162864738414": 1,
+        "1493244894594994367": 1,
+        "1501973282667102228": 2,
+        "1503353079796596819": 3,
+        "1510267979491840121": 1,
+        "1510593397432258640": 1,
+        "1527117082943029370": 1,
+        "1531716373397639199": 1,
+        "1535967742967160863": 1,
+        "1542924022549840002": 4,
+        "1544894248292188222": 1,
+        "1545072006322585761": 23,
+        "1552925718910996517": 9,
+        "1558144048190193865": 2,
+        "1559160919764766754": 1,
+        "1559856894179418141": 1,
+        "1566663017540886648": 6
+      },
+      "activeByInviter": {
+        "1552925718910996517": 3
+      }
+    },
+    "leaveBannerFile": "947f1c53eceae359cc28ec150caad5b8.gif",
+    "logs": {
+      "events": {
+        "ban": true,
+        "unban": true,
+        "voiceJoin": true,
+        "memberJoin": true,
+        "roleCreate": true,
+        "roleDelete": true,
+        "roleUpdate": true,
+        "voiceLeave": true,
+        "memberLeave": true,
+        "messageEdit": true,
+        "avatarChange": true,
+        "channelCreate": true,
+        "channelDelete": true,
+        "messageDelete": true,
+        "nicknameChange": true,
+        "usernameChange": true
+      },
+      "channelId": "",
+      "banAnnouncement": {
+        "emoji": "✋",
+        "title": "Member Banned",
+        "message": "╔══════════════════════╗\n🔨 USER BANNED 🔨\n╚══════════════════════╝\n\n🚫 User: {user}\n👤 Username: {username}\n🆔 User ID: \"{userId}\"\n\n🏠 Server: {server}\n👥 Total Members: {memberCount}\n\n⚖️ Punishment: Permanent Ban\n🛡️ Action Taken By: HR GOD BOT\n\n━━━━━━━━━━━━━━━━━━━━\n🚨 This user has been banned from the server.\n\n💜 HR GOD SECURITY SYSTEM\n━━━━━━━━━━━━━━━━━━━━",
+        "bannerUrl": "",
+        "channelId": "1578796364031205396",
+        "bannerFile": "8f2bece67dbc4ed7cbf5a5076819cb5b.gif"
+      }
+    },
+    "autoMod": {
+      "enabled": true,
+      "spamLimit": 6,
+      "updatedAt": 1796833864711,
+      "maxMentions": 5,
+      "minCapsLength": 12,
+      "maxAttachments": 3,
+      "maxCapsPercent": 75,
+      "trustedDomains": [],
+      "honeypotEnabled": false,
+      "linkSpamEnabled": false,
+      "slowmodeEnabled": false,
+      "slowmodeSeconds": 5,
+      "honeypotChannelId": "",
+      "inviteSpamEnabled": false,
+      "slowmodeChannelId": "",
+      "warnSystemEnabled": false,
+      "mentionSpamEnabled": false,
+      "attachmentSpamEnabled": false,
+      "capsProtectionEnabled": false,
+      "blockUntrustedLinksEnabled": false
+    },
+    "economy": {
+      "enabled": true,
+      "workMax": 500,
+      "workMin": 100,
+      "currency": "Coins",
+      "bankEnabled": true,
+      "dailyReward": 500,
+      "workCooldown": 60,
+      "startingBalance": 1000
+    },
+    "modlogs": "",
+    "tickets": {
+      "categoryId": "",
+      "openTickets": {},
+      "staffRoleId": "",
+      "logChannelId": "",
+      "createMessage": "Need help? Click the button below to open a support ticket.",
+      "ticketCounter": 0,
+      "panelChannelId": ""
+    },
+    "autoroles": {
+      "enabled": true,
+      "roleIds": [
+        "1528722162792403086"
+      ]
+    },
+    "spamLimit": 6,
+    "serverStats": {
+      "enabled": true,
+      "botLabel": "Bots",
+      "voiceLabel": "In Voice",
+      "memberLabel": "Members",
+      "onlineLabel": "Online",
+      "categoryName": "📊 SERVER STATS",
+      "updateInterval": 5
+    },
+    "suggestions": {
+      "enabled": true,
+      "staffRole": "",
+      "reviewChannel": "",
+      "statusMessage": "Thank you for your suggestion!",
+      "approvedChannel": "",
+      "rejectedChannel": ""
+    },
+    "automodEnabled": true,
+    "globalSettings": {
+      "modOnly": false,
+      "botChannels": [],
+      "ignoredRoles": [],
+      "botManagerRole": "",
+      "ignoredChannels": [],
+      "allowElevatedRoles": false,
+      "ignoreOverwriteRoles": [],
+      "ignoreOverwriteChannels": []
+    },
+    "premiumModeration": {
+      "enabled": false,
+      "antiSpam": true,
+      "antiLinks": false,
+      "spamLimit": 6,
+      "updatedAt": 1796833882307,
+      "antiInvite": false,
+      "maxMentions": 5,
+      "logChannelId": "",
+      "exemptRoleIds": [],
+      "capsProtection": false,
+      "maxCapsPercent": 75,
+      "exemptChannelIds": [],
+      "mentionProtection": false
+    },
+    "moderationCommands": {
+      "ban": true,
+      "kick": true,
+      "mute": true,
+      "warn": true,
+      "unban": true,
+      "unmute": true,
+      "warnings": true,
+      "clearwarns": true
+    },
+    "welcomeEmoji": "💖",
+    "leaveEmoji": "💔",
+    "premiumFeatures": {
+      "sticky": {
+        "message": "📌 HR GOD MARKET — BUY • SELL • \n\n━━━━━━━━━━━━━━━━━━━━\n\n🛒 AVAILABLE MARKETPLACE CATEGORIES\n\n🏠 House & Property\n🚗 Cars & Bikes\n🏢 Business Deals\n💰 Game Currency\n🎮 Game Accounts & Items\n👕 Skins & Accessories\n\n━━━━━━━━━━━━━━━━━━━━\n\n⚠️ IMPORTANT TRADING RULES\n\n1️⃣ Post your listing only in its respective category channel.\n\n2️⃣ Never trust anyone blindly. Verify the buyer and seller before dealing.\n\n3️⃣ Never make payments without checking the product and confirming all details.\n\n4️⃣ Always mention the correct price, product details and condition.\n\n5️⃣ Fake proofs, scams, fraud and misleading advertisements are strictly prohibited.\n\n6️⃣ Never share your password, OTP or private account information.\n\n7️⃣ Do not spam or post unrelated advertisements.\n\n8️⃣ Report suspicious users and activities to the server staff.\n\n━━━━━━━━━━━━━━━━━━━━\n\n🔐 SAFETY NOTICE\n\nAll private transactions are at your own risk. HR GOD MARKET does not guarantee private deals.\n\n💜 BUY SMART • SELL SMART • TRADE SAFE\n\nHR GOD MARKET",
+        "channelId": "1528711868242464809",
+        "lastMessageId": null
+      },
+      "autoThread": false,
+      "activityStats": {
+        "members": 2,
+        "messages": 5,
+        "startedAt": 1798471132691
+      },
+      "birthdaySettings": {
+        "enabled": true,
+        "message": "🎉 HAPPY BIRTHDAY, {user}! 🎂\n\n━━━━━━━━━━━━━━━━━━━━\n\nToday is your special day! 🥳\n\nWishing you a wonderful birthday filled with happiness, success, good health and unforgettable memories.\n\nMay all your dreams come true and may the year ahead bring you endless opportunities! 💫\n\n🎁 Enjoy your special day!\n\n━━━━━━━━━━━━━━━━━━━━\n\n💜 BEST WISHES FROM HR GOD COMMUNITY\n\n@everyone, let's wish {user} a very Happy Birthday! 🎊",
+        "channelId": "1558894969371234354"
+      },
+      "scheduledAutorole": null
+    }
+  },
+  "1482272789309161507": {
+    "levelingData": {
+      "1321919405441028106": {
+        "xp": 311,
+        "level": 1
+      },
+      "1351834771365560365": {
+        "xp": 44,
+        "level": 0
+      },
+      "1367237025945616435": {
+        "xp": 62,
+        "level": 0
+      },
+      "1390016149025984543": {
+        "xp": 58,
+        "level": 0
+      },
+      "1400860919679942708": {
+        "xp": 184,
+        "level": 1
+      },
+      "1415142986999660547": {
+        "xp": 80,
+        "level": 0
+      },
+      "1427671474642096198": {
+        "xp": 15,
+        "level": 0
+      },
+      "1428824983093641357": {
+        "xp": 360,
+        "level": 1
+      },
+      "1435469125991534633": {
+        "xp": 122,
+        "level": 1
+      },
+      "1435641975553527848": {
+        "xp": 15,
+        "level": 0
+      },
+      "1455557243453046895": {
+        "xp": 61,
+        "level": 0
+      },
+      "1465023184792191119": {
+        "xp": 75,
+        "level": 0
+      },
+      "1468254438861967490": {
+        "xp": 162,
+        "level": 1
+      },
+      "1468267355346960456": {
+        "xp": 304,
+        "level": 1
+      },
+      "1468502217572220993": {
+        "xp": 20,
+        "level": 0
+      },
+      "1503353079796596819": {
+        "xp": 25,
+        "level": 0
+      },
+      "1545234298355974146": {
+        "xp": 38,
+        "level": 0
+      },
+      "1566388442206576792": {
+        "xp": 161,
+        "level": 1
+      }
+    },
+    "welcome": "1482272790248951820",
+    "leave": "1529020306231132302",
+    "welcomeMessage": "╭━━━━━━━━━━━━━━━୨ৎ\n👑 𝐖𝐄𝐋𝐂𝐎𝐌𝐄 𝐓𝐎 𝐏𝐑𝐈𝐍𝐂𝐄 𝐅𝐀𝐌𝐈𝐋𝐘 👑\n╰━━━━━━━━━━━━━━━୨ৎ\n\n🎀 A warm welcome to {user}!\n\n💗 New Member: {username}\n\n💌 Invited By: {inviterMention}\n\n👥 Member Count: #{memberCount}\n\n🏰 Welcome to 𓆩・.𝐏𝐑𝐈𝐍𝐂𝐄 𝐅𝐀𝐌𝐈𝐋𝐘.・𓆪\n\n✨ Make friends, enjoy and stay active!\n\n💕 Respect Everyone & Spread Love.\n\n╰┈➤ 𝐄𝐍𝐉𝐎𝐘 𝐘𝐎𝐔𝐑 𝐒𝐓𝐀𝐘! 🌸",
+    "leaveMessage": "╭━━━━━━━━━━━━━━━━━━╮\n🥀 𝐆𝐎𝐎𝐃𝐁𝐘𝐄 𝐅𝐑𝐎𝐌 𝐏𝐑𝐈𝐍𝐂𝐄 𝐅𝐀𝐌𝐈𝐋𝐘 🥀\n╰━━━━━━━━━━━━━━━━━━╯\n\n💔 Member: {username}\n\n🥀 Someone has left our family.\n\n👥 Remaining Members: {memberCount}\n\n🏰 You will always be a part of our memories.\n\n💕 We hope to see you again!\n\n╰┈➤ 𝐓𝐀𝐊𝐄 𝐂𝐀𝐑𝐄! 🖤",
+    "inviteTrackerEnabled": true,
+    "trackTotalInvites": true,
+    "trackActiveInvites": true,
+    "showInviterName": true,
+    "bannerColor": "#171722",
+    "bannerTextColor": "#ffffff",
+    "welcomeBanner": "/uploads/97929d4bbe07423da07979e8f152ab45.gif",
+    "modlogs": "1485165332611203115",
+    "automodEnabled": true,
+    "spamLimit": 6,
+    "moderationCommands": {
+      "ban": true,
+      "kick": true,
+      "mute": true,
+      "warn": true,
+      "unban": true,
+      "unmute": true,
+      "warnings": true,
+      "clearwarns": true
+    },
+    "autoMod": {
+      "enabled": true,
+      "spamLimit": 6,
+      "updatedAt": 1796416855792,
+      "maxMentions": 5,
+      "minCapsLength": 12,
+      "maxAttachments": 3,
+      "maxCapsPercent": 75,
+      "trustedDomains": [],
+      "honeypotEnabled": false,
+      "linkSpamEnabled": false,
+      "slowmodeEnabled": false,
+      "slowmodeSeconds": 5,
+      "honeypotChannelId": "",
+      "inviteSpamEnabled": true,
+      "slowmodeChannelId": "",
+      "warnSystemEnabled": true,
+      "mentionSpamEnabled": true,
+      "attachmentSpamEnabled": true,
+      "capsProtectionEnabled": false,
+      "blockUntrustedLinksEnabled": false
+    },
+    "premiumActive": true,
+    "premiumPlanDays": 365,
+    "premiumExpiresAt": 1827952978262,
+    "premiumAdminActivatedBy": "1390016149025984543",
+    "premiumAdminActivatedAt": 1796416978262,
+    "premiumModeration": {
+      "enabled": true,
+      "antiSpam": true,
+      "antiLinks": true,
+      "spamLimit": 6,
+      "updatedAt": 1796417020932,
+      "antiInvite": false,
+      "maxMentions": 5,
+      "logChannelId": "",
+      "exemptRoleIds": [
+        "1482379090127487068"
+      ],
+      "capsProtection": false,
+      "maxCapsPercent": 75,
+      "exemptChannelIds": [
+        "1485165332611203115"
+      ],
+      "mentionProtection": false
+    },
+    "logs": {
+      "events": {
+        "ban": true,
+        "unban": true,
+        "voiceJoin": true,
+        "memberJoin": true,
+        "roleCreate": true,
+        "roleDelete": true,
+        "roleUpdate": true,
+        "voiceLeave": true,
+        "memberLeave": true,
+        "messageEdit": true,
+        "avatarChange": true,
+        "channelCreate": true,
+        "channelDelete": true,
+        "messageDelete": true,
+        "nicknameChange": true,
+        "usernameChange": true
+      },
+      "channelId": "1485165332611203115",
+      "banAnnouncement": {
+        "emoji": "⛔",
+        "bannerFile": "19d873202342733a9f0cdbdf6c37cbb0.gif"
+      }
+    },
+    "tickets": {
+      "categoryId": "1482302275153170554",
+      "openTickets": {},
+      "staffRoleId": "1482306516211204136",
+      "logChannelId": "1578506569941913701",
+      "createMessage": "🎫 NEED HELP?\n\nHaving an issue? Click the button below to create a support ticket. 💗\n\nOur staff will assist you shortly! ✨",
+      "ticketCounter": 0,
+      "panelChannelId": "1578506569941913701"
+    },
+    "leveling": {
+      "xpMax": 25,
+      "xpMin": 15,
+      "enabled": true,
+      "message": "🎉 Congratulations {user}!\n\n🏆 You have reached Level {level}!\n⭐ Keep chatting and keep leveling up!",
+      "cooldown": 60,
+      "channelId": "1578506009880821924",
+      "rewardRole": "",
+      "rewardLevel": 5
+    },
+    "economy": {
+      "enabled": true,
+      "workMax": 500,
+      "workMin": 100,
+      "currency": "Coins",
+      "bankEnabled": true,
+      "dailyReward": 500,
+      "workCooldown": 60,
+      "startingBalance": 1000
+    },
+    "suggestions": {
+      "enabled": true,
+      "staffRole": "1482306516211204136",
+      "reviewChannel": "1485165332611203115",
+      "statusMessage": "Thank you for your suggestion! 💗 Our team will review it soon. ✨",
+      "approvedChannel": "1485165332611203115",
+      "rejectedChannel": "1485165332611203115",
+      "suggestionChannel": "1578514407011655861"
+    },
+    "serverStats": {
+      "enabled": true,
+      "botLabel": "Bots",
+      "voiceLabel": "In Voice",
+      "memberLabel": "Members",
+      "onlineLabel": "Online",
+      "categoryName": "📊 SERVER STATS",
+      "updateInterval": 5
+    },
+    "customCommands": [
+      {
+        "enabled": true,
+        "trigger": "!rules",
+        "response": "📜 PRINCE FAMILY RULES\n\n1. Respect Everyone 💗\n2. No Spamming 🚫\n3. No Abuse or Toxicity ⚠️\n4. No Advertising 🔒\n5. Follow Staff Instructions 👑\n\nEnjoy Your Stay! ✨"
+      },
+      {
+        "enabled": true,
+        "trigger": "!help",
+        "response": "💡 PRINCE FAMILY HELP\n\n!rules - Server Rules 📜\n!info - Server Info 🏰\n!ticket - Create Ticket 🎫\n!social - Social Links 🔗\n\nNeed help? Contact Staff 💗"
+      },
+      {
+        "enabled": true,
+        "trigger": "!info",
+        "response": "🏰 PRINCE FAMILY\n\nWelcome to our family! 💗\n\n✨ Stay Active\n🤝 Respect Everyone\n🎀 Make New Friends\n👑 Enjoy Your Time\n\nTHANK YOU FOR BEING HERE!"
+      },
+      {
+        "enabled": true,
+        "trigger": "!owner",
+        "response": "👑 PRINCE FAMILY OWNER\n\nNeed any help?\nContact Server Owner.\n\n💗 Respect the Owner & Staff!"
+      },
+      {
+        "enabled": true,
+        "trigger": "!ticket",
+        "response": "🎫 NEED SUPPORT?\n\nHaving any issue?\nOpen a ticket and our staff will help you.\n\n💗 PRINCE FAMILY SUPPORT"
+      }
+    ],
+    "leaveEmoji": "💔",
+    "welcomeEmoji": "💖",
+    "leaveBannerFile": "ccaa9dda20189efd0fdf94e6220efec2.gif",
+    "premiumFeatures": {
+      "activityStats": {
+        "members": 0,
+        "messages": 1,
+        "startedAt": 1798599232857
+      }
+    }
+  },
+  "1579410480861282406": {
+    "levelingData": {
+      "1167652160465535001": {
+        "xp": 36,
+        "level": 0
+      },
+      "1315602847332696075": {
+        "xp": 39,
+        "level": 0
+      },
+      "1333687174922764333": {
+        "xp": 63,
+        "level": 0
+      },
+      "1333849815519592561": {
+        "xp": 40,
+        "level": 0
+      },
+      "1360187441625174017": {
+        "xp": 20,
+        "level": 0
+      },
+      "1386178444848533545": {
+        "xp": 24,
+        "level": 0
+      },
+      "1407730967203942542": {
+        "xp": 20,
+        "level": 0
+      },
+      "1430275922837372984": {
+        "xp": 24,
+        "level": 0
+      },
+      "1435469125991534633": {
+        "xp": 2043,
+        "level": 4
+      },
+      "1462432464122413180": {
+        "xp": 19,
+        "level": 0
+      },
+      "1464802424605773836": {
+        "xp": 15,
+        "level": 0
+      },
+      "1465023184792191119": {
+        "xp": 67,
+        "level": 0
+      },
+      "1478773745874239530": {
+        "xp": 85,
+        "level": 0
+      },
+      "1479946884503048222": {
+        "xp": 40,
+        "level": 0
+      },
+      "1480985025032880283": {
+        "xp": 53,
+        "level": 0
+      },
+      "1496791461562155179": {
+        "xp": 39,
+        "level": 0
+      },
+      "1496793635008679936": {
+        "xp": 17,
+        "level": 0
+      },
+      "1499397462643834999": {
+        "xp": 129,
+        "level": 1
+      },
+      "1518691103480615075": {
+        "xp": 19,
+        "level": 0
+      },
+      "1522831881585037414": {
+        "xp": 19,
+        "level": 0
+      },
+      "1533079355503415412": {
+        "xp": 157,
+        "level": 1
+      },
+      "1553737130361098323": {
+        "xp": 17,
+        "level": 0
+      },
+      "1566388442206576792": {
+        "xp": 1214,
+        "level": 3
+      },
+      "1567831526073307207": {
+        "xp": 64,
+        "level": 0
+      },
+      "1569285066100580363": {
+        "xp": 434,
+        "level": 2
+      }
+    },
+    "logs": {},
+    "leaveEmoji": null,
+    "welcomeEmoji": null,
+    "welcomeBanner": null,
+    "leaveBannerFile": null
+  },
+  "1582154493070676023": {
+    "welcome": "1582165284473671700",
+    "logs": {},
+    "leaveEmoji": null,
+    "welcomeEmoji": null,
+    "welcomeBanner": null,
+    "leaveBannerFile": null
+  },
+  "1467584035827093797": {
+    "welcome": "1467584036850372692",
+    "leave": "1583719774054129704",
+    "logs": {},
+    "leaveEmoji": null,
+    "welcomeEmoji": null,
+    "levelingData": {
+      "383122199831117836": {
+        "xp": 49,
+        "level": 0
+      },
+      "509822997985755136": {
+        "xp": 24,
+        "level": 0
+      },
+      "670667781993398272": {
+        "xp": 15,
+        "level": 0
+      },
+      "775972483881762827": {
+        "xp": 16,
+        "level": 0
+      },
+      "948896385208549418": {
+        "xp": 21,
+        "level": 0
+      },
+      "1123713571335979182": {
+        "xp": 15,
+        "level": 0
+      },
+      "1190329810073948235": {
+        "xp": 20,
+        "level": 0
+      },
+      "1347582290661867522": {
+        "xp": 44,
+        "level": 0
+      },
+      "1350899122667913226": {
+        "xp": 239,
+        "level": 1
+      },
+      "1362213112324817007": {
+        "xp": 21,
+        "level": 0
+      }
+    },
+    "welcomeBanner": null,
+    "leaveBannerFile": null
+  },
+  "1508304902009655436": {
+    "levelingData": {
+      "773275646716674119": {
+        "xp": 25,
+        "level": 0
+      },
+      "993402067781693461": {
+        "xp": 20,
+        "level": 0
+      },
+      "1149882181427134537": {
+        "xp": 18,
+        "level": 0
+      }
+    },
+    "logs": {},
+    "leaveEmoji": null,
+    "welcomeEmoji": null,
+    "welcomeBanner": null,
+    "leaveBannerFile": null
+  }
+}

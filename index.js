@@ -42,6 +42,7 @@ const client = new Client({
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.MessageContent,
     GatewayIntentBits.GuildMembers,
+    GatewayIntentBits.GuildPresences,
     GatewayIntentBits.GuildModeration,
     GatewayIntentBits.GuildExpressions,
     GatewayIntentBits.GuildMessageReactions,
@@ -191,7 +192,7 @@ async function runAnnouncementScheduler() {
             title: item.title,
             description: item.message,
             color: 0x2B2D31,
-            footer: { text: "HR GOD BOT" },
+            footer: { text: "HR NEXORA" },
             timestamp: new Date().toISOString()
           }],
           allowedMentions: {
@@ -438,9 +439,12 @@ async function sendActivityLog(guild, eventKey, title, description, thumbnail = 
   try {
     const guildSettings = await getGuildSettings(guild.id) || {};
     const logConfig = guildSettings.logs || {};
+
     if (logConfig.events?.[eventKey] === false) return;
 
-    const ignored = Array.isArray(logConfig.ignoredChannelIds) ? logConfig.ignoredChannelIds : [];
+    const ignored = Array.isArray(logConfig.ignoredChannelIds)
+      ? logConfig.ignoredChannelIds : [];
+
     if (sourceChannelId && ignored.includes(String(sourceChannelId))) return;
 
     const routes = logConfig.channelRoutes || {};
@@ -449,8 +453,13 @@ async function sendActivityLog(guild, eventKey, title, description, thumbnail = 
     if (["memberJoin", "memberLeave"].includes(eventKey)) category = "joinLeave";
     else if (eventKey.startsWith("voice")) category = "voice";
     else if (eventKey.startsWith("message")) category = "message";
-    else if (["channelCreate", "channelUpdate", "channelDelete", "threadCreate", "threadUpdate", "threadDelete", "guildUpdate", "emojiCreate", "emojiUpdate", "emojiDelete", "roleCreate", "roleUpdate", "roleDelete"].includes(eventKey)) category = "server";
-    else if (["usernameChange", "avatarChange", "nicknameChange", "memberRoleUpdate", "memberTimeout", "memberRemoveTimeout", "ban", "unban"].includes(eventKey)) category = "member";
+    else if (["channelCreate", "channelUpdate", "channelDelete",
+      "threadCreate", "threadUpdate", "threadDelete", "guildUpdate",
+      "emojiCreate", "emojiUpdate", "emojiDelete", "roleCreate",
+      "roleUpdate", "roleDelete"].includes(eventKey)) category = "server";
+    else if (["usernameChange", "avatarChange", "nicknameChange",
+      "memberRoleUpdate", "memberTimeout", "memberRemoveTimeout",
+      "ban", "unban"].includes(eventKey)) category = "member";
 
     const channelId = routes[category] || routes.default || logConfig.channelId;
     if (!channelId) return;
@@ -462,60 +471,130 @@ async function sendActivityLog(guild, eventKey, title, description, thumbnail = 
     if (!channel || !channel.isTextBased() || typeof channel.send !== "function") return;
 
     const eventStyles = {
-      memberJoin:          { color: 0x2ECC71, emoji: "👋" },
-      memberLeave:         { color: 0xE67E22, emoji: "🚪" },
-      memberRoleUpdate:    { color: 0x9B59B6, emoji: "🎭" },
-      memberTimeout:       { color: 0xE74C3C, emoji: "⏳" },
+      memberJoin: { color: 0x2ECC71, emoji: "👋" },
+      memberLeave: { color: 0xE67E22, emoji: "🚪" },
+      memberRoleUpdate: { color: 0x9B59B6, emoji: "🎭" },
+      memberTimeout: { color: 0xE74C3C, emoji: "⏳" },
       memberRemoveTimeout: { color: 0x2ECC71, emoji: "✅" },
-      messageDelete:       { color: 0xE74C3C, emoji: "🗑️" },
-      messageEdit:         { color: 0x3498DB, emoji: "✏️" },
-      messagePurge:        { color: 0xE67E22, emoji: "🧹" },
-      ban:                 { color: 0x992D22, emoji: "🔨" },
-      unban:               { color: 0x2ECC71, emoji: "🔓" },
-      roleCreate:          { color: 0x2ECC71, emoji: "➕" },
-      roleUpdate:          { color: 0x9B59B6, emoji: "🎭" },
-      roleDelete:          { color: 0xE74C3C, emoji: "➖" },
-      channelCreate:       { color: 0x2ECC71, emoji: "📁" },
-      channelUpdate:       { color: 0x3498DB, emoji: "📝" },
-      channelDelete:       { color: 0xE74C3C, emoji: "🗑️" },
-      threadCreate:        { color: 0x2ECC71, emoji: "🧵" },
-      threadUpdate:        { color: 0x3498DB, emoji: "🧵" },
-      threadDelete:        { color: 0xE74C3C, emoji: "🧵" },
-      guildUpdate:         { color: 0x5865F2, emoji: "🏠" },
-      emojiCreate:         { color: 0x2ECC71, emoji: "😄" },
-      emojiUpdate:         { color: 0x3498DB, emoji: "😄" },
-      emojiDelete:         { color: 0xE74C3C, emoji: "😄" },
-      voiceJoin:           { color: 0x2ECC71, emoji: "🔊" },
-      voiceMove:           { color: 0x3498DB, emoji: "🔀" },
-      voiceLeave:          { color: 0xE67E22, emoji: "🔇" },
-      usernameChange:      { color: 0x3498DB, emoji: "👤" },
-      avatarChange:        { color: 0x9B59B6, emoji: "🖼️" },
-      nicknameChange:      { color: 0x3498DB, emoji: "✏️" }
+      messageDelete: { color: 0xE74C3C, emoji: "🗑️" },
+      messageEdit: { color: 0x3498DB, emoji: "✏️" },
+      messagePurge: { color: 0xE67E22, emoji: "🧹" },
+      ban: { color: 0x992D22, emoji: "🔨" },
+      unban: { color: 0x2ECC71, emoji: "🔓" },
+      roleCreate: { color: 0x2ECC71, emoji: "➕" },
+      roleUpdate: { color: 0x9B59B6, emoji: "🎭" },
+      roleDelete: { color: 0xE74C3C, emoji: "➖" },
+      channelCreate: { color: 0x2ECC71, emoji: "📁" },
+      channelUpdate: { color: 0x3498DB, emoji: "📝" },
+      channelDelete: { color: 0xE74C3C, emoji: "🗑️" },
+      threadCreate: { color: 0x2ECC71, emoji: "🧵" },
+      threadUpdate: { color: 0x3498DB, emoji: "🧵" },
+      threadDelete: { color: 0xE74C3C, emoji: "🧵" },
+      guildUpdate: { color: 0x5865F2, emoji: "🏠" },
+      emojiCreate: { color: 0x2ECC71, emoji: "😄" },
+      emojiUpdate: { color: 0x3498DB, emoji: "😄" },
+      emojiDelete: { color: 0xE74C3C, emoji: "😄" },
+      voiceJoin: { color: 0x2ECC71, emoji: "🔊" },
+      voiceMove: { color: 0x3498DB, emoji: "🔀" },
+      voiceLeave: { color: 0xE67E22, emoji: "🔇" },
+      usernameChange: { color: 0x3498DB, emoji: "👤" },
+      avatarChange: { color: 0x9B59B6, emoji: "🖼️" },
+      nicknameChange: { color: 0x3498DB, emoji: "✏️" }
     };
 
     const style = eventStyles[eventKey] || { color: 0x5865F2, emoji: "📋" };
     const serverIcon = guild.iconURL({ size: 128 });
     const botIcon = client.user?.displayAvatarURL({ size: 128 });
 
-    const cleanTitle = String(title || "Activity Updated").slice(0, 240);
+    // Convert existing bold-label descriptions into clean Discord fields.
+    const lines = String(description || "No additional information").split("\n");
+    const parsedFields = [];
+    const intro = [];
+    let current = null;
+
+    for (const line of lines) {
+      const match = line.match(/^\*\*(.{1,250}?):\*\*\s*(.*)$/);
+
+      if (match) {
+        if (current) parsedFields.push(current);
+        current = { name: match[1], value: match[2] || "" };
+      } else if (current) {
+        current.value += (current.value ? "\n" : "") + line;
+      } else {
+        intro.push(line);
+      }
+    }
+
+    if (current) parsedFields.push(current);
+
     const embed = new EmbedBuilder()
       .setColor(style.color)
       .setAuthor({
-        name: `${guild.name} • HR GOD AUDIT`.slice(0, 256),
+        name: `${guild.name} • HR NEXORA AUDIT`.slice(0, 256),
         ...(serverIcon ? { iconURL: serverIcon } : {})
       })
-      .setTitle(`${style.emoji} ${cleanTitle}`)
-      .setDescription(String(description || "No additional information").slice(0, 4000))
+      .setTitle(`${style.emoji} ${String(title || "Activity Updated").slice(0, 240)}`)
       .setFooter({
-        text: "HR GOD BOT • PREMIUM AUDIT SYSTEM",
+        text: "HR NEXORA • PREMIUM AUDIT SYSTEM",
         ...(botIcon ? { iconURL: botIcon } : {})
       })
       .setTimestamp();
+
+    const introText = intro.join("\n").trim();
+
+    if (!parsedFields.length) {
+      embed.setDescription(
+        String(description || "No additional information").slice(0, 4000)
+      );
+    } else {
+      if (introText) {
+        embed.setDescription(introText.slice(0, 1000));
+      }
+
+      let remaining = 4700;
+      let fieldCount = 0;
+
+      for (const field of parsedFields) {
+        if (remaining <= 0 || fieldCount >= 25) break;
+
+        let value = String(field.value || "Not available").trim();
+
+        // Display roles as a readable vertical list.
+        if (/^Roles(?:\s*\[\d+\])?$/i.test(field.name)) {
+          value = value.split(/,\s*/).filter(Boolean)
+            .map(item => `• ${item}`).join("\n") || "No roles recorded";
+        }
+
+        let partIndex = 0;
+
+        while (value.length && remaining > 0 && fieldCount < 25) {
+          const chunkSize = Math.min(1024, remaining);
+          let chunk = value.slice(0, chunkSize);
+
+          if (value.length > chunkSize) {
+            const breakAt = chunk.lastIndexOf("\n");
+            if (breakAt > 700) chunk = chunk.slice(0, breakAt);
+          }
+
+          embed.addFields({
+            name: (partIndex ? `${field.name} (continued)` : field.name).slice(0, 256),
+            value: chunk || "Not available",
+            inline: false
+          });
+
+          value = value.slice(chunk.length).trimStart();
+          remaining -= chunk.length;
+          fieldCount++;
+          partIndex++;
+        }
+      }
+    }
 
     if (thumbnail) embed.setThumbnail(thumbnail);
     if (image) embed.setImage(image);
 
     await channel.send({ embeds: [embed] });
+
   } catch (error) {
     console.error("Activity log error:", error.message);
   }
@@ -709,7 +788,7 @@ const commands = [
 ,
   new SlashCommandBuilder()
     .setName("invite")
-    .setDescription("Get the HR GOD BOT invite link"),
+    .setDescription("Get the HR NEXORA invite link"),
 
   new SlashCommandBuilder()
     .setName("softban")
@@ -837,9 +916,178 @@ async function registerCommands(guild) {
   console.log(`Global commands ready: ${guild.name}`);
 }
 
+
+// HR NEXORA - Restore saved per-server Premium profile
+async function applySavedBotGuildProfile(guild) {
+  try {
+    const config = await getGuildSettings(guild.id);
+    const profile = config?.botProfile;
+
+    if (!profile || !(
+      config.premiumActive === true &&
+      Number(config.premiumExpiresAt) > Date.now()
+    )) return;
+
+    const profileDir = path.join(__dirname, "dashboard", "uploads", "bot-profile");
+    const body = {
+      nick: profile.nick || null,
+      bio: profile.bio || ""
+    };
+
+    for (const field of ["avatar", "banner"]) {
+      const filename = profile[field + "File"];
+      if (!filename || !/^[a-f0-9]{32}\.(png|jpg|gif)$/.test(filename)) continue;
+
+      const fullPath = path.join(profileDir, filename);
+      if (!fs.existsSync(fullPath)) continue;
+
+      const ext = path.extname(filename).slice(1);
+      const mime = ext === "jpg" ? "jpeg" : ext;
+      const base64 = fs.readFileSync(fullPath).toString("base64");
+      body[field] = `data:image/${mime};base64,${base64}`;
+    }
+
+    const result = await client.rest.patch(
+      `/guilds/${guild.id}/members/@me`,
+      { body }
+    );
+
+    console.log("[BOT PROFILE] Restored server profile:", guild.id);
+    return result;
+  } catch (error) {
+    console.error("[BOT PROFILE] Restore failed:", guild.id, error.message);
+  }
+}
+
+
+// ================================================
+// HR NEXORA - SERVER STATS SYSTEM
+// ================================================
+const serverStatsLastRun = new Map();
+let serverStatsBusy = false;
+
+async function updateServerStatsForGuild(guild) {
+  try {
+    const settings = await getGuildSettings(guild.id) || {};
+    const config = settings.serverStats || {};
+
+    if (config.enabled === false) return;
+
+    const interval = Math.min(60, Math.max(1,
+      Number(config.updateInterval) || 5
+    ));
+
+    const lastRun = serverStatsLastRun.get(guild.id) || 0;
+    if (Date.now() - lastRun < interval * 60000) return;
+
+    // Mark successful attempt time to avoid repeated API calls.
+    serverStatsLastRun.set(guild.id, Date.now());
+
+    await guild.members.fetch({ withPresences: true }).catch(error => {
+      console.warn("[SERVER STATS] Member fetch:", error.message);
+    });
+
+    const members = guild.members.cache;
+    const total = Number(guild.memberCount) || members.size;
+    const bots = members.filter(m => m.user.bot).size;
+    const online = members.filter(m =>
+      m.presence &&
+      ["online", "idle", "dnd"].includes(m.presence.status)
+    ).size;
+    const voice = guild.voiceStates.cache.filter(
+      state => Boolean(state.channelId)
+    ).size;
+
+    const categoryName = String(
+      config.categoryName || "📊 SERVER STATS"
+    ).slice(0, 100);
+
+    let category = config.categoryId
+      ? guild.channels.cache.get(config.categoryId)
+      : null;
+
+    if (!category || category.type !== ChannelType.GuildCategory) {
+      category = await guild.channels.create({
+        name: categoryName,
+        type: ChannelType.GuildCategory,
+        reason: "HR NEXORA Server Stats"
+      });
+    } else if (category.name !== categoryName) {
+      await category.setName(categoryName);
+    }
+
+    const counters = [
+      ["members", config.memberLabel || "Members", total],
+      ["bots", config.botLabel || "Bots", bots],
+      ["online", config.onlineLabel || "Online", online],
+      ["voice", config.voiceLabel || "In Voice", voice]
+    ];
+
+    const channelIds = { ...(config.channels || {}) };
+
+    for (const [key, label, count] of counters) {
+      const name = `${String(label).slice(0, 80)}: ${count}`.slice(0, 100);
+
+      let channel = channelIds[key]
+        ? guild.channels.cache.get(channelIds[key])
+        : null;
+
+      if (!channel || channel.type !== ChannelType.GuildVoice) {
+        channel = await guild.channels.create({
+          name,
+          type: ChannelType.GuildVoice,
+          parent: category.id,
+          reason: "HR NEXORA live Server Stats counter"
+        });
+
+        channelIds[key] = channel.id;
+      } else {
+        if (channel.parentId !== category.id) {
+          await channel.setParent(category.id);
+        }
+
+        if (channel.name !== name) {
+          await channel.setName(name);
+        }
+      }
+    }
+
+    await updateGuildSettingsAtomic(guild.id, current => {
+      current.serverStats = {
+        ...(current.serverStats || {}),
+        categoryId: category.id,
+        channels: channelIds
+      };
+      return current;
+    });
+
+    console.log("[SERVER STATS] Updated:", guild.id);
+  } catch (error) {
+    console.error("[SERVER STATS] ERROR:", guild.id, error.message);
+  }
+}
+
+const serverStatsTimer = setInterval(async () => {
+  if (!client.isReady() || serverStatsBusy) return;
+
+  serverStatsBusy = true;
+
+  try {
+    for (const guild of client.guilds.cache.values()) {
+      await updateServerStatsForGuild(guild);
+    }
+  } catch (error) {
+    console.error("[SERVER STATS] Scheduler:", error.message);
+  } finally {
+    serverStatsBusy = false;
+  }
+}, 30000);
+
+serverStatsTimer.unref?.();
+
 client.once("clientReady", async () => {
   console.log(`Hr-God online as ${client.user.tag}`);
-  client.user.setActivity("/help | HR God Bot");
+  client.user.setActivity("/help | HR NEXORA");
   for (const guild of client.guilds.cache.values()) {
     try {
       await registerCommands(guild);
@@ -847,6 +1095,11 @@ client.once("clientReady", async () => {
       console.log("Command registration error:", error.message);
     }
     await refreshGuildInvites(guild);
+    await applySavedBotGuildProfile(guild);
+  }
+
+  for (const guild of client.guilds.cache.values()) {
+    void updateServerStatsForGuild(guild);
   }
 
   startAnnouncementScheduler();
@@ -868,8 +1121,9 @@ client.on("guildCreate", async guild => {
   }
 
   await refreshGuildInvites(guild);
+  await applySavedBotGuildProfile(guild);
 
-  // HR GOD BOT - New Server Owner Alert
+  // HR NEXORA - New Server Owner Alert
   const ownerIds = [...new Set(
     (process.env.PREMIUM_ADMIN_IDS || "")
       .split(",")
@@ -879,8 +1133,8 @@ client.on("guildCreate", async guild => {
 
   const alert = new EmbedBuilder()
     .setColor(0x8B5CF6)
-    .setTitle("🚀 HR GOD BOT - NEW SERVER JOINED!")
-    .setDescription("HR GOD BOT has been added to a new Discord server!")
+    .setTitle("🚀 HR NEXORA - NEW SERVER JOINED!")
+    .setDescription("HR NEXORA has been added to a new Discord server!")
     .addFields(
       { name: "🏠 Server Name", value: guild.name, inline: false },
       { name: "🆔 Server ID", value: guild.id, inline: false },
@@ -888,7 +1142,7 @@ client.on("guildCreate", async guild => {
       { name: "🌐 Total Servers", value: String(client.guilds.cache.size), inline: true }
     )
     .setTimestamp()
-    .setFooter({ text: "HR GOD BOT • Server Network" });
+    .setFooter({ text: "HR NEXORA • Server Network" });
 
   for (const ownerId of ownerIds) {
     try {
@@ -912,8 +1166,8 @@ client.on("guildDelete", async guild => {
 
   const alert = new EmbedBuilder()
     .setColor(0xEF4444)
-    .setTitle("🚨 HR GOD BOT - SERVER LEFT!")
-    .setDescription("HR GOD BOT has been removed from a Discord server!")
+    .setTitle("🚨 HR NEXORA - SERVER LEFT!")
+    .setDescription("HR NEXORA has been removed from a Discord server!")
     .addFields(
       { name: "🏠 Server Name", value: guild.name || "Unknown", inline: false },
       { name: "🆔 Server ID", value: guild.id, inline: false },
@@ -922,7 +1176,7 @@ client.on("guildDelete", async guild => {
       { name: "📌 Status", value: "Left / Removed (kick not confirmed)", inline: false }
     )
     .setTimestamp()
-    .setFooter({ text: "HR GOD BOT • Server Network" });
+    .setFooter({ text: "HR NEXORA • Server Network" });
 
   for (const ownerId of ownerIds) {
     try {
@@ -1069,7 +1323,7 @@ client.on("interactionCreate", async interaction => {
           .setTitle("✅ Approved Suggestion")
           .setDescription(reviewEmbed.description || "No suggestion text")
           .addFields({ name: "Suggested by", value: reviewEmbed.fields?.[0]?.value || "Unknown" })
-          .setFooter({ text: "HR GOD BOT • Approved Suggestion" })
+          .setFooter({ text: "HR NEXORA • Approved Suggestion" })
           .setTimestamp();
 
         await destination.send({
@@ -1102,7 +1356,7 @@ client.on("interactionCreate", async interaction => {
   }
 
 
-  // HR GOD BOT - Premium Ticket System
+  // HR NEXORA - Premium Ticket System
   if (
     interaction.isButton() &&
     (
@@ -1324,7 +1578,7 @@ client.on("interactionCreate", async interaction => {
 
       if (!state || !interaction.channel) {
         return interaction.reply({
-          content: "This channel is not an active HR GOD BOT ticket.",
+          content: "This channel is not an active HR NEXORA ticket.",
           ephemeral: true
         });
       }
@@ -1785,7 +2039,7 @@ if (
           name: interaction.user.tag,
           iconURL: interaction.user.displayAvatarURL()
         })
-        .setFooter({ text: "HR GOD BOT • Suggestion" })
+        .setFooter({ text: "HR NEXORA • Suggestion" })
         .setTimestamp();
 
       const posted = await suggestionChannel.send({
@@ -1838,12 +2092,12 @@ if (
       const url = "https://discord.com/oauth2/authorize?client_id=1577219271019331584&scope=bot%20applications.commands&permissions=1099780148294";
       const row = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
-          .setLabel("Add HR GOD BOT")
+          .setLabel("Add HR NEXORA")
           .setStyle(ButtonStyle.Link)
           .setURL(url)
       );
       return interaction.reply({
-        content: "🤖 **Invite HR GOD BOT**\nClick the button below to add the bot to your server.",
+        content: "🤖 **Invite HR NEXORA**\nClick the button below to add the bot to your server.",
         components: [row],
         ephemeral: true
       });
@@ -1863,7 +2117,7 @@ if (
           { name: "Text Channels", value: String(guild.channels.cache.filter(c => c.type === ChannelType.GuildText).size), inline: true },
           { name: "Roles", value: String(guild.roles.cache.size), inline: true }
         )
-        .setFooter({ text: "HR GOD BOT • Server Info" });
+        .setFooter({ text: "HR NEXORA • Server Info" });
       return interaction.reply({ embeds: [embed] });
     }
 
@@ -1964,8 +2218,15 @@ if (
     }
 
     await channel.setRateLimitPerUser(seconds);
+
+    if (seconds === 0) {
+      return interaction.reply({
+        content: `✅ Slowmode **DISABLED** in ${channel}.`
+      });
+    }
+
     return interaction.reply({
-      content: `⏱️ Slowmode in ${channel} set to ${seconds} seconds.`
+      content: `⏱️ Slowmode **ENABLED** in ${channel} — ${seconds} seconds.`
     });
   }
 
@@ -2001,7 +2262,7 @@ if (
         { name: "Account Created", value: `<t:${Math.floor(user.createdTimestamp / 1000)}:D>`, inline: true },
         { name: "Joined Server", value: member?.joinedTimestamp ? `<t:${Math.floor(member.joinedTimestamp / 1000)}:D>` : "Not a server member", inline: true }
       )
-      .setFooter({ text: "HR GOD BOT • User Info" });
+      .setFooter({ text: "HR NEXORA • User Info" });
 
     return interaction.reply({ embeds: [embed], ephemeral: true });
   }
@@ -2034,19 +2295,15 @@ if (
     }
 
     if (command === "warn") {
+      await interaction.deferReply({ ephemeral: true });
+
       const user = interaction.options.getUser("user");
       const reason = interaction.options.getString("reason");
 
       if (user.id === interaction.user.id || user.id === client.user.id) {
-        return interaction.reply({
-          content: "❌ You cannot warn yourself or the bot.",
-          ephemeral: true
+        return interaction.editReply({
+          content: "❌ You cannot warn yourself or the bot."
         });
-      }
-
-      const modPrefs = (await getGuildSettings(guildId) || {}).moderationPreferences || {};
-      if (modPrefs.warnDm !== false) {
-        await user.send(`You received a warning in ${interaction.guild.name}. Reason: ${reason}`).catch(() => null);
       }
 
       const updated = await updateGuildSettingsAtomic(guildId, current => {
@@ -2070,6 +2327,14 @@ if (
 
       const total = updated.warnings[user.id].length;
 
+      const modPrefs = (await getGuildSettings(guildId) || {}).moderationPreferences || {};
+
+      if (modPrefs.warnDm !== false) {
+        user.send(
+          `You received a warning in ${interaction.guild.name}. Reason: ${reason}`
+        ).catch(() => null);
+      }
+
       await sendModLog(
         interaction.guild,
         "Member Warned",
@@ -2079,9 +2344,8 @@ if (
         "Total warnings: " + total
       );
 
-      return interaction.reply({
-        content: "⚠️ Warning added for " + user.tag + ". Total warnings: " + total,
-        ephemeral: true
+      return interaction.editReply({
+        content: "⚠️ Warning added for " + user.tag + ". Total warnings: " + total
       });
     }
 
@@ -2215,7 +2479,7 @@ if (
         `📢 **${title}**\n\n` +
         `${content}\n\n` +
         `━━━━━━━━━━━━━━━━━━━━\n` +
-        `👑 **HR GOD BOT**`;
+        `👑 **HR NEXORA**`;
 
       if (announcementText.length > 2000) {
         return interaction.reply({
@@ -2639,7 +2903,7 @@ async function sendPremiumSecurityAlert(guild, title, description, settingKey) {
         description,
         color: 0x9b59b6,
         timestamp: new Date().toISOString(),
-        footer: { text: "HR GOD BOT • SECURITY PRO" }
+        footer: { text: "HR NEXORA • SECURITY PRO" }
       }]
     };
 
@@ -2648,7 +2912,7 @@ async function sendPremiumSecurityAlert(guild, title, description, settingKey) {
         console.error("[SECURITY PRO] Alert send failed:", error.message)
       );
     } else {
-      await sendModLog(guild, title, "Security event", "HR GOD BOT", description);
+      await sendModLog(guild, title, "Security event", "HR NEXORA", description);
     }
   } catch (error) {
     console.error("[SECURITY PRO] Alert error:", error.message);
@@ -2777,7 +3041,7 @@ client.on("guildMemberAdd", async member => {
         if (logChannel && logChannel.isTextBased()) {
           await logChannel.send({
             embeds: [{
-              title: "🚨 HR GOD SECURITY • Possible Raid",
+              title: "🚨 HR NEXORA SECURITY • Possible Raid",
               description,
               color: 0xe67e22,
               timestamp: new Date().toISOString()
@@ -2786,7 +3050,7 @@ client.on("guildMemberAdd", async member => {
         } else {
           await sendModLog(member.guild, "Possible Raid Detected",
             String(recent.length) + " joins in " + Math.round(windowMs / 1000) + " seconds",
-            "HR GOD BOT", description);
+            "HR NEXORA", description);
         }
       }
     }
@@ -2834,6 +3098,83 @@ client.on("guildMemberAdd", async member => {
       }
     } catch (error) {
       console.error("[JOIN] Autoroles error:", error.message);
+    }
+  })();
+
+  // HR NEXORA DM Welcome & Server Guide runs independently of public welcome.
+  void (async () => {
+    const dm = config.dmWelcome || {};
+    if (dm.enabled !== true || member.user.bot) return;
+
+    try {
+      const guild = member.guild;
+      const owner = await guild.fetchOwner().catch(() => null);
+      const selectedChannel = async id => {
+        if (!id) return null;
+        return guild.channels.cache.get(id) ||
+          await guild.channels.fetch(id).catch(() => null);
+      };
+
+      const rules = await selectedChannel(dm.rulesChannel);
+      const general = await selectedChannel(dm.generalChannel);
+      const announcements = await selectedChannel(dm.announcementsChannel);
+      const createdAt = `<t:${Math.floor(guild.createdTimestamp / 1000)}:D>`;
+      const ownerName = owner?.user?.tag || owner?.user?.username || "Unavailable";
+
+      const replaceVars = value => String(value || "")
+        .replace(/\{user\}/g, `<@${member.id}>`)
+        .replace(/\{username\}/g, member.user.username)
+        .replace(/\{server\}/g, guild.name)
+        .replace(/\{memberCount\}/g, String(guild.memberCount))
+        .replace(/\{owner\}/g, ownerName)
+        .replace(/\{createdAt\}/g, createdAt)
+        .replace(/\{rulesChannel\}/g, rules ? `<#${rules.id}>` : "Not configured")
+        .replace(/\{generalChannel\}/g, general ? `<#${general.id}>` : "Not configured")
+        .replace(/\{announcementChannel\}/g, announcements ? `<#${announcements.id}>` : "Not configured");
+
+      // Use only the custom description configured for this guild.
+      const description = String(dm.description || "").slice(0, 1000);
+
+      const info = dm.info || {};
+      const fields = [];
+
+      const channelLinks = [];
+      if (info.rules !== false && rules)
+        channelLinks.push(`[📜 Read Server Rules](https://discord.com/channels/${guild.id}/${rules.id})`);
+      if (info.general !== false && general)
+        channelLinks.push(`[💬 Join General Chat](https://discord.com/channels/${guild.id}/${general.id})`);
+      if (info.announcements !== false && announcements)
+        channelLinks.push(`[📢 View Announcements](https://discord.com/channels/${guild.id}/${announcements.id})`);
+      if (channelLinks.length)
+        fields.push({ name: "⬇️ Server info", value: channelLinks.join("\n"), inline: false });
+
+      const embed = new EmbedBuilder()
+        .setColor(/^#[0-9a-fA-F]{6}$/.test(dm.color || "") ? parseInt(dm.color.slice(1), 16) : 0x5865f2)
+        .setTitle(`Welcome to ${guild.name}`.slice(0, 256))
+        .setDescription(
+          (replaceVars(dm.message) || replaceVars(`Welcome to ${guild.name}, {user}!`))
+            .slice(0, 3000) 
+        )
+        .setThumbnail(guild.iconURL({ size: 256 }) || member.user.displayAvatarURL({ size: 256 }))
+        .setFooter({ text: "HR NEXORA • SERVER GUIDE" })
+        .setTimestamp();
+
+      if (fields.length) embed.addFields(fields);
+
+      const dmBannerName = String(dm.banner || "");
+const dmBannerPath = dmBannerName && dmBannerName === path.basename(dmBannerName)
+  ? path.join(__dirname, "dashboard", "uploads", dmBannerName) : "";
+
+if (dmBannerPath && fs.existsSync(dmBannerPath)) {
+  embed.setImage(`attachment://${dmBannerName}`);
+  const dmAttachment = new AttachmentBuilder(dmBannerPath, { name: dmBannerName });
+  await member.send({ embeds: [embed], files: [dmAttachment] });
+} else {
+  await member.send({ embeds: [embed] });
+}
+      console.log("[DM WELCOME] Sent:", guild.id, member.id);
+    } catch (error) {
+      console.log("[DM WELCOME] Skipped:", member.guild.id, member.id, error.message);
     }
   })();
 
@@ -2890,7 +3231,7 @@ client.on("guildMemberAdd", async member => {
     const inviterAvatar = invite.inviterAvatar || null;
 
     const message = formatMemberMessage(
-      config.welcomeMessage || '╔══════════════════════════════════╗\n✨ WELCOME TO {server} ✨\n╚══════════════════════════════════╝\n\n🎉 Welcome {user} 🎉\n\n🤝 Invited By: {inviterMention}\n\n📨 Members Invited: {invites}\n\n👥 Total Members: {memberCount}\n\n🎁 Trade Fair | 🤝 Stay Trusted\n\n💙 WELCOME TO HR GOD BOT! 👑🔥\n\n✦・𝐇𝐑 𝐆𝐎𝐃 𝐁𝐎𝐓',
+      config.welcomeMessage || '╔══════════════════════════════════╗\n✨ WELCOME TO {server} ✨\n╚══════════════════════════════════╝\n\n🎉 Welcome {user} 🎉\n\n🤝 Invited By: {inviterMention}\n\n📨 Members Invited: {invites}\n\n👥 Total Members: {memberCount}\n\n🎁 Trade Fair | 🤝 Stay Trusted\n\n💙 WELCOME TO HR NEXORA! 👑🔥\n\n✦・𝐇𝐑 𝐆𝐎𝐃 𝐁𝐎𝐓',
       member,
       {
         inviterName,
@@ -2918,14 +3259,14 @@ client.on("guildMemberAdd", async member => {
       .setAuthor({
         name: showInviterDetails
           ? `Invited by ${inviterName}`
-          : "HR GOD BOT • COMMUNITY",
+          : "HR NEXORA • COMMUNITY",
         iconURL: showInviterDetails && inviterAvatar
           ? inviterAvatar
           : memberAvatar
       })
       .setThumbnail(memberAvatar)
       .setDescription(welcomeDescription.slice(0, 4096))
-      .setFooter({ text: "HR GOD BOT • WELCOME EXPERIENCE" })
+      .setFooter({ text: "HR NEXORA • WELCOME EXPERIENCE" })
       .setTimestamp();
 
     if (hasWelcomeBanner) {
@@ -3284,7 +3625,7 @@ client.on("guildMemberRemove", async member => {
 
   const leaveMemberCount = Math.max(0, Number(member.guild.memberCount) || 0);
   const message = formatMemberMessage(
-    config.leaveMessage || '👋 Goodbye {username}!\n\n🏠 Left Server: {server}\n\n👥 Members Now: {memberCount}\n\n💙 THANK YOU FOR BEING PART OF HR GOD BOT! 👑🔥\n\n✦・𝐇𝐑 𝐆𝐎𝐃 𝐁𝐎𝐓',
+    config.leaveMessage || '👋 Goodbye {username}!\n\n🏠 Left Server: {server}\n\n👥 Members Now: {memberCount}\n\n💙 THANK YOU FOR BEING PART OF HR NEXORA! 👑🔥\n\n✦・𝐇𝐑 𝐆𝐎𝐃 𝐁𝐎𝐓',
     member,
     { memberCount: leaveMemberCount }
   );
@@ -3299,7 +3640,7 @@ client.on("guildMemberRemove", async member => {
       { name: "👤 MEMBER", value: `<@${member.id}>\n@${member.user.username}`, inline: true },
       { name: "👥 MEMBERS NOW", value: String(leaveMemberCount), inline: true }
     )
-    .setFooter({ text: "HR GOD BOT • COMMUNITY UPDATE" })
+    .setFooter({ text: "HR NEXORA • COMMUNITY UPDATE" })
     .setTimestamp();
 
   const leaveBannerName = config.leaveBannerFile
@@ -3578,7 +3919,7 @@ client.on("guildBanAdd", async ban => {
           { name: "👥 SERVER MEMBERS", value: String(memberCount ?? "Unknown"), inline: true }
         )
         .setThumbnail(avatar)
-        .setFooter({ text: "HR GOD BOT • MODERATION NOTICE" })
+        .setFooter({ text: "HR NEXORA • MODERATION NOTICE" })
         .setTimestamp();
 
       const payload = { embeds: [banEmbed] };
@@ -3896,13 +4237,13 @@ function cleanupAutoModUsers(now = Date.now()) {
   }
 }
 
-async function recordAutoModWarning(guildId, userId, reason) {
+async function recordAutoModWarning(guildId, userId, reason, allowEscalation = true) {
   const updated = await updateGuildSettingsAtomic(guildId, current => {
     current.warnings ||= {};
     current.warnings[userId] ||= [];
     current.warnings[userId].push({
-      reason: "AutoMod: " + reason,
-      moderator: "HR GOD BOT AutoMod",
+      reason: (allowEscalation ? "AutoMod: " : "Bad Words: ") + reason,
+      moderator: "HR NEXORA AutoMod",
       date: new Date().toISOString()
     });
     if (current.warnings[userId].length > 100) {
@@ -3923,7 +4264,7 @@ async function recordAutoModWarning(guildId, userId, reason) {
   const settings = updated?.autoMod || {};
   const threshold = Math.min(10, Math.max(2, Number(settings.warningThreshold) || 3));
 
-  if (settings.warnSystemEnabled === true && count === threshold) {
+  if (allowEscalation && settings.warnSystemEnabled === true && count === threshold) {
     try {
       const guild = client.guilds.cache.get(guildId);
       if (!guild) throw new Error("Guild unavailable.");
@@ -3944,13 +4285,13 @@ async function recordAutoModWarning(guildId, userId, reason) {
       }
 
       await target.timeout(600000,
-        `HR GOD BOT AutoMod: ${threshold} warnings within 24 hours.`);
+        `HR NEXORA AutoMod: ${threshold} warnings within 24 hours.`);
 
       await sendModLog(
         guild,
         "AutoMod: Warning Escalation",
         `${target.user.tag} (${target.id})`,
-        "HR GOD BOT AutoMod",
+        "HR NEXORA AutoMod",
         `Automatic 10-minute timeout after ${threshold} AutoMod warnings in 24 hours.`
       ).catch(error => console.error("[AUTOMOD] Escalation log error:", error.message));
 
@@ -4315,8 +4656,8 @@ client.on("messageCreate", async message => {
     return true;
   };
 
-  const applyAutoModViolation = async (reason, rule = "spam") => {
-    const punishment = autoModSettings.punishments?.[rule] || "delete";
+  const applyAutoModViolation = async (reason, rule = "spam", punishmentOverride = null) => {
+    const punishment = punishmentOverride || autoModSettings.punishments?.[rule] || "delete";
     if (punishment === "off") return true;
     const botMember = message.guild.members.me;
 
@@ -4339,7 +4680,7 @@ client.on("messageCreate", async message => {
       }
 
       try {
-        await member.timeout(10 * 60 * 1000, `HR GOD BOT AutoMod: ${reason}`);
+        await member.timeout(10 * 60 * 1000, `HR NEXORA AutoMod: ${reason}`);
       } catch (error) {
         console.error("[AUTOMOD] Timeout failed:", error.message);
         return false;
@@ -4385,7 +4726,7 @@ client.on("messageCreate", async message => {
       message.guild,
       "AutoMod: Message Removed",
       `${message.author.tag} (${message.author.id})`,
-      "HR GOD BOT AutoMod",
+      "HR NEXORA AutoMod",
       `${rule}: ${punishment} — ${reason}`
     ).catch(error => console.error("[AUTOMOD] Log error:", error.message));
 
@@ -4463,41 +4804,267 @@ client.on("messageCreate", async message => {
     }
   }
 
-  // Free Bad Words Blocker
-  const badWordsConfig = config.badWords || {};
+
+  // HR NEXORA BAD WORDS BLOCKER — independent from global AutoMod.
+  // Fetch the latest per-guild Bad Words settings independently.
+  let badWordsLiveSettings = settings[message.guild.id] || {};
+  try {
+    badWordsLiveSettings =
+      await getGuildSettings(message.guild.id) || badWordsLiveSettings;
+    settings[message.guild.id] = badWordsLiveSettings;
+  } catch (error) {
+    console.error("[BAD WORDS] Live settings fetch failed:", error.message);
+  }
+
+  const badWordsConfig = badWordsLiveSettings.badWords || {};
   const blockedWords = Array.isArray(badWordsConfig.words)
-    ? badWordsConfig.words
-    : [];
+    ? badWordsConfig.words : [];
 
-  if (autoModIsEnabled && badWordsConfig.enabled === true && blockedWords.length) {
-    const normalizedContent = message.content.normalize("NFKC").toLocaleLowerCase();
+  if (badWordsConfig.enabled === true && blockedWords.length) {
+    const ignoredChannels = Array.isArray(badWordsConfig.ignoreChannelIds)
+      ? badWordsConfig.ignoreChannelIds : [];
+    const ignoredRoles = Array.isArray(badWordsConfig.ignoreRoleIds)
+      ? badWordsConfig.ignoreRoleIds : [];
 
-    const matchedWord = blockedWords.find(rawWord => {
-      const word = String(rawWord || "").normalize("NFKC").trim().toLocaleLowerCase();
-      if (!word) return false;
+    const staffExempt = !member ||
+      member.permissions.has(PermissionFlagsBits.ManageMessages) ||
+      member.permissions.has(PermissionFlagsBits.Administrator) ||
+      member.permissions.has(PermissionFlagsBits.ManageGuild);
 
-      const escaped = word
-        .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-        .replace(/\s+/g, "\\s+");
+    const roleExempt = member?.roles?.cache?.some(role =>
+      ignoredRoles.includes(role.id)
+    );
 
-      try {
-        const pattern = new RegExp(
-          `(^|[^\\p{L}\\p{N}_])${escaped}($|[^\\p{L}\\p{N}_])`,
-          "u"
-        );
-        return pattern.test(normalizedContent);
-      } catch {
-        return false;
+    const skipBadWords = staffExempt || roleExempt ||
+      ignoredChannels.includes(message.channel.id);
+
+    if (!skipBadWords) {
+      const caseInsensitive = badWordsConfig.caseInsensitive !== false;
+      const ignorePunctuation = badWordsConfig.ignorePunctuation === true;
+
+      const normalizeBadWord = value => {
+        let result = String(value || "").normalize("NFKC");
+        if (ignorePunctuation) result = result.replace(/\p{P}/gu, "");
+        return caseInsensitive ? result.toLocaleLowerCase() : result;
+      };
+
+      const normalizedContent = normalizeBadWord(message.content);
+
+      const matchedWord = blockedWords.find(rawWord => {
+        const word = normalizeBadWord(String(rawWord || "").trim());
+        if (!word) return false;
+
+        const escaped = word
+          .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+          .replace(/\s+/g, "\\s+");
+
+        try {
+          return new RegExp(
+            `(^|[^\\p{L}\\p{N}_])${escaped}($|[^\\p{L}\\p{N}_])`, "u"
+          ).test(normalizedContent);
+        } catch {
+          return false;
+        }
+      });
+
+      if (matchedWord) {
+        try {
+          const strikeSystemEnabled = badWordsConfig.strikeSystemEnabled !== false;
+          const strikeThreshold = Math.min(20, Math.max(
+            2, Number(badWordsConfig.strikeThreshold) || 5
+          ));
+
+          let strikeCount = 0;
+          let punishNow = !strikeSystemEnabled;
+
+          if (strikeSystemEnabled) {
+            await updateGuildSettingsAtomic(message.guild.id, current => {
+              current.badWords ||= {};
+              current.badWords.strikes ||= {};
+
+              const strikes = current.badWords.strikes;
+              const userId = message.author.id;
+              const entry = strikes[userId] || { count: 0 };
+
+              strikeCount = Math.max(0, Number(entry.count) || 0) + 1;
+              punishNow = strikeCount >= strikeThreshold;
+
+              strikes[userId] = {
+                count: punishNow ? 0 : strikeCount,
+                updatedAt: Date.now(),
+                lastTriggeredAt: punishNow ? Date.now() : (entry.lastTriggeredAt || 0)
+              };
+
+              // Keep strike storage bounded.
+              const ids = Object.keys(strikes);
+              while (ids.length > 5000) {
+                const oldestId = ids.shift();
+                if (oldestId !== userId) delete strikes[oldestId];
+              }
+
+              return current;
+            });
+          }
+
+          const old = badWordsConfig.punishment || "delete";
+          const actions = badWordsConfig.actions &&
+            typeof badWordsConfig.actions === "object"
+            ? badWordsConfig.actions
+            : {
+                delete: old === "delete" || old === "mute",
+                warn: old === "warn" || old === "mute",
+                timeout: old === "mute",
+                ban: false
+              };
+
+          const actionResults = [];
+          const reason = "Blocked word detected";
+          const botMember = message.guild.members.me;
+
+          if (actions.delete === true) {
+            if (canBotDeleteMessage()) {
+              try {
+                await message.delete();
+                actionResults.push("Message deleted");
+              } catch (error) {
+                console.error("[BAD WORDS] Delete failed:", error.message);
+                actionResults.push("Delete failed");
+              }
+            } else {
+              actionResults.push("Delete unavailable: permission missing");
+            }
+          }
+
+          if (actions.warn === true && punishNow) {
+            try {
+              await recordAutoModWarning(
+                message.guild.id, message.author.id, reason, false
+              );
+              try {
+                await message.author.send({
+                  content:
+                    `⚠️ **HR NEXORA — WARNING**\n` +
+                    `Your message was flagged by Bad Words Protection in **${message.guild.name}**.\n` +
+                    `Please follow the server rules. Further violations may result in moderation action.`
+                });
+                actionResults.push("Warning sent by DM");
+              } catch (dmError) {
+                console.error("[BAD WORDS] Warning DM unavailable:", dmError.message);
+                actionResults.push("Warning recorded; DM unavailable");
+              }
+            } catch (error) {
+              console.error("[BAD WORDS] Warning failed:", error.message);
+              actionResults.push("Warning failed");
+            }
+          }
+
+          if (actions.timeout === true && punishNow) {
+            if (
+              botMember?.permissions.has(PermissionFlagsBits.ModerateMembers) &&
+              member?.moderatable &&
+              member.id !== message.guild.ownerId &&
+              member.id !== botMember.id
+            ) {
+              try {
+                await member.timeout(10 * 60 * 1000, "HR NEXORA: " + reason);
+                actionResults.push("10-minute timeout");
+              } catch (error) {
+                console.error("[BAD WORDS] Timeout failed:", error.message);
+                actionResults.push("Timeout failed");
+              }
+            } else {
+              actionResults.push("Timeout unavailable: permission or hierarchy");
+            }
+          }
+
+          if (actions.ban === true && punishNow) {
+            if (
+              botMember?.permissions.has(PermissionFlagsBits.BanMembers) &&
+              member?.bannable &&
+              member.id !== message.guild.ownerId &&
+              member.id !== botMember.id
+            ) {
+              try {
+                await message.guild.members.ban(message.author.id, {
+                  reason: "HR NEXORA: " + reason
+                });
+                actionResults.push("Member banned");
+              } catch (error) {
+                console.error("[BAD WORDS] Ban failed:", error.message);
+                actionResults.push("Ban failed");
+              }
+            } else {
+              actionResults.push("Ban unavailable: permission or hierarchy");
+            }
+          }
+
+          const actionSummary = actionResults.length
+            ? actionResults.join(" • ")
+            : "No punishment action enabled";
+
+          if (actionResults.length) {
+            await sendModLog(
+              message.guild,
+              "Bad Words Protection",
+              `${message.author.tag} (${message.author.id})`,
+              "HR NEXORA Bad Words",
+              actionSummary
+            ).catch(error =>
+              console.error("[BAD WORDS] Mod log error:", error.message)
+            );
+          }
+
+          const dramaChannelId = badWordsConfig.dramaChannelId;
+          if (dramaChannelId) {
+            const dramaChannel = await message.guild.channels
+              .fetch(dramaChannelId).catch(() => null);
+
+            if (dramaChannel?.isTextBased()) {
+              await dramaChannel.send({
+                embeds: [{
+                  color: 0xED4245,
+                  author: {
+                    name: "HR NEXORA • BAD WORDS PROTECTION"
+                  },
+                  title: "🚫 BAD WORDS ALERT",
+                  fields: [
+                    {
+                      name: "👤 Member",
+                      value: `<@${message.author.id}>`,
+                      inline: true
+                    },
+                    {
+                      name: "📍 Channel",
+                      value: `<#${message.channel.id}>`,
+                      inline: true
+                    },
+                    {
+                      name: "🚫 Blocked Word",
+                      value: `\`${String(matchedWord).slice(0, 100)}\``,
+                      inline: true
+                    },
+                    {
+                      name: "⚖️ Action Taken",
+                      value: actionSummary.slice(0, 1000),
+                      inline: false
+                    }
+                  ],
+                  footer: {
+                    text: "HR NEXORA • Server Protection"
+                  },
+                  timestamp: new Date().toISOString()
+                }],
+                allowedMentions: { users: [], parse: [] }
+              }).catch(error =>
+                console.error("[BAD WORDS] Drama channel error:", error.message)
+              );
+            }
+          }
+        } catch (error) {
+          console.error("Bad Words Blocker error:", error.message);
+        }
+        return;
       }
-    });
-
-    if (matchedWord) {
-      try {
-        await applyAutoModViolation("Blocked word detected", "badWords");
-      } catch (error) {
-        console.error("Bad Words Blocker error:", error.message);
-      }
-      return;
     }
   }
 
@@ -4789,7 +5356,7 @@ client.on("messageCreate", async message => {
               title: "Premium AutoMod: Protection Triggered",
               description:
                 "**Member:** " + message.author.tag + " (" + message.author.id + ")" +
-                "\n**Moderator:** HR GOD BOT" +
+                "\n**Moderator:** HR NEXORA" +
                 "\n**Reason:** " + premiumViolationReason,
               timestamp: new Date().toISOString()
             }]
@@ -4801,7 +5368,7 @@ client.on("messageCreate", async message => {
             message.guild,
             "Premium AutoMod: Protection Triggered",
             message.author.tag + " (" + message.author.id + ")",
-            "HR GOD BOT",
+            "HR NEXORA",
             premiumViolationReason
           );
         }
@@ -4869,7 +5436,7 @@ client.on("messageCreate", async message => {
             title: "Premium AutoMod: Spam Detected",
             description:
               "**Member:** " + message.author.tag + " (" + userId + ")" +
-              "\\n**Moderator:** HR GOD BOT" +
+              "\\n**Moderator:** HR NEXORA" +
               "\\n**Reason:** " + reason,
             timestamp: new Date().toISOString()
           }]
@@ -4881,7 +5448,7 @@ client.on("messageCreate", async message => {
           message.guild,
           "AutoMod: Spam Detected",
           message.author.tag + " (" + userId + ")",
-          "HR GOD BOT",
+          "HR NEXORA",
           reason
         );
       }

@@ -1,0 +1,262 @@
+require("dotenv").config();
+
+const { spawn } = require("node:child_process");
+const path = require("node:path");
+const fs = require("node:fs");
+
+const {
+  getAllGuildSettings,
+  saveGuildSettings,
+  closeStorage
+} = require("./storage");
+
+const SETTINGS_FILE = path.join(__dirname, "settings.json");
+const children = [];
+let syncTimer = null;
+let syncQueue = Promise.resolve();
+let lastSnapshot = null;
+let shuttingDown = false;
+let shutdownPromise = null;
+
+function readLocalSettings() {
+  if (!fs.existsSync(SETTINGS_FILE)) return {};
+
+  const data = JSON.parse(fs.readFileSync(SETTINGS_FILE, "utf8"));
+
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new Error("Invalid settings.json format");
+  }
+
+  return data;
+}
+
+function writeLocalSettings(data) {
+  const temp = SETTINGS_FILE + ".bootstrap.tmp";
+  fs.writeFileSync(temp, JSON.stringify(data, null, 2));
+  fs.renameSync(temp, SETTINGS_FILE);
+}
+
+function syncSettingsToDatabase(force = false) {
+  const task = syncQueue.then(async () => {
+    const current = readLocalSettings();
+    const snapshot = JSON.stringify(current);
+
+    if (!force && snapshot === lastSnapshot) return;
+
+    for (const [guildId, config] of Object.entries(current)) {
+      if (!config || typeof config !== "object" || Array.isArray(config)) continue;
+      await saveGuildSettings(guildId, config);
+    }
+
+    lastSnapshot = snapshot;
+    console.log("NEON SETTINGS SYNCED:", Object.keys(current).length, "guilds");
+  });
+
+  syncQueue = task.catch(() => {});
+  return task;
+}
+
+function scheduleRestart(entry, reason) {
+  if (shuttingDown || entry.restartTimer) return;
+
+  entry.child = null;
+
+  const delay = Math.min(
+    1000 * (2 ** entry.restartAttempts),
+    30000
+  );
+
+  entry.restartAttempts++;
+
+  console.error(
+    `[SUPERVISOR] ${entry.file} restart in ${delay / 1000}s. Reason: ${reason}`
+  );
+
+  entry.restartTimer = setTimeout(() => {
+    entry.restartTimer = null;
+    startChild(entry);
+  }, delay);
+}
+
+function startChild(entry) {
+  if (shuttingDown || entry.child) return;
+
+  console.log(`[SUPERVISOR] Starting ${entry.file}`);
+
+  let child;
+
+  try {
+    child = spawn(process.execPath, [path.join(__dirname, entry.file)], {
+      cwd: __dirname,
+      stdio: "inherit",
+      env: process.env
+    });
+  } catch (error) {
+    scheduleRestart(entry, error.message);
+    return;
+  }
+
+  entry.child = child;
+  entry.startedAt = Date.now();
+
+  child.once("spawn", () => {
+    console.log(`[SUPERVISOR] ${entry.file} started. PID: ${child.pid}`);
+  });
+
+  child.on("error", error => {
+    console.error(`[SUPERVISOR] ${entry.file} error:`, error.message);
+
+    if (entry.child === child) {
+      scheduleRestart(entry, error.message);
+    }
+  });
+
+  child.on("exit", (code, signal) => {
+    if (entry.child !== child) return;
+
+    entry.child = null;
+
+    const uptime = Date.now() - entry.startedAt;
+
+    if (uptime >= 60000) {
+      entry.restartAttempts = 0;
+    }
+
+    if (shuttingDown) return;
+
+    const reason = `exit code=${code}, signal=${signal}`;
+    console.error(`[SUPERVISOR] ${entry.file} stopped: ${reason}`);
+
+    scheduleRestart(entry, reason);
+  });
+}
+
+function startChildren() {
+  for (const file of ["index.js", "dashboard/server.js"]) {
+    const entry = {
+      file,
+      child: null,
+      restartTimer: null,
+      restartAttempts: 0,
+      startedAt: 0
+    };
+
+    children.push(entry);
+    startChild(entry);
+  }
+}
+
+async function shutdown(exitCode = 0) {
+  if (shutdownPromise) return shutdownPromise;
+
+  shuttingDown = true;
+
+  shutdownPromise = (async () => {
+    console.log("[SUPERVISOR] Graceful shutdown started");
+
+    if (syncTimer) clearInterval(syncTimer);
+
+    for (const entry of children) {
+      if (entry.restartTimer) {
+        clearTimeout(entry.restartTimer);
+        entry.restartTimer = null;
+      }
+    }
+
+    const waits = children
+      .filter(entry => entry.child)
+      .map(entry => new Promise(resolve => {
+        const child = entry.child;
+
+        if (!child || child.exitCode !== null) {
+          resolve();
+          return;
+        }
+
+        child.once("exit", resolve);
+        child.kill("SIGTERM");
+      }));
+
+    if (waits.length) {
+      await Promise.race([
+        Promise.all(waits),
+        new Promise(resolve => setTimeout(resolve, 8000))
+      ]);
+    }
+
+    for (const entry of children) {
+      if (entry.child && entry.child.exitCode === null) {
+        entry.child.kill("SIGKILL");
+      }
+    }
+
+    try {
+      await syncQueue;
+      await syncSettingsToDatabase(true);
+    } catch (error) {
+      console.error("FINAL NEON SYNC FAILED:", error.message);
+      exitCode = 1;
+    }
+
+    try {
+      await closeStorage();
+    } catch (error) {
+      console.error("DATABASE CLOSE ERROR:", error.message);
+    }
+
+    console.log("[SUPERVISOR] Shutdown complete");
+    process.exit(exitCode);
+  })();
+
+  return shutdownPromise;
+}
+
+async function boot() {
+  console.log("[SUPERVISOR] Loading settings from Neon...");
+
+  const databaseSettings = await getAllGuildSettings();
+  const localSettings = readLocalSettings();
+  const merged = { ...localSettings };
+
+  for (const [guildId, config] of Object.entries(databaseSettings)) {
+    merged[guildId] = {
+      ...(localSettings[guildId] || {}),
+      ...(config || {})
+    };
+  }
+
+  writeLocalSettings(merged);
+  lastSnapshot = JSON.stringify(merged);
+
+  console.log("SETTINGS RESTORED:", Object.keys(merged).length, "guilds");
+
+  startChildren();
+
+  syncTimer = setInterval(() => {
+    syncSettingsToDatabase().catch(error => {
+      console.error("NEON SYNC ERROR:", error.message);
+    });
+  }, 5000);
+}
+
+process.on("SIGTERM", () => void shutdown(0));
+process.on("SIGINT", () => void shutdown(0));
+
+process.on("unhandledRejection", error => {
+  console.error("[SUPERVISOR] Unhandled rejection:", error);
+});
+
+process.on("uncaughtException", error => {
+  console.error("[SUPERVISOR] Uncaught exception:", error);
+  void shutdown(1);
+});
+
+boot().catch(async error => {
+  console.error("HR GOD STARTUP FAILED:", error);
+
+  try {
+    await closeStorage();
+  } catch {}
+
+  process.exit(1);
+});

@@ -242,7 +242,7 @@ process.on("SIGTERM", () => void shutdown(0));
 process.on("SIGINT", () => void shutdown(0));
 
 boot().catch(async error => {
-  console.error("HR GOD STARTUP FAILED:", error.message);
+  console.error("HR NEXORA STARTUP FAILED:", error.message);
 
   try {
     await closeStorage();

@@ -1,0 +1,1530 @@
+[1mdiff --git a/index.js b/index.js[m
+[1mindex 73c3299..345999b 100644[m
+[1m--- a/index.js[m
+[1m+++ b/index.js[m
+[36m@@ -4,6 +4,11 @@[m [mrequire("dotenv").config();[m
+ [m
+ const fs = require("fs");[m
+ const path = require("path");[m
+[32m+[m[32mconst {[m
+[32m+[m[32m  readAnnouncements,[m
+[32m+[m[32m  writeAnnouncements,[m
+[32m+[m[32m  withAnnouncementLock[m
+[32m+[m[32m} = require("./announcements-store");[m
+ const {[m
+   Client,[m
+   GatewayIntentBits,[m
+[36m@@ -14,6 +19,7 @@[m [mconst {[m
+   PermissionFlagsBits,[m
+   Partials,[m
+   EmbedBuilder,[m
+[32m+[m[32m  AttachmentBuilder,[m
+   ActionRowBuilder,[m
+   ButtonBuilder,[m
+   ButtonStyle[m
+[36m@@ -27,7 +33,8 @@[m [mconst client = new Client({[m
+     GatewayIntentBits.GuildMessages,[m
+     GatewayIntentBits.MessageContent,[m
+     GatewayIntentBits.GuildMembers,[m
+[31m-    GatewayIntentBits.GuildMessageReactions[m
+[32m+[m[32m    GatewayIntentBits.GuildMessageReactions,[m
+[32m+[m[32m      GatewayIntentBits.GuildVoiceStates[m
+   ][m
+ });[m
+ [m
+[36m@@ -39,7 +46,9 @@[m [mif (fs.existsSync(file)) {[m
+ }[m
+ [m
+ function saveSettings() {[m
+[31m-  fs.writeFileSync(file, JSON.stringify(settings, null, 2));[m
+[32m+[m[32m  const tempFile = file + ".bot.tmp";[m
+[32m+[m[32m  fs.writeFileSync(tempFile, JSON.stringify(settings, null, 2));[m
+[32m+[m[32m  fs.renameSync(tempFile, file);[m
+ }[m
+ [m
+ function loadSettings() {[m
+[36m@@ -50,6 +59,131 @@[m [mfunction loadSettings() {[m
+   }[m
+ }[m
+ [m
+[32m+[m
+[32m+[m[32masync function runAnnouncementScheduler() {[m
+[32m+[m[32m  if (announcementSchedulerRunning) return;[m
+[32m+[m[32m  announcementSchedulerRunning = true;[m
+[32m+[m
+[32m+[m[32m  try {[m
+[32m+[m[32m    while (true) {[m
+[32m+[m[32m      const item = await withAnnouncementLock(() => {[m
+[32m+[m[32m        const items = readAnnouncements();[m
+[32m+[m[32m        const due = items.find(entry =>[m
+[32m+[m[32m          entry.status === "pending" &&[m
+[32m+[m[32m          Number.isFinite(Date.parse(entry.scheduledAt)) &&[m
+[32m+[m[32m          Date.parse(entry.scheduledAt) <= Date.now()[m
+[32m+[m[32m        );[m
+[32m+[m
+[32m+[m[32m        if (!due) return null;[m
+[32m+[m
+[32m+[m[32m        due.status = "sending";[m
+[32m+[m[32m        due.updatedAt = new Date().toISOString();[m
+[32m+[m[32m        writeAnnouncements(items);[m
+[32m+[m
+[32m+[m[32m        return { ...due };[m
+[32m+[m[32m      });[m
+[32m+[m
+[32m+[m[32m      if (!item) break;[m
+[32m+[m
+[32m+[m[32m      let result;[m
+[32m+[m
+[32m+[m[32m      try {[m
+[32m+[m[32m        const channel = await client.channels.fetch(item.channelId);[m
+[32m+[m
+[32m+[m[32m        if (!channel || !channel.isTextBased() || !channel.send) {[m
+[32m+[m[32m          throw new Error("Announcement channel is unavailable.");[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        const permissions = channel.permissionsFor(client.user);[m
+[32m+[m
+[32m+[m[32m        if ([m
+[32m+[m[32m          !permissions?.has(PermissionFlagsBits.SendMessages) ||[m
+[32m+[m[32m          !permissions?.has(PermissionFlagsBits.EmbedLinks)[m
+[32m+[m[32m        ) {[m
+[32m+[m[32m          throw new Error("Bot needs Send Messages and Embed Links permissions.");[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        if ([m
+[32m+[m[32m          item.everyone === true &&[m
+[32m+[m[32m          !permissions.has(PermissionFlagsBits.MentionEveryone)[m
+[32m+[m[32m        ) {[m
+[32m+[m[32m          throw new Error("Bot does not have Mention Everyone permission.");[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        const sent = await channel.send({[m
+[32m+[m[32m          content: item.everyone === true ? "@everyone" : undefined,[m
+[32m+[m[32m          embeds: [{[m
+[32m+[m[32m            title: item.title,[m
+[32m+[m[32m            description: item.message,[m
+[32m+[m[32m            color: 0x2B2D31,[m
+[32m+[m[32m            footer: { text: "HR GOD BOT" },[m
+[32m+[m[32m            timestamp: new Date().toISOString()[m
+[32m+[m[32m          }],[m
+[32m+[m[32m          allowedMentions: {[m
+[32m+[m[32m            parse: item.everyone === true ? ["everyone"] : [][m
+[32m+[m[32m          }[m
+[32m+[m[32m        });[m
+[32m+[m
+[32m+[m[32m        result = {[m
+[32m+[m[32m          status: "sent",[m
+[32m+[m[32m          messageId: sent.id,[m
+[32m+[m[32m          sentAt: new Date().toISOString(),[m
+[32m+[m[32m          error: null[m
+[32m+[m[32m        };[m
+[32m+[m[32m      } catch (error) {[m
+[32m+[m[32m        result = {[m
+[32m+[m[32m          status: "failed",[m
+[32m+[m[32m          error: String(error.message || "Announcement failed").slice(0, 300)[m
+[32m+[m[32m        };[m
+[32m+[m
+[32m+[m[32m        console.error("Scheduled announcement failed:", item.id, result.error);[m
+[32m+[m[32m      }[m
+[32m+[m
+[32m+[m[32m      await withAnnouncementLock(() => {[m
+[32m+[m[32m        const items = readAnnouncements();[m
+[32m+[m[32m        const current = items.find(entry => entry.id === item.id);[m
+[32m+[m
+[32m+[m[32m        if (!current || current.status !== "sending") return;[m
+[32m+[m
+[32m+[m[32m        Object.assign(current, result, {[m
+[32m+[m[32m          updatedAt: new Date().toISOString()[m
+[32m+[m[32m        });[m
+[32m+[m
+[32m+[m[32m        writeAnnouncements(items);[m
+[32m+[m[32m      });[m
+[32m+[m[32m    }[m
+[32m+[m[32m  } catch (error) {[m
+[32m+[m[32m    console.error("Announcement scheduler error:", error.message);[m
+[32m+[m[32m  } finally {[m
+[32m+[m[32m    announcementSchedulerRunning = false;[m
+[32m+[m[32m  }[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mfunction startAnnouncementScheduler() {[m
+[32m+[m[32m  withAnnouncementLock(() => {[m
+[32m+[m[32m    const items = readAnnouncements();[m
+[32m+[m[32m    let recovered = false;[m
+[32m+[m
+[32m+[m[32m    for (const item of items) {[m
+[32m+[m[32m      if (item.status === "sending") {[m
+[32m+[m[32m        item.status = "failed";[m
+[32m+[m[32m        item.error = "Bot restarted while this announcement was sending. Review before rescheduling.";[m
+[32m+[m[32m        item.updatedAt = new Date().toISOString();[m
+[32m+[m[32m        recovered = true;[m
+[32m+[m[32m      }[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    if (recovered) writeAnnouncements(items);[m
+[32m+[m[32m  }).then(async () => {[m
+[32m+[m[32m    await runAnnouncementScheduler();[m
+[32m+[m[32m    setInterval(runAnnouncementScheduler, 15000);[m
+[32m+[m[32m  }).catch(error => {[m
+[32m+[m[32m    console.error("Announcement scheduler startup error:", error.message);[m
+[32m+[m[32m  });[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mlet announcementSchedulerRunning = false;[m
+[32m+[m
+ const inviteCache = new Map();[m
+ const levelingCooldowns = new Map();[m
+ [m
+[36m@@ -108,12 +242,19 @@[m [masync function detectUsedInvite(guild) {[m
+   }[m
+ }[m
+ [m
+[31m-function formatMemberMessage(template, member) {[m
+[32m+[m[32mfunction formatMemberMessage(template, member, extra = {}) {[m
+   return String(template)[m
+     .replace(/\{user\}/g, `<@${member.id}>`)[m
+     .replace(/\{username\}/g, member.user.username)[m
+[32m+[m[32m    .replace(/\{displayName\}/g, member.displayName || member.user.username)[m
+     .replace(/\{server\}/g, member.guild.name)[m
+[31m-    .replace(/\{memberCount\}/g, String(member.guild.memberCount));[m
+[32m+[m[32m    .replace(/\{memberCount\}/g, String(member.guild.memberCount))[m
+[32m+[m[32m    .replace(/\{inviter\}/g, extra.inviterName || "Unknown")[m
+[32m+[m[32m    .replace(/\{inviterName\}/g, extra.inviterName || "Unknown")[m
+[32m+[m[32m    .replace(/\{inviterMention\}/g, extra.inviterMention || "Unknown")[m
+[32m+[m[32m    .replace(/\{inviteCode\}/g, extra.inviteCode || "Unknown")[m
+[32m+[m[32m    .replace(/\{invites\}/g, String(extra.totalInvites ?? 0))[m
+[32m+[m[32m    .replace(/\{activeInvites\}/g, String(extra.activeInvites ?? 0));[m
+ }[m
+ [m
+ async function sendModLog(guild, title, target, moderator, reason, extra = "") {[m
+[36m@@ -132,6 +273,33 @@[m [masync function sendModLog(guild, title, target, moderator, reason, extra = "") {[m
+   }).catch(error => console.log("Mod log error:", error.message));[m
+ }[m
+ [m
+[32m+[m
+[32m+[m[32masync function sendActivityLog(guild, eventKey, title, description, thumbnail = null) {[m
+[32m+[m[32m  try {[m
+[32m+[m[32m    const logConfig = settings[guild.id]?.logs;[m
+[32m+[m[32m    if (!logConfig?.channelId || logConfig.events?.[eventKey] === false) return;[m
+[32m+[m
+[32m+[m[32m    const channel =[m
+[32m+[m[32m      guild.channels.cache.get(logConfig.channelId) ||[m
+[32m+[m[32m      await guild.channels.fetch(logConfig.channelId).catch(() => null);[m
+[32m+[m
+[32m+[m[32m    if (!channel || !channel.isTextBased() || typeof channel.send !== "function") return;[m
+[32m+[m
+[32m+[m[32m    const embed = new EmbedBuilder()[m
+[32m+[m[32m      .setColor(0x5865F2)[m
+[32m+[m[32m      .setTitle(title)[m
+[32m+[m[32m      .setDescription(String(description || "No additional information").slice(0, 4000))[m
+[32m+[m[32m      .setTimestamp();[m
+[32m+[m
+[32m+[m[32m    if (thumbnail) embed.setThumbnail(thumbnail);[m
+[32m+[m
+[32m+[m[32m    await channel.send({ embeds: [embed] });[m
+[32m+[m[32m  } catch (error) {[m
+[32m+[m[32m    console.error("Activity log error:", error.message);[m
+[32m+[m[32m  }[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m
+ const commands = [[m
+   new SlashCommandBuilder()[m
+     .setName("setwelcome")[m
+[36m@@ -268,12 +436,14 @@[m [mconst commands = [[m
+     .setName("lock")[m
+     .setDescription("Lock a text channel")[m
+     .addChannelOption(o => o.setName("channel").setDescription("Channel to lock").addChannelTypes(ChannelType.GuildText).setRequired(false))[m
+[32m+[m[32m    .addStringOption(o => o.setName("reason").setDescription("Reason for this action").setRequired(false))[m
+     .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels),[m
+ [m
+   new SlashCommandBuilder()[m
+     .setName("unlock")[m
+     .setDescription("Unlock a text channel")[m
+     .addChannelOption(o => o.setName("channel").setDescription("Channel to unlock").addChannelTypes(ChannelType.GuildText).setRequired(false))[m
+[32m+[m[32m    .addStringOption(o => o.setName("reason").setDescription("Reason for this action").setRequired(false))[m
+     .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels),[m
+ [m
+   new SlashCommandBuilder()[m
+[36m@@ -333,6 +503,48 @@[m [mconst commands = [[m
+     .setName("serverinfo")[m
+     .setDescription("View server information"),[m
+ [m
+[32m+[m[32m  new SlashCommandBuilder()[m
+[32m+[m[32m    .setName("balance")[m
+[32m+[m[32m    .setDescription("Check your wallet and bank balance"),[m
+[32m+[m
+[32m+[m[32m  new SlashCommandBuilder()[m
+[32m+[m[32m    .setName("daily")[m
+[32m+[m[32m    .setDescription("Claim your daily coin reward"),[m
+[32m+[m
+[32m+[m[32m  new SlashCommandBuilder()[m
+[32m+[m[32m    .setName("work")[m
+[32m+[m[32m    .setDescription("Work to earn coins"),[m
+[32m+[m
+[32m+[m[32m  new SlashCommandBuilder()[m
+[32m+[m[32m    .setName("deposit")[m
+[32m+[m[32m    .setDescription("Deposit coins into your bank")[m
+[32m+[m[32m    .addIntegerOption(o => o.setName("amount").setDescription("Amount to deposit").setMinValue(1).setRequired(true)),[m
+[32m+[m
+[32m+[m[32m  new SlashCommandBuilder()[m
+[32m+[m[32m    .setName("withdraw")[m
+[32m+[m[32m    .setDescription("Withdraw coins from your bank")[m
+[32m+[m[32m    .addIntegerOption(o => o.setName("amount").setDescription("Amount to withdraw").setMinValue(1).setRequired(true)),[m
+[32m+[m
+[32m+[m
+[32m+[m[32m  new SlashCommandBuilder()[m
+[32m+[m[32m    .setName("level")[m
+[32m+[m[32m    .setDescription("View your or another member's level")[m
+[32m+[m[32m    .addUserOption(o => o.setName("user").setDescription("Member").setRequired(false)),[m
+[32m+[m
+[32m+[m[32m  new SlashCommandBuilder()[m
+[32m+[m[32m    .setName("rank")[m
+[32m+[m[32m    .setDescription("View your or another member's server rank")[m
+[32m+[m[32m    .addUserOption(o => o.setName("user").setDescription("Member").setRequired(false)),[m
+[32m+[m
+[32m+[m[32m  new SlashCommandBuilder()[m
+[32m+[m[32m    .setName("leaderboard")[m
+[32m+[m[32m    .setDescription("View the server's top 10 members"),[m
+[32m+[m
+[32m+[m[32m  new SlashCommandBuilder()[m
+[32m+[m[32m    .setName("profile")[m
+[32m+[m[32m    .setDescription("View your or another member's XP profile")[m
+[32m+[m[32m    .addUserOption(o => o.setName("user").setDescription("Member").setRequired(false)),[m
+[32m+[m
+ ];[m
+ [m
+ const permissionMap = {[m
+[36m@@ -366,11 +578,16 @@[m [masync function registerCommands(guild) {[m
+   const rest = new REST({ version: "10" }).setToken(process.env.DISCORD_TOKEN);[m
+ [m
+   await rest.put([m
+[31m-    Routes.applicationGuildCommands(client.user.id, guild.id),[m
+[32m+[m[32m    Routes.applicationCommands(client.user.id),[m
+     { body: commands.map(command => command.toJSON()) }[m
+   );[m
+ [m
+[31m-  console.log(`Commands ready: ${guild.name}`);[m
+[32m+[m[32m  await rest.put([m
+[32m+[m[32m    Routes.applicationGuildCommands(client.user.id, guild.id),[m
+[32m+[m[32m    { body: [] }[m
+[32m+[m[32m  );[m
+[32m+[m
+[32m+[m[32m  console.log(`Global commands ready: ${guild.name}`);[m
+ }[m
+ [m
+ client.once("ready", async () => {[m
+[36m@@ -383,6 +600,8 @@[m [mclient.once("ready", async () => {[m
+     }[m
+     await refreshGuildInvites(guild);[m
+   }[m
+[32m+[m
+[32m+[m[32m  startAnnouncementScheduler();[m
+ });[m
+ [m
+ client.on("guildCreate", async guild => {[m
+[36m@@ -391,7 +610,39 @@[m [mclient.on("guildCreate", async guild => {[m
+   } catch (error) {[m
+     console.log(error.message);[m
+   }[m
+[32m+[m
+   await refreshGuildInvites(guild);[m
+[32m+[m
+[32m+[m[32m  // HR GOD BOT - New Server Owner Alert[m
+[32m+[m[32m  const ownerIds = [...new Set([m
+[32m+[m[32m    (process.env.PREMIUM_ADMIN_IDS || "")[m
+[32m+[m[32m      .split(",")[m
+[32m+[m[32m      .map(id => id.trim())[m
+[32m+[m[32m      .filter(Boolean)[m
+[32m+[m[32m  )];[m
+[32m+[m
+[32m+[m[32m  const alert = new EmbedBuilder()[m
+[32m+[m[32m    .setColor(0x8B5CF6)[m
+[32m+[m[32m    .setTitle("🚀 HR GOD BOT - NEW SERVER JOINED!")[m
+[32m+[m[32m    .setDescription("HR GOD BOT has been added to a new Discord server!")[m
+[32m+[m[32m    .addFields([m
+[32m+[m[32m      { name: "🏠 Server Name", value: guild.name, inline: false },[m
+[32m+[m[32m      { name: "🆔 Server ID", value: guild.id, inline: false },[m
+[32m+[m[32m      { name: "👥 Members", value: String(guild.memberCount ?? "Unknown"), inline: true },[m
+[32m+[m[32m      { name: "🌐 Total Servers", value: String(client.guilds.cache.size), inline: true }[m
+[32m+[m[32m    )[m
+[32m+[m[32m    .setTimestamp()[m
+[32m+[m[32m    .setFooter({ text: "HR GOD BOT • Server Network" });[m
+[32m+[m
+[32m+[m[32m  for (const ownerId of ownerIds) {[m
+[32m+[m[32m    try {[m
+[32m+[m[32m      const owner = await client.users.fetch(ownerId);[m
+[32m+[m[32m      await owner.send({ embeds: [alert] });[m
+[32m+[m[32m      console.log("New server alert sent to owner:", ownerId);[m
+[32m+[m[32m    } catch (error) {[m
+[32m+[m[32m      console.log("Owner alert could not be sent:", error.message);[m
+[32m+[m[32m    }[m
+[32m+[m[32m  }[m
+ });[m
+ [m
+ client.on("inviteCreate", invite => {[m
+[36m@@ -559,6 +810,319 @@[m [mclient.on("interactionCreate", async interaction => {[m
+     }[m
+   }[m
+ [m
+[32m+[m
+[32m+[m[32m  // HR GOD BOT - Premium Ticket System[m
+[32m+[m[32m  if ([m
+[32m+[m[32m    interaction.isButton() &&[m
+[32m+[m[32m    ([m
+[32m+[m[32m      interaction.customId.startsWith("ticket_open:") ||[m
+[32m+[m[32m      ["ticket_claim", "ticket_close", "ticket_close_confirm", "ticket_close_cancel"].includes(interaction.customId)[m
+[32m+[m[32m    )[m
+[32m+[m[32m  ) {[m
+[32m+[m[32m    loadSettings();[m
+[32m+[m
+[32m+[m[32m    const guild = interaction.guild;[m
+[32m+[m[32m    const guildId = interaction.guildId;[m
+[32m+[m
+[32m+[m[32m    if (!guild || !guildId) {[m
+[32m+[m[32m      return interaction.reply({ content: "This ticket action can only be used inside a server.", ephemeral: true });[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    settings[guildId] ||= {};[m
+[32m+[m[32m    settings[guildId].tickets ||= {};[m
+[32m+[m[32m    const ticketConfig = settings[guildId].tickets;[m
+[32m+[m
+[32m+[m[32m    const ticketData = ticketConfig.openTickets ||= {};[m
+[32m+[m
+[32m+[m[32m    try {[m
+[32m+[m[32m      // Open a new ticket. Premium is checked only for new tickets.[m
+[32m+[m[32m      if (interaction.customId.startsWith("ticket_open:")) {[m
+[32m+[m[32m        if (interaction.customId !== `ticket_open:${guildId}`) {[m
+[32m+[m[32m          return interaction.reply({ content: "This ticket panel belongs to another server.", ephemeral: true });[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        const premium = settings[guildId];[m
+[32m+[m[32m        const expiry = Number(premium.premiumExpiresAt) || 0;[m
+[32m+[m
+[32m+[m[32m        if (premium.premiumActive !== true || expiry <= Date.now()) {[m
+[32m+[m[32m          return interaction.reply({[m
+[32m+[m[32m            content: "Premium is required to open new support tickets on this server.",[m
+[32m+[m[32m            ephemeral: true[m
+[32m+[m[32m          });[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        const existing = Object.entries(ticketData).find([m
+[32m+[m[32m          ([, t]) => t.openerId === interaction.user.id[m
+[32m+[m[32m        );[m
+[32m+[m
+[32m+[m[32m        if (existing) {[m
+[32m+[m[32m          const existingChannel = guild.channels.cache.get(existing[0]);[m
+[32m+[m[32m          if (existingChannel) {[m
+[32m+[m[32m            return interaction.reply({[m
+[32m+[m[32m              content: `You already have an open ticket: ${existingChannel}`,[m
+[32m+[m[32m              ephemeral: true[m
+[32m+[m[32m            });[m
+[32m+[m[32m          }[m
+[32m+[m[32m          delete ticketData[existing[0]];[m
+[32m+[m[32m          saveSettings();[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        await interaction.deferReply({ ephemeral: true });[m
+[32m+[m
+[32m+[m[32m        const overwrites = [[m
+[32m+[m[32m          {[m
+[32m+[m[32m            id: guild.roles.everyone.id,[m
+[32m+[m[32m            deny: [PermissionFlagsBits.ViewChannel][m
+[32m+[m[32m          },[m
+[32m+[m[32m          {[m
+[32m+[m[32m            id: interaction.user.id,[m
+[32m+[m[32m            allow: [[m
+[32m+[m[32m              PermissionFlagsBits.ViewChannel,[m
+[32m+[m[32m              PermissionFlagsBits.SendMessages,[m
+[32m+[m[32m              PermissionFlagsBits.ReadMessageHistory,[m
+[32m+[m[32m              PermissionFlagsBits.AttachFiles[m
+[32m+[m[32m            ][m
+[32m+[m[32m          },[m
+[32m+[m[32m          {[m
+[32m+[m[32m            id: client.user.id,[m
+[32m+[m[32m            allow: [[m
+[32m+[m[32m              PermissionFlagsBits.ViewChannel,[m
+[32m+[m[32m              PermissionFlagsBits.SendMessages,[m
+[32m+[m[32m              PermissionFlagsBits.ReadMessageHistory,[m
+[32m+[m[32m              PermissionFlagsBits.ManageChannels,[m
+[32m+[m[32m              PermissionFlagsBits.AttachFiles[m
+[32m+[m[32m            ][m
+[32m+[m[32m          }[m
+[32m+[m[32m        ];[m
+[32m+[m
+[32m+[m[32m        if (ticketConfig.staffRoleId) {[m
+[32m+[m[32m          overwrites.push({[m
+[32m+[m[32m            id: ticketConfig.staffRoleId,[m
+[32m+[m[32m            allow: [[m
+[32m+[m[32m              PermissionFlagsBits.ViewChannel,[m
+[32m+[m[32m              PermissionFlagsBits.SendMessages,[m
+[32m+[m[32m              PermissionFlagsBits.ReadMessageHistory,[m
+[32m+[m[32m              PermissionFlagsBits.ManageMessages[m
+[32m+[m[32m            ][m
+[32m+[m[32m          });[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        const ticketNumber = Number(ticketConfig.ticketCounter || 0) + 1;[m
+[32m+[m
+[32m+[m[32m        const channel = await guild.channels.create({[m
+[32m+[m[32m          name: `ticket-${String(ticketNumber).padStart(4, "0")}`,[m
+[32m+[m[32m          type: ChannelType.GuildText,[m
+[32m+[m[32m          parent: ticketConfig.categoryId || undefined,[m
+[32m+[m[32m          permissionOverwrites: overwrites,[m
+[32m+[m[32m          reason: `Support ticket opened by ${interaction.user.tag}`[m
+[32m+[m[32m        });[m
+[32m+[m
+[32m+[m[32m        ticketConfig.ticketCounter = ticketNumber;[m
+[32m+[m[32m        ticketData[channel.id] = {[m
+[32m+[m[32m          openerId: interaction.user.id,[m
+[32m+[m[32m          claimedBy: null,[m
+[32m+[m[32m          ticketNumber,[m
+[32m+[m[32m          createdAt: Date.now()[m
+[32m+[m[32m        };[m
+[32m+[m[32m        saveSettings();[m
+[32m+[m
+[32m+[m[32m        const embed = new EmbedBuilder()[m
+[32m+[m[32m          .setColor(0x5865F2)[m
+[32m+[m[32m          .setTitle(`🎫 Support Ticket #${ticketNumber}`)[m
+[32m+[m[32m          .setDescription([m
+[32m+[m[32m            `${ticketConfig.createMessage || "Thanks for contacting support. Please describe your issue."}\n\n**Opened by:** <@${interaction.user.id}>\n**Status:** Waiting for staff`[m
+[32m+[m[32m          )[m
+[32m+[m[32m          .setTimestamp();[m
+[32m+[m
+[32m+[m[32m        const row = new ActionRowBuilder().addComponents([m
+[32m+[m[32m          new ButtonBuilder()[m
+[32m+[m[32m            .setCustomId("ticket_claim")[m
+[32m+[m[32m            .setLabel("Claim Ticket")[m
+[32m+[m[32m            .setEmoji("🙋")[m
+[32m+[m[32m            .setStyle(ButtonStyle.Primary),[m
+[32m+[m[32m          new ButtonBuilder()[m
+[32m+[m[32m            .setCustomId("ticket_close")[m
+[32m+[m[32m            .setLabel("Close Ticket")[m
+[32m+[m[32m            .setEmoji("🔒")[m
+[32m+[m[32m            .setStyle(ButtonStyle.Danger)[m
+[32m+[m[32m        );[m
+[32m+[m
+[32m+[m[32m        await channel.send({[m
+[32m+[m[32m          content: `<@${interaction.user.id}>${ticketConfig.staffRoleId ? ` <@&${ticketConfig.staffRoleId}>` : ""}`,[m
+[32m+[m[32m          embeds: [embed],[m
+[32m+[m[32m          components: [row],[m
+[32m+[m[32m          allowedMentions: {[m
+[32m+[m[32m            users: [interaction.user.id],[m
+[32m+[m[32m            roles: ticketConfig.staffRoleId ? [ticketConfig.staffRoleId] : [][m
+[32m+[m[32m          }[m
+[32m+[m[32m        });[m
+[32m+[m
+[32m+[m[32m        return interaction.editReply({ content: `Your ticket has been created: ${channel}` });[m
+[32m+[m[32m      }[m
+[32m+[m
+[32m+[m[32m      const state = ticketData[interaction.channelId];[m
+[32m+[m
+[32m+[m[32m      if (!state || !interaction.channel) {[m
+[32m+[m[32m        return interaction.reply({[m
+[32m+[m[32m          content: "This channel is not an active HR GOD BOT ticket.",[m
+[32m+[m[32m          ephemeral: true[m
+[32m+[m[32m        });[m
+[32m+[m[32m      }[m
+[32m+[m
+[32m+[m[32m      const isStaff =[m
+[32m+[m[32m        (ticketConfig.staffRoleId && interaction.member?.roles?.cache?.has(ticketConfig.staffRoleId)) ||[m
+[32m+[m[32m        interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild) ||[m
+[32m+[m[32m        interaction.memberPermissions?.has(PermissionFlagsBits.Administrator);[m
+[32m+[m
+[32m+[m[32m      if (interaction.customId === "ticket_claim") {[m
+[32m+[m[32m        if (!isStaff) {[m
+[32m+[m[32m          return interaction.reply({[m
+[32m+[m[32m            content: "Only support staff can claim this ticket.",[m
+[32m+[m[32m            ephemeral: true[m
+[32m+[m[32m          });[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        if (state.claimedBy) {[m
+[32m+[m[32m          return interaction.reply({[m
+[32m+[m[32m            content: `This ticket is already claimed by <@${state.claimedBy}>.`,[m
+[32m+[m[32m            ephemeral: true[m
+[32m+[m[32m          });[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        state.claimedBy = interaction.user.id;[m
+[32m+[m[32m        saveSettings();[m
+[32m+[m
+[32m+[m[32m        const embed = EmbedBuilder.from(interaction.message.embeds[0] || new EmbedBuilder())[m
+[32m+[m[32m          .setColor(0x2ECC71)[m
+[32m+[m[32m          .setDescription([m
+[32m+[m[32m            `${interaction.message.embeds[0]?.description || "Support ticket"}\n\n**Claimed by:** <@${interaction.user.id}>`[m
+[32m+[m[32m          );[m
+[32m+[m
+[32m+[m[32m        return interaction.update({ embeds: [embed] });[m
+[32m+[m[32m      }[m
+[32m+[m
+[32m+[m[32m      if (interaction.customId === "ticket_close") {[m
+[32m+[m[32m        if (interaction.user.id !== state.openerId && !isStaff) {[m
+[32m+[m[32m          return interaction.reply({[m
+[32m+[m[32m            content: "Only the ticket creator or support staff can close this ticket.",[m
+[32m+[m[32m            ephemeral: true[m
+[32m+[m[32m          });[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        const row = new ActionRowBuilder().addComponents([m
+[32m+[m[32m          new ButtonBuilder()[m
+[32m+[m[32m            .setCustomId("ticket_close_confirm")[m
+[32m+[m[32m            .setLabel("Confirm Close")[m
+[32m+[m[32m            .setStyle(ButtonStyle.Danger),[m
+[32m+[m[32m          new ButtonBuilder()[m
+[32m+[m[32m            .setCustomId("ticket_close_cancel")[m
+[32m+[m[32m            .setLabel("Cancel")[m
+[32m+[m[32m            .setStyle(ButtonStyle.Secondary)[m
+[32m+[m[32m        );[m
+[32m+[m
+[32m+[m[32m        return interaction.update({[m
+[32m+[m[32m          content: "Are you sure you want to close this ticket?",[m
+[32m+[m[32m          components: [row][m
+[32m+[m[32m        });[m
+[32m+[m[32m      }[m
+[32m+[m
+[32m+[m[32m      if (interaction.customId === "ticket_close_cancel") {[m
+[32m+[m[32m        const row = new ActionRowBuilder().addComponents([m
+[32m+[m[32m          new ButtonBuilder()[m
+[32m+[m[32m            .setCustomId("ticket_claim")[m
+[32m+[m[32m            .setLabel("Claim Ticket")[m
+[32m+[m[32m            .setEmoji("🙋")[m
+[32m+[m[32m            .setStyle(ButtonStyle.Primary),[m
+[32m+[m[32m          new ButtonBuilder()[m
+[32m+[m[32m            .setCustomId("ticket_close")[m
+[32m+[m[32m            .setLabel("Close Ticket")[m
+[32m+[m[32m            .setEmoji("🔒")[m
+[32m+[m[32m            .setStyle(ButtonStyle.Danger)[m
+[32m+[m[32m        );[m
+[32m+[m
+[32m+[m[32m        return interaction.update({[m
+[32m+[m[32m          content: null,[m
+[32m+[m[32m          components: [row][m
+[32m+[m[32m        });[m
+[32m+[m[32m      }[m
+[32m+[m
+[32m+[m[32m      if (interaction.customId === "ticket_close_confirm") {[m
+[32m+[m[32m        if (interaction.user.id !== state.openerId && !isStaff) {[m
+[32m+[m[32m          return interaction.reply({[m
+[32m+[m[32m            content: "Only the ticket creator or support staff can close this ticket.",[m
+[32m+[m[32m            ephemeral: true[m
+[32m+[m[32m          });[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        await interaction.deferReply({ ephemeral: true });[m
+[32m+[m
+[32m+[m[32m        if (!ticketConfig.logChannelId) {[m
+[32m+[m[32m          return interaction.editReply({[m
+[32m+[m[32m            content: "Please configure a Support Log Channel in the dashboard before closing tickets. This ticket has been kept safe."[m
+[32m+[m[32m          });[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        const logChannel = await guild.channels.fetch(ticketConfig.logChannelId).catch(() => null);[m
+[32m+[m
+[32m+[m[32m        if (!logChannel || !logChannel.isTextBased() || !logChannel.send) {[m
+[32m+[m[32m          return interaction.editReply({[m
+[32m+[m[32m            content: "The configured Support Log Channel is unavailable. This ticket has been kept safe."[m
+[32m+[m[32m          });[m
+[32m+[m[32m        }[m
+[32m+[m
+[32m+[m[32m        const messages = await interaction.channel.messages.fetch({ limit: 100 });[m
+[32m+[m[32m        const transcript = [...messages.values()][m
+[32m+[m[32m          .sort((a, b) => a.createdTimestamp - b.createdTimestamp)[m
+[32m+[m[32m          .map(m => {[m
+[32m+[m[32m            const time = new Date(m.createdTimestamp).toISOString();[m
+[32m+[m[32m            const text = (m.content || "").replace(/\r/g, "");[m
+[32m+[m[32m            const files = [...m.attachments.values()].map(a => a.url).join(" ");[m
+[32m+[m[32m            return `[${time}] ${m.author.tag}: ${text}${files ? ` [Attachments: ${files}]` : ""}`;[m
+[32m+[m[32m          })[m
+[32m+[m[32m          .join("\n");[m
+[32m+[m
+[32m+[m[32m        const transcriptFile = new AttachmentBuilder([m
+[32m+[m[32m          Buffer.from(transcript || "No messages were found.", "utf8"),[m
+[32m+[m[32m          { name: `ticket-${state.ticketNumber || interaction.channelId}-transcript.txt` }[m
+[32m+[m[32m        );[m
+[32m+[m
+[32m+[m[32m        await logChannel.send({[m
+[32m+[m[32m          embeds: [[m
+[32m+[m[32m            new EmbedBuilder()[m
+[32m+[m[32m              .setColor(0xE74C3C)[m
+[32m+[m[32m              .setTitle("🔒 Ticket Closed")[m
+[32m+[m[32m              .setDescription([m
+[32m+[m[32m                `**Ticket:** ${interaction.channel.name}\n**Opened by:** <@${state.openerId}>\n**Claimed by:** ${state.claimedBy ? `<@${state.claimedBy}>` : "Not claimed"}\n**Closed by:** <@${interaction.user.id}>`[m
+[32m+[m[32m              )[m
+[32m+[m[32m              .setTimestamp()[m
+[32m+[m[32m          ],[m
+[32m+[m[32m          files: [transcriptFile],[m
+[32m+[m[32m          allowedMentions: { parse: [] }[m
+[32m+[m[32m        });[m
+[32m+[m
+[32m+[m[32m        delete ticketData[interaction.channelId];[m
+[32m+[m[32m        saveSettings();[m
+[32m+[m
+[32m+[m[32m        await interaction.editReply({ content: "Transcript saved. Closing ticket..." });[m
+[32m+[m[32m        await interaction.channel.delete(`Ticket closed by ${interaction.user.tag}`);[m
+[32m+[m[32m        return;[m
+[32m+[m[32m      }[m
+[32m+[m[32m    } catch (error) {[m
+[32m+[m[32m      console.error("Ticket system error:", error);[m
+[32m+[m[32m      const response = {[m
+[32m+[m[32m        content: "Ticket action failed. Check the bot's channel permissions and try again.",[m
+[32m+[m[32m        ephemeral: true[m
+[32m+[m[32m      };[m
+[32m+[m
+[32m+[m[32m      if (interaction.deferred || interaction.replied) {[m
+[32m+[m[32m        await interaction.followUp(response).catch(() => {});[m
+[32m+[m[32m      } else {[m
+[32m+[m[32m        await interaction.reply(response).catch(() => {});[m
+[32m+[m[32m      }[m
+[32m+[m[32m      return;[m
+[32m+[m[32m    }[m
+[32m+[m[32m  }[m
+[32m+[m
+   if (!interaction.isChatInputCommand()) return;[m
+   if (!interaction.guild) return;[m
+ [m
+[36m@@ -617,9 +1181,151 @@[m [mif ([m
+     });[m
+   }[m
+ [m
+[32m+[m
+[32m+[m[32m  if (["level", "rank", "leaderboard", "profile"].includes(command)) {[m
+[32m+[m[32m    const guild = interaction.guild;[m
+[32m+[m[32m    const guildId = interaction.guildId;[m
+[32m+[m[32m    const levelData = settings[guildId].levelingData || {};[m
+[32m+[m[32m    const ranked = Object.entries(levelData)[m
+[32m+[m[32m      .sort((a, b) => (Number(b[1]?.xp) || 0) - (Number(a[1]?.xp) || 0));[m
+[32m+[m
+[32m+[m[32m    if (command === "leaderboard") {[m
+[32m+[m[32m      const top = ranked.slice(0, 10);[m
+[32m+[m[32m      const lines = await Promise.all(top.map(async ([userId, data], index) => {[m
+[32m+[m[32m        const member = guild.members.cache.get(userId);[m
+[32m+[m[32m        const username = member ? member.displayName : `<@${userId}>`;[m
+[32m+[m[32m        const xp = Math.max(0, Number(data?.xp) || 0);[m
+[32m+[m[32m        const level = Math.floor(Math.sqrt(xp / 100));[m
+[32m+[m[32m        return `**${index + 1}.** ${username} — Level **${level}** • **${xp} XP**`;[m
+[32m+[m[32m      }));[m
+[32m+[m
+[32m+[m[32m      const embed = new EmbedBuilder()[m
+[32m+[m[32m        .setColor(0xF1C40F)[m
+[32m+[m[32m        .setTitle("🏆 Server XP Leaderboard")[m
+[32m+[m[32m        .setDescription(lines.length ? lines.join("\n") : "No members have earned XP yet.")[m
+[32m+[m[32m        .setFooter({ text: guild.name })[m
+[32m+[m[32m        .setTimestamp();[m
+[32m+[m
+[32m+[m[32m      return interaction.reply({ embeds: [embed] });[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    const target = interaction.options.getUser("user") || interaction.user;[m
+[32m+[m[32m    const data = levelData[target.id] || { xp: 0 };[m
+[32m+[m[32m    const xp = Math.max(0, Number(data.xp) || 0);[m
+[32m+[m[32m    const level = Math.floor(Math.sqrt(xp / 100));[m
+[32m+[m[32m    const currentLevelXp = level * level * 100;[m
+[32m+[m[32m    const nextLevelXp = (level + 1) ** 2 * 100;[m
+[32m+[m[32m    const progress = xp - currentLevelXp;[m
+[32m+[m[32m    const needed = nextLevelXp - currentLevelXp;[m
+[32m+[m[32m    const percent = Math.min(100, Math.floor((progress / needed) * 100));[m
+[32m+[m[32m    const bar = "▰".repeat(Math.floor(percent / 10)) + "▱".repeat(10 - Math.floor(percent / 10));[m
+[32m+[m[32m    const rankIndex = ranked.findIndex(([id]) => id === target.id);[m
+[32m+[m[32m    const rank = rankIndex >= 0 ? `#${rankIndex + 1}` : "Unranked";[m
+[32m+[m
+[32m+[m[32m    const embed = new EmbedBuilder()[m
+[32m+[m[32m      .setColor(0xF1C40F)[m
+[32m+[m[32m      .setAuthor({[m
+[32m+[m[32m        name: `${target.username}'s ${command === "rank" ? "Rank" : "Level Profile"}`,[m
+[32m+[m[32m        iconURL: target.displayAvatarURL({ size: 256 })[m
+[32m+[m[32m      })[m
+[32m+[m[32m      .setThumbnail(target.displayAvatarURL({ size: 256 }))[m
+[32m+[m[32m      .addFields([m
+[32m+[m[32m        { name: "⭐ Level", value: String(level), inline: true },[m
+[32m+[m[32m        { name: "✨ Total XP", value: `${xp} XP`, inline: true },[m
+[32m+[m[32m        { name: "🏆 Server Rank", value: rank, inline: true },[m
+[32m+[m[32m        { name: "📈 Progress", value: `${bar} ${percent}%\n${progress}/${needed} XP to next level`, inline: false }[m
+[32m+[m[32m      )[m
+[32m+[m[32m      .setFooter({ text: guild.name })[m
+[32m+[m[32m      .setTimestamp();[m
+[32m+[m
+[32m+[m[32m    return interaction.reply({ embeds: [embed] });[m
+[32m+[m[32m  }[m
+[32m+[m
+   const guildId = interaction.guildId;[m
+   if (!settings[guildId]) settings[guildId] = {};[m
+ [m
+[32m+[m[32m  if (["balance", "daily", "work", "deposit", "withdraw"].includes(command)) {[m
+[32m+[m[32m    const config = settings[guildId].economy || {};[m
+[32m+[m[32m    if (config.enabled === false) {[m
+[32m+[m[32m      return interaction.reply({ content: "❌ Economy is disabled in this server.", ephemeral: true });[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    const data = settings[guildId].economyData ||= {};[m
+[32m+[m[32m    const account = data[interaction.user.id] ||= {[m
+[32m+[m[32m      wallet: Number(config.startingBalance ?? 1000),[m
+[32m+[m[32m      bank: 0,[m
+[32m+[m[32m      dailyAt: 0,[m
+[32m+[m[32m      workAt: 0[m
+[32m+[m[32m    };[m
+[32m+[m
+[32m+[m[32m    account.wallet = Math.max(0, Number(account.wallet) || 0);[m
+[32m+[m[32m    account.bank = Math.max(0, Number(account.bank) || 0);[m
+[32m+[m[32m    const currency = String(config.currency || "Coins");[m
+[32m+[m
+[32m+[m[32m    if (command === "balance") {[m
+[32m+[m[32m      return interaction.reply({[m
+[32m+[m[32m        content: `💰 **${interaction.user.username}'s Balance**\nWallet: **${account.wallet.toLocaleString()} ${currency}**` +[m
+[32m+[m[32m          (config.bankEnabled !== false ? `\nBank: **${account.bank.toLocaleString()} ${currency}**` : "")[m
+[32m+[m[32m      });[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    if (command === "daily") {[m
+[32m+[m[32m      const remaining = 86400000 - (Date.now() - Number(account.dailyAt || 0));[m
+[32m+[m[32m      if (remaining > 0) {[m
+[32m+[m[32m        const hours = Math.floor(remaining / 3600000);[m
+[32m+[m[32m        const minutes = Math.ceil((remaining % 3600000) / 60000);[m
+[32m+[m[32m        return interaction.reply({ content: `⏳ Daily reward available in ${hours}h ${minutes}m.`, ephemeral: true });[m
+[32m+[m[32m      }[m
+[32m+[m[32m      const reward = Math.max(0, Number(config.dailyReward) || 0);[m
+[32m+[m[32m      account.wallet += reward;[m
+[32m+[m[32m      account.dailyAt = Date.now();[m
+[32m+[m[32m      saveSettings();[m
+[32m+[m[32m      return interaction.reply({ content: `🎁 You claimed **${reward.toLocaleString()} ${currency}** daily reward!` });[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    if (command === "work") {[m
+[32m+[m[32m      const cooldown = Math.max(5, Number(config.workCooldown) || 60) * 1000;[m
+[32m+[m[32m      const remaining = cooldown - (Date.now() - Number(account.workAt || 0));[m
+[32m+[m[32m      if (remaining > 0) {[m
+[32m+[m[32m        return interaction.reply({ content: `⏳ You can work again in ${Math.ceil(remaining / 1000)} seconds.`, ephemeral: true });[m
+[32m+[m[32m      }[m
+[32m+[m[32m      const min = Math.max(0, Number(config.workMin) || 0);[m
+[32m+[m[32m      const max = Math.max(min, Number(config.workMax) || min);[m
+[32m+[m[32m      const reward = Math.floor(Math.random() * (max - min + 1)) + min;[m
+[32m+[m[32m      account.wallet += reward;[m
+[32m+[m[32m      account.workAt = Date.now();[m
+[32m+[m[32m      saveSettings();[m
+[32m+[m[32m      return interaction.reply({ content: `💼 Work completed! You earned **${reward.toLocaleString()} ${currency}**.` });[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    if (config.bankEnabled === false) {[m
+[32m+[m[32m      return interaction.reply({ content: "🏦 Bank is disabled in this server.", ephemeral: true });[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    const amount = interaction.options.getInteger("amount", true);[m
+[32m+[m[32m    if (!Number.isSafeInteger(amount) || amount < 1) {[m
+[32m+[m[32m      return interaction.reply({ content: "❌ Enter a valid amount.", ephemeral: true });[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    if (command === "deposit") {[m
+[32m+[m[32m      if (amount > account.wallet) {[m
+[32m+[m[32m        return interaction.reply({ content: "❌ You don't have enough coins in your wallet.", ephemeral: true });[m
+[32m+[m[32m      }[m
+[32m+[m[32m      account.wallet -= amount;[m
+[32m+[m[32m      account.bank += amount;[m
+[32m+[m[32m    } else {[m
+[32m+[m[32m      if (amount > account.bank) {[m
+[32m+[m[32m        return interaction.reply({ content: "❌ You don't have enough coins in your bank.", ephemeral: true });[m
+[32m+[m[32m      }[m
+[32m+[m[32m      account.bank -= amount;[m
+[32m+[m[32m      account.wallet += amount;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    saveSettings();[m
+[32m+[m[32m    return interaction.reply({[m
+[32m+[m[32m      content: `✅ ${command === "deposit" ? "Deposited" : "Withdrew"} **${amount.toLocaleString()} ${currency}**.`[m
+[32m+[m[32m    });[m
+[32m+[m[32m  }[m
+ [m
+   try {[m
+     if (command === "suggest") {[m
+[36m@@ -797,18 +1503,35 @@[m [mif ([m
+ [m
+     if (command === "lock" || command === "unlock") {[m
+     const channel = interaction.options.getChannel("channel") || interaction.channel;[m
+[32m+[m[32m    const reason = interaction.options.getString("reason") || "No reason provided";[m
+[32m+[m
+     if (!channel || !channel.permissionOverwrites) {[m
+       return interaction.reply({ content: "❌ Invalid channel.", ephemeral: true });[m
+     }[m
+ [m
+     const locked = command === "lock";[m
+[32m+[m
+     await channel.permissionOverwrites.edit(interaction.guild.roles.everyone, {[m
+       SendMessages: locked ? false : null[m
+[31m-    });[m
+[32m+[m[32m    }, reason);[m
+ [m
+[31m-    return interaction.reply({[m
+[31m-      content: `${locked ? "🔒" : "🔓"} ${channel} has been ${locked ? "locked" : "unlocked"}.`[m
+[31m-    });[m
+[32m+[m[32m    const embed = new EmbedBuilder()[m
+[32m+[m[32m      .setColor(locked ? 0xED4245 : 0x57F287)[m
+[32m+[m[32m      .setTitle(locked ? "🔒 CHANNEL LOCKED" : "🔓 CHANNEL UNLOCKED")[m
+[32m+[m[32m      .setDescription([m
+[32m+[m[32m        locked[m
+[32m+[m[32m          ? "This channel has been locked by the staff team."[m
+[32m+[m[32m          : "This channel has been unlocked. Members can chat again."[m
+[32m+[m[32m      )[m
+[32m+[m[32m      .addFields([m
+[32m+[m[32m        { name: "📢 Channel", value: `${channel}`, inline: true },[m
+[32m+[m[32m        { name: "👮 Moderator", value: `${interaction.user}`, inline: true },[m
+[32m+[m[32m        { name: "📝 Reason", value: reason }[m
+[32m+[m[32m      )[m
+[32m+[m[32m      .setFooter({ text: interaction.guild.name })[m
+[32m+[m[32m      .setTimestamp();[m
+[32m+[m
+[32m+[m[32m    return interaction.reply({ embeds: [embed] });[m
+   }[m
+ [m
+   if (command === "slowmode") {[m
+[36m@@ -981,13 +1704,20 @@[m [mif ([m
+         });[m
+       }[m
+ [m
+[32m+[m[32m      if (everyone && !perms?.has(PermissionFlagsBits.MentionEveryone)) {[m
+[32m+[m[32m        return interaction.reply({[m
+[32m+[m[32m          content: "❌ I need Mention Everyone permission in this channel to ping @everyone.",[m
+[32m+[m[32m          ephemeral: true[m
+[32m+[m[32m        });[m
+[32m+[m[32m      }[m
+[32m+[m
+       await channel.send({[m
+         content: everyone ? "@everyone" : undefined,[m
+         embeds: [{[m
+           title: title,[m
+           description: content,[m
+           color: 0x2B2D31,[m
+[31m-          footer: { text: "HR GOD MARKET" },[m
+[32m+[m[32m          footer: { text: "HR GOD BOT" },[m
+           timestamp: new Date().toISOString()[m
+         }],[m
+         allowedMentions: { parse: everyone ? ["everyone"] : [] }[m
+[36m@@ -1138,6 +1868,15 @@[m [mclient.on("guildMemberAdd", async member => {[m
+ [m
+   const config = settings[member.guild.id] || {};[m
+ [m
+[32m+[m[32m  void sendActivityLog([m
+[32m+[m[32m    member.guild,[m
+[32m+[m[32m    "memberJoin",[m
+[32m+[m[32m    "Member Joined",[m
+[32m+[m[32m    `**Member:** ${member.user.tag} (<@${member.id}>)\n**Account Created:** <t:${Math.floor(member.user.createdTimestamp / 1000)}:F>\n**Member Count:** ${member.guild.memberCount}`,[m
+[32m+[m[32m    member.user.displayAvatarURL({ size: 256 })[m
+[32m+[m[32m  );[m
+[32m+[m
+[32m+[m
+   // Automatically assign this server's configured autoroles.[m
+   const autoroles = config.autoroles;[m
+   if (autoroles?.enabled === true && Array.isArray(autoroles.roleIds)) {[m
+[36m@@ -1168,12 +1907,33 @@[m [mclient.on("guildMemberAdd", async member => {[m
+ [m
+   let inviterId = null;[m
+   let inviteDetails = "";[m
+[32m+[m[32m  let inviterName = "Unknown";[m
+[32m+[m[32m  let inviterAvatar = null;[m
+[32m+[m[32m  let inviteCode = "Unknown";[m
+[32m+[m[32m  let totalInvites = 0;[m
+[32m+[m[32m  let activeInvites = 0;[m
+ [m
+   // Always refresh invite usage cache, even while tracking is disabled.[m
+   const usedInvite = await detectUsedInvite(member.guild);[m
+ [m
+   if (trackerEnabled && usedInvite?.inviter?.id) {[m
+     inviterId = usedInvite.inviter.id;[m
+[32m+[m[32m    inviteCode = usedInvite.code || "Unknown";[m
+[32m+[m
+[32m+[m[32m    const inviterMember =[m
+[32m+[m[32m      member.guild.members.cache.get(inviterId) ||[m
+[32m+[m[32m      await member.guild.members.fetch(inviterId).catch(() => null);[m
+[32m+[m
+[32m+[m[32m    inviterName =[m
+[32m+[m[32m      inviterMember?.displayName ||[m
+[32m+[m[32m      usedInvite.inviter.globalName ||[m
+[32m+[m[32m      usedInvite.inviter.username ||[m
+[32m+[m[32m      "Unknown";[m
+[32m+[m
+[32m+[m[32m    inviterAvatar =[m
+[32m+[m[32m      inviterMember?.user?.displayAvatarURL({ size: 256 }) ||[m
+[32m+[m[32m      usedInvite.inviter.displayAvatarURL({ size: 256 });[m
+[32m+[m
+     const tracker = getInviteTracker(member.guild.id);[m
+ [m
+     if (trackTotal) {[m
+[36m@@ -1187,15 +1947,21 @@[m [mclient.on("guildMemberAdd", async member => {[m
+       tracker.joinedByMember[member.id] = inviterId;[m
+     }[m
+ [m
+[32m+[m[32m    totalInvites = Number(tracker.totalByInviter[inviterId]) || 0;[m
+[32m+[m[32m    activeInvites = Number(tracker.activeByInviter[inviterId]) || 0;[m
+[32m+[m
+     saveSettings();[m
+ [m
+     const details = [];[m
+[31m-    if (showInviter) details.push(`📨 **Invited By:** <@${inviterId}>`);[m
+[32m+[m[32m    if (showInviter) {[m
+[32m+[m[32m      details.push(`📨 **Invited By:** ${inviterName} (<@${inviterId}>)`);[m
+[32m+[m[32m      details.push(`🔗 **Invite Code:** ${inviteCode}`);[m
+[32m+[m[32m    }[m
+     if (trackTotal) {[m
+[31m-      details.push(`🎟️ **Total Invites:** ${tracker.totalByInviter[inviterId] || 0}`);[m
+[32m+[m[32m      details.push(`🎟️ **Total Invites:** ${totalInvites}`);[m
+     }[m
+     if (trackActive) {[m
+[31m-      details.push(`👥 **Active Invites:** ${tracker.activeByInviter[inviterId] || 0}`);[m
+[32m+[m[32m      details.push(`👥 **Active Invites:** ${activeInvites}`);[m
+     }[m
+ [m
+     if (details.length) inviteDetails = "\n\n" + details.join("\n");[m
+[36m@@ -1205,8 +1971,15 @@[m [mclient.on("guildMemberAdd", async member => {[m
+   if (!channel || !channel.isTextBased()) return;[m
+ [m
+   const message = formatMemberMessage([m
+[31m-    config.welcomeMessage || "👋 Welcome {user} to **{server}**! ❤️",[m
+[31m-    member[m
+[32m+[m[32m    config.welcomeMessage || "👋 Welcome {displayName} to **{server}**! ❤️",[m
+[32m+[m[32m    member,[m
+[32m+[m[32m    {[m
+[32m+[m[32m      inviterName,[m
+[32m+[m[32m      inviterMention: inviterId && showInviter ? `<@${inviterId}>` : "Unknown",[m
+[32m+[m[32m      inviteCode,[m
+[32m+[m[32m      totalInvites,[m
+[32m+[m[32m      activeInvites[m
+[32m+[m[32m    }[m
+   ) + inviteDetails;[m
+ [m
+   const bannerName = config.welcomeBanner[m
+[36m@@ -1216,25 +1989,57 @@[m [mclient.on("guildMemberAdd", async member => {[m
+     ? path.join(__dirname, "dashboard", "uploads", bannerName)[m
+     : "";[m
+ [m
+[32m+[m[32m  const accentColor = /^#[0-9a-fA-F]{6}$/.test(config.bannerColor || "")[m
+[32m+[m[32m    ? parseInt(config.bannerColor.slice(1), 16)[m
+[32m+[m[32m    : 0x171722;[m
+[32m+[m
+[32m+[m[32m  const memberAvatar = member.user.displayAvatarURL({ size: 256 });[m
+[32m+[m[32m  const showInviterDetails = trackerEnabled && showInviter && Boolean(inviterId);[m
+[32m+[m
+[32m+[m[32m  const welcomeEmbed = new EmbedBuilder()[m
+[32m+[m[32m    .setColor(accentColor)[m
+[32m+[m[32m    .setAuthor({[m
+[32m+[m[32m      name: showInviterDetails ? `Invited by ${inviterName}` : `Welcome ${member.displayName}`,[m
+[32m+[m[32m      iconURL: showInviterDetails && inviterAvatar ? inviterAvatar : memberAvatar[m
+[32m+[m[32m    })[m
+[32m+[m[32m    .setThumbnail(memberAvatar)[m
+[32m+[m[32m    .addFields({[m
+[32m+[m[32m      name: "New Member",[m
+[32m+[m[32m      value: `<@${member.id}>`,[m
+[32m+[m[32m      inline: true[m
+[32m+[m[32m    });[m
+[32m+[m
+[32m+[m[32m  if (showInviterDetails) {[m
+[32m+[m[32m    welcomeEmbed.addFields({[m
+[32m+[m[32m      name: "Invited By",[m
+[32m+[m[32m      value: `${inviterName} (<@${inviterId}>)`,[m
+[32m+[m[32m      inline: true[m
+[32m+[m[32m    });[m
+[32m+[m
+[32m+[m[32m    if (inviteCode !== "Unknown") {[m
+[32m+[m[32m      welcomeEmbed.addFields({[m
+[32m+[m[32m        name: "Invite Code",[m
+[32m+[m[32m        value: inviteCode,[m
+[32m+[m[32m        inline: true[m
+[32m+[m[32m      });[m
+[32m+[m[32m    }[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  if (bannerPath && fs.existsSync(bannerPath)) {[m
+[32m+[m[32m    welcomeEmbed.setImage(`attachment://${bannerName}`);[m
+[32m+[m[32m  }[m
+[32m+[m
+   const payload = {[m
+     content: message,[m
+[32m+[m[32m    embeds: [welcomeEmbed],[m
+     allowedMentions: {[m
+[31m-      users: [member.id, showInviter && trackerEnabled ? inviterId : null].filter(Boolean),[m
+[32m+[m[32m      users: [member.id, showInviterDetails ? inviterId : null].filter(Boolean),[m
+       parse: [][m
+     }[m
+   };[m
+ [m
+   if (bannerPath && fs.existsSync(bannerPath)) {[m
+[31m-    const accentColor = /^#[0-9a-fA-F]{6}$/.test(config.bannerColor || "")[m
+[31m-      ? parseInt(config.bannerColor.slice(1), 16)[m
+[31m-      : 0x171722;[m
+[31m-[m
+     payload.files = [{ attachment: bannerPath, name: bannerName }];[m
+[31m-    payload.embeds = [[m
+[31m-      new EmbedBuilder()[m
+[31m-        .setColor(accentColor)[m
+[31m-        .setImage(`attachment://${bannerName}`)[m
+[31m-    ];[m
+   }[m
+ [m
+   channel.send(payload)[m
+[36m@@ -1259,6 +2064,14 @@[m [mclient.on("guildMemberRemove", async member => {[m
+   }[m
+ [m
+   const config = settings[member.guild.id] || {};[m
+[32m+[m
+[32m+[m[32m  void sendActivityLog([m
+[32m+[m[32m    member.guild,[m
+[32m+[m[32m    "memberLeave",[m
+[32m+[m[32m    "Member Left",[m
+[32m+[m[32m    `**Member:** ${member.user.tag} (<@${member.id}>)\n**Member Count:** ${member.guild.memberCount}`[m
+[32m+[m[32m  );[m
+[32m+[m
+   const channel = member.guild.channels.cache.get(config.leave);[m
+ [m
+   if (!channel || !channel.isTextBased()) return;[m
+[36m@@ -1312,13 +2125,339 @@[m [mclient.on("messageReactionRemove", (reaction, user) => {[m
+   handleReactionRole(reaction, user, false);[m
+ });[m
+ [m
+[32m+[m
+[32m+[m[32mclient.on("messageDelete", async message => {[m
+[32m+[m[32m  try {[m
+[32m+[m[32m    if (message.partial) {[m
+[32m+[m[32m      await message.fetch().catch(() => null);[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    if (!message.guild || message.author?.bot) return;[m
+[32m+[m
+[32m+[m[32m    const content = message.content?.trim() || "[Message content unavailable]";[m
+[32m+[m[32m    const attachments = message.attachments?.size[m
+[32m+[m[32m      ? "\n**Attachments:** " + [...message.attachments.values()].map(file => file.name || "Attachment").join(", ").slice(0, 800)[m
+[32m+[m[32m      : "";[m
+[32m+[m
+[32m+[m[32m    void sendActivityLog([m
+[32m+[m[32m      message.guild,[m
+[32m+[m[32m      "messageDelete",[m
+[32m+[m[32m      "Message Deleted",[m
+[32m+[m[32m      `**Author:** ${message.author?.tag || "Unknown"} (<@${message.author?.id || "0"}>)\n**Channel:** <#${message.channelId}>\n**Content:**\n${content.slice(0, 2500)}${attachments}`[m
+[32m+[m[32m    );[m
+[32m+[m[32m  } catch (error) {[m
+[32m+[m[32m    console.error("Message delete log error:", error.message);[m
+[32m+[m[32m  }[m
+[32m+[m[32m});[m
+[32m+[m
+[32m+[m[32mclient.on("messageUpdate", async (oldMessage, newMessage) => {[m
+[32m+[m[32m  try {[m
+[32m+[m[32m    if (oldMessage.partial) {[m
+[32m+[m[32m      await oldMessage.fetch().catch(() => null);[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    if (newMessage.partial) {[m
+[32m+[m[32m      await newMessage.fetch().catch(() => null);[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    if (!newMessage.guild || newMessage.author?.bot) return;[m
+[32m+[m
+[32m+[m[32m    const oldContent = oldMessage.content || "";[m
+[32m+[m[32m    const newContent = newMessage.content || "";[m
+[32m+[m
+[32m+[m[32m    if (oldContent === newContent) return;[m
+[32m+[m
+[32m+[m[32m    void sendActivityLog([m
+[32m+[m[32m      newMessage.guild,[m
+[32m+[m[32m      "messageEdit",[m
+[32m+[m[32m      "Message Edited",[m
+[32m+[m[32m      `**Author:** ${newMessage.author?.tag || "Unknown"} (<@${newMessage.author?.id || "0"}>)\n**Channel:** <#${newMessage.channelId}>\n**Before:**\n${oldContent.slice(0, 1200) || "[Empty or unavailable]"}\n\n**After:**\n${newContent.slice(0, 1200) || "[Empty or unavailable]"}`[m
+[32m+[m[32m    );[m
+[32m+[m[32m  } catch (error) {[m
+[32m+[m[32m    console.error("Message edit log error:", error.message);[m
+[32m+[m[32m  }[m
+[32m+[m[32m});[m
+[32m+[m
+[32m+[m
+[32m+[m[32mclient.on("userUpdate", async (oldUser, newUser) => {[m
+[32m+[m[32m  try {[m
+[32m+[m[32m    const usernameChanged = oldUser.username !== newUser.username;[m
+[32m+[m[32m    const avatarChanged = oldUser.avatar !== newUser.avatar;[m
+[32m+[m
+[32m+[m[32m    if (!usernameChanged && !avatarChanged) return;[m
+[32m+[m
+[32m+[m[32m    for (const guild of client.guilds.cache.values()) {[m
+[32m+[m[32m      const member = guild.members.cache.get(newUser.id);[m
+[32m+[m[32m      if (!member) continue;[m
+[32m+[m
+[32m+[m[32m      if (usernameChanged) {[m
+[32m+[m[32m        void sendActivityLog([m
+[32m+[m[32m          guild,[m
+[32m+[m[32m          "usernameChange",[m
+[32m+[m[32m          "Username Changed",[m
+[32m+[m[32m          `**Member:** <@${newUser.id}>\n**Previous:** ${oldUser.username}\n**New:** ${newUser.username}`[m
+[32m+[m[32m        );[m
+[32m+[m[32m      }[m
+[32m+[m
+[32m+[m[32m      if (avatarChanged) {[m
+[32m+[m[32m        void sendActivityLog([m
+[32m+[m[32m          guild,[m
+[32m+[m[32m          "avatarChange",[m
+[32m+[m[32m          "Avatar Changed",[m
+[32m+[m[32m          `**Member:** <@${newUser.id}>\n**Username:** ${newUser.username}`,[m
+[32m+[m[32m          newUser.displayAvatarURL({ size: 256 })[m
+[32m+[m[32m        );[m
+[32m+[m[32m      }[m
+[32m+[m[32m    }[m
+[32m+[m[32m  } catch (error) {[m
+[32m+[m[32m    console.error("User update log error:", error.message);[m
+[32m+[m[32m  }[m
+[32m+[m[32m});[m
+[32m+[m
+[32m+[m[32mclient.on("guildMemberUpdate", async (oldMember, newMember) => {[m
+[32m+[m[32m  try {[m
+[32m+[m[32m    if (!oldMember.guild || !newMember.user) return;[m
+[32m+[m
+[32m+[m[32m    if (oldMember.nickname !== newMember.nickname) {[m
+[32m+[m[32m      void sendActivityLog([m
+[32m+[m[32m        newMember.guild,[m
+[32m+[m[32m        "nicknameChange",[m
+[32m+[m[32m        "Nickname Changed",[m
+[32m+[m[32m        `**Member:** <@${newMember.id}>\n**Previous:** ${oldMember.nickname || oldMember.user.username}\n**New:** ${newMember.nickname || newMember.user.username}`[m
+[32m+[m[32m      );[m
+[32m+[m[32m    }[m
+[32m+[m[32m  } catch (error) {[m
+[32m+[m[32m    console.error("Guild member update log error:", error.message);[m
+[32m+[m[32m  }[m
+[32m+[m[32m});[m
+[32m+[m
+[32m+[m
+[32m+[m[32mclient.on("guildBanAdd", async ban => {[m
+[32m+[m[32m  void sendActivityLog(ban.guild, "ban", "Member Banned",[m
+[32m+[m[32m    `**Member:** ${ban.user.tag} (<@${ban.user.id}>)\\n**Server Members Now:** ${ban.guild.memberCount}`);[m
+[32m+[m[32m});[m
+[32m+[m
+[32m+[m[32mclient.on("guildBanRemove", async ban => {[m
+[32m+[m[32m  void sendActivityLog(ban.guild, "unban", "Member Unbanned",[m
+[32m+[m[32m    `**Member:** ${ban.user.tag} (<@${ban.user.id}>)`);[m
+[32m+[m[32m});[m
+[32m+[m
+[32m+[m[32mclient.on("roleCreate", async role => {[m
+[32m+[m[32m  void sendActivityLog(role.guild, "roleCreate", "Role Created",[m
+[32m+[m[32m    `**Role:** ${role.name}\n**ID:** ${role.id}`);[m
+[32m+[m[32m});[m
+[32m+[m
+[32m+[m[32mclient.on("roleDelete", async role => {[m
+[32m+[m[32m  void sendActivityLog(role.guild, "roleDelete", "Role Deleted",[m
+[32m+[m[32m    `**Role:** ${role.name}\n**ID:** ${role.id}`);[m
+[32m+[m[32m});[m
+[32m+[m
+[32m+[m[32mclient.on("roleUpdate", async (oldRole, newRole) => {[m
+[32m+[m[32m  try {[m
+[32m+[m[32m    const changes = [];[m
+[32m+[m[32m    if (oldRole.name !== newRole.name)[m
+[32m+[m[32m      changes.push(`**Name:** ${oldRole.name} → ${newRole.name}`);[m
+[32m+[m[32m    if (oldRole.hexColor !== newRole.hexColor)[m
+[32m+[m[32m      changes.push(`**Color:** ${oldRole.hexColor} → ${newRole.hexColor}`);[m
+[32m+[m[32m    if (oldRole.hoist !== newRole.hoist)[m
+[32m+[m[32m      changes.push(`**Displayed separately:** ${oldRole.hoist} → ${newRole.hoist}`);[m
+[32m+[m[32m    if (oldRole.mentionable !== newRole.mentionable)[m
+[32m+[m[32m      changes.push(`**Mentionable:** ${oldRole.mentionable} → ${newRole.mentionable}`);[m
+[32m+[m[32m    if (oldRole.permissions.bitfield !== newRole.permissions.bitfield)[m
+[32m+[m[32m      changes.push("**Permissions:** Updated");[m
+[32m+[m[32m    if (!changes.length) return;[m
+[32m+[m
+[32m+[m[32m    void sendActivityLog(newRole.guild, "roleUpdate", "Role Updated",[m
+[32m+[m[32m      `**Role:** ${newRole.name}\n${changes.join("\n")}`);[m
+[32m+[m[32m  } catch (error) {[m
+[32m+[m[32m    console.error("Role update log error:", error.message);[m
+[32m+[m[32m  }[m
+[32m+[m[32m});[m
+[32m+[m
+[32m+[m[32mclient.on("channelCreate", async channel => {[m
+[32m+[m[32m  if (!channel.guild) return;[m
+[32m+[m[32m  void sendActivityLog(channel.guild, "channelCreate", "Channel Created",[m
+[32m+[m[32m    `**Channel:** ${channel.name}\n**ID:** ${channel.id}`);[m
+[32m+[m[32m});[m
+[32m+[m
+[32m+[m[32mclient.on("channelDelete", async channel => {[m
+[32m+[m[32m  if (!channel.guild) return;[m
+[32m+[m[32m  void sendActivityLog(channel.guild, "channelDelete", "Channel Deleted",[m
+[32m+[m[32m    `**Channel:** ${channel.name}\n**ID:** ${channel.id}`);[m
+[32m+[m[32m});[m
+[32m+[m
+[32m+[m[32mclient.on("voiceStateUpdate", async (oldState, newState) => {[m
+[32m+[m[32m  try {[m
+[32m+[m[32m    const member = newState.member || oldState.member;[m
+[32m+[m[32m    if (!member || member.user.bot) return;[m
+[32m+[m
+[32m+[m[32m    if (!oldState.channelId && newState.channelId) {[m
+[32m+[m[32m      void sendActivityLog(newState.guild, "voiceJoin", "Voice Channel Joined",[m
+[32m+[m[32m        `**Member:** ${member.user.tag} (<@${member.id}>)\n**Channel:** <#${newState.channelId}>`);[m
+[32m+[m[32m    } else if (oldState.channelId && !newState.channelId) {[m
+[32m+[m[32m      void sendActivityLog(oldState.guild, "voiceLeave", "Voice Channel Left",[m
+[32m+[m[32m        `**Member:** ${member.user.tag} (<@${member.id}>)\n**Channel:** <#${oldState.channelId}>`);[m
+[32m+[m[32m    }[m
+[32m+[m[32m  } catch (error) {[m
+[32m+[m[32m    console.error("Voice log error:", error.message);[m
+[32m+[m[32m  }[m
+[32m+[m[32m});[m
+[32m+[m
+[32m+[m
+ const autoModUsers = new Map();[m
+ [m
+[32m+[m[32m// Voice XP: one award per minute, only for eligible human members.[m
+[32m+[m[32mlet voiceXpTickRunning = false;[m
+[32m+[m
+[32m+[m[32msetInterval(async () => {[m
+[32m+[m[32m  if (voiceXpTickRunning || !client.isReady()) return;[m
+[32m+[m[32m  voiceXpTickRunning = true;[m
+[32m+[m
+[32m+[m[32m  try {[m
+[32m+[m[32m    loadSettings();[m
+[32m+[m[32m    let changed = false;[m
+[32m+[m
+[32m+[m[32m    for (const guild of client.guilds.cache.values()) {[m
+[32m+[m[32m      const guildSettings = settings[guild.id] || {};[m
+[32m+[m[32m      const config = guildSettings.leveling || {};[m
+[32m+[m
+[32m+[m[32m      if (config.enabled === false || config.voiceXpEnabled !== true) continue;[m
+[32m+[m
+[32m+[m[32m      const xpPerMinute = Math.min(50, Math.max(1, Number(config.voiceXpPerMinute) || 5));[m
+[32m+[m[32m      const voiceChannels = guild.channels.cache.filter([m
+[32m+[m[32m        channel => channel.isVoiceBased() && channel.id !== guild.afkChannelId[m
+[32m+[m[32m      );[m
+[32m+[m
+[32m+[m[32m      for (const channel of voiceChannels.values()) {[m
+[32m+[m[32m        const eligible = [...channel.members.values()].filter(member => {[m
+[32m+[m[32m          const voice = member.voice;[m
+[32m+[m[32m          return !member.user.bot &&[m
+[32m+[m[32m            voice.channelId === channel.id &&[m
+[32m+[m[32m            !voice.mute && !voice.deaf &&[m
+[32m+[m[32m            !voice.selfMute && !voice.selfDeaf &&[m
+[32m+[m[32m            !voice.suppress;[m
+[32m+[m[32m        });[m
+[32m+[m
+[32m+[m[32m        if (eligible.length < 2) continue;[m
+[32m+[m
+[32m+[m[32m        guildSettings.levelingData ||= {};[m
+[32m+[m[32m        const levelData = guildSettings.levelingData;[m
+[32m+[m
+[32m+[m[32m        for (const member of eligible) {[m
+[32m+[m[32m          const userData = levelData[member.id] ||= { xp: 0, level: 0 };[m
+[32m+[m[32m          const oldLevel = Math.floor(Math.sqrt(Math.max(0, Number(userData.xp) || 0) / 100));[m
+[32m+[m
+[32m+[m[32m          userData.xp = Math.max(0, Number(userData.xp) || 0) + xpPerMinute;[m
+[32m+[m[32m          const newLevel = Math.floor(Math.sqrt(userData.xp / 100));[m
+[32m+[m[32m          userData.level = newLevel;[m
+[32m+[m[32m          changed = true;[m
+[32m+[m
+[32m+[m[32m          if (newLevel > oldLevel) {[m
+[32m+[m[32m            const rewardLevel = Math.max(1, Number(config.rewardLevel) || 5);[m
+[32m+[m[32m            const roleId = config.rewardRole;[m
+[32m+[m[32m            if (roleId && oldLevel < rewardLevel && newLevel >= rewardLevel) {[m
+[32m+[m[32m              try {[m
+[32m+[m[32m                const role = guild.roles.cache.get(roleId);[m
+[32m+[m[32m                const botMember = guild.members.me;[m
+[32m+[m[32m                if (role && botMember &&[m
+[32m+[m[32m                    role.position < botMember.roles.highest.position &&[m
+[32m+[m[32m                    !member.roles.cache.has(role.id)) {[m
+[32m+[m[32m                  await member.roles.add(role, "Voice XP level reward");[m
+[32m+[m[32m                }[m
+[32m+[m[32m              } catch (error) {[m
+[32m+[m[32m                console.error("Voice XP reward role error:", error.message);[m
+[32m+[m[32m              }[m
+[32m+[m[32m            }[m
+[32m+[m
+[32m+[m[32m            const targetChannel =[m
+[32m+[m[32m              guild.channels.cache.get(config.channelId) || guild.systemChannel;[m
+[32m+[m
+[32m+[m[32m            if (targetChannel?.send) {[m
+[32m+[m[32m              const message = String(config.message || "Congratulations {user}! You reached level {level}.")[m
+[32m+[m[32m                .replace(/\{user\}/g, `<@${member.id}>`)[m
+[32m+[m[32m                .replace(/\{level\}/g, String(newLevel))[m
+[32m+[m[32m                .replace(/\{xp\}/g, String(userData.xp));[m
+[32m+[m
+[32m+[m[32m              const embed = new EmbedBuilder()[m
+[32m+[m[32m                .setColor(0xF1C40F)[m
+[32m+[m[32m                .setTitle("🎉 Voice XP Level Up!")[m
+[32m+[m[32m                .setDescription(message)[m
+[32m+[m[32m                .setThumbnail(member.user.displayAvatarURL({ size: 256 }))[m
+[32m+[m[32m                .addFields({ name: "⭐ Total XP", value: `${userData.xp} XP`, inline: true })[m
+[32m+[m[32m                .setTimestamp();[m
+[32m+[m
+[32m+[m[32m              await targetChannel.send({[m
+[32m+[m[32m                content: `<@${member.id}>`,[m
+[32m+[m[32m                embeds: [embed],[m
+[32m+[m[32m                allowedMentions: { users: [member.id], parse: [] }[m
+[32m+[m[32m              }).catch(error => console.error("Voice XP announcement error:", error.message));[m
+[32m+[m[32m            }[m
+[32m+[m[32m          }[m
+[32m+[m[32m        }[m
+[32m+[m[32m      }[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    if (changed) saveSettings();[m
+[32m+[m[32m  } catch (error) {[m
+[32m+[m[32m    console.error("Voice XP timer error:", error.message);[m
+[32m+[m[32m  } finally {[m
+[32m+[m[32m    voiceXpTickRunning = false;[m
+[32m+[m[32m  }[m
+[32m+[m[32m}, 60000);[m
+[32m+[m
+[32m+[m
+[32m+[m[32mlet autoModCleanupCounter = 0;[m
+[32m+[m
+[32m+[m[32mfunction cleanupAutoModUsers(now = Date.now()) {[m
+[32m+[m[32m  for (const [key, entries] of autoModUsers) {[m
+[32m+[m[32m    if (!Array.isArray(entries) || !entries.length) {[m
+[32m+[m[32m      autoModUsers.delete(key);[m
+[32m+[m[32m      continue;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    const recent = entries.filter([m
+[32m+[m[32m      item => item && Number.isFinite(item.time) && now - item.time < 600000[m
+[32m+[m[32m    );[m
+[32m+[m
+[32m+[m[32m    if (!recent.length) autoModUsers.delete(key);[m
+[32m+[m[32m    else if (recent.length !== entries.length) autoModUsers.set(key, recent);[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  while (autoModUsers.size > 5000) {[m
+[32m+[m[32m    autoModUsers.delete(autoModUsers.keys().next().value);[m
+[32m+[m[32m  }[m
+[32m+[m[32m}[m
+[32m+[m
+[32m+[m[32mfunction recordAutoModWarning(guildId, userId, reason) {[m
+[32m+[m[32m  settings[guildId] ||= {};[m
+[32m+[m[32m  settings[guildId].warnings ||= {};[m
+[32m+[m[32m  const warningList = settings[guildId].warnings[userId] ||= [];[m
+[32m+[m
+[32m+[m[32m  warningList.push({[m
+[32m+[m[32m    reason: "AutoMod: " + reason,[m
+[32m+[m[32m    moderator: "HR GOD BOT AutoMod",[m
+[32m+[m[32m    date: new Date().toISOString()[m
+[32m+[m[32m  });[m
+[32m+[m
+[32m+[m[32m  if (warningList.length > 100) {[m
+[32m+[m[32m    warningList.splice(0, warningList.length - 100);[m
+[32m+[m[32m  }[m
+[32m+[m
+[32m+[m[32m  saveSettings();[m
+[32m+[m[32m  return warningList.length;[m
+[32m+[m[32m}[m
+[32m+[m
+ client.on("messageCreate", async message => {[m
+   if (!message.guild || message.author.bot) return;[m
+ [m
+   loadSettings();[m
+ [m
+[32m+[m[32m  autoModCleanupCounter++;[m
+[32m+[m[32m  if (autoModCleanupCounter >= 100) {[m
+[32m+[m[32m    autoModCleanupCounter = 0;[m
+[32m+[m[32m    cleanupAutoModUsers();[m
+[32m+[m[32m  }[m
+[32m+[m
+   const member = message.member;[m
+ [m
+   if (message.content.trim().toLowerCase().startsWith("!clear")) {[m
+[36m@@ -1517,20 +2656,48 @@[m [mclient.on("messageCreate", async message => {[m
+           }[m
+         }[m
+ [m
+[31m-        const levelMessage = String([m
+[31m-          levelingConfig.message ||[m
+[31m-          "Congratulations {user}! You reached level {level}."[m
+[31m-        )[m
+[31m-          .replace(/\\{user\\}/g, `<@${message.author.id}>`)[m
+[31m-          .replace(/\\{level\\}/g, String(newLevel))[m
+[31m-          .replace(/\\{xp\\}/g, String(userData.xp));[m
+[31m-[m
+         const targetChannel =[m
+           message.guild.channels.cache.get(levelingConfig.channelId) ||[m
+           message.channel;[m
+ [m
+[32m+[m[32m        const avatarURL = message.author.displayAvatarURL({ size: 256 });[m
+[32m+[m[32m        const nextLevelTotalXp = (newLevel + 1) ** 2 * 100;[m
+[32m+[m[32m        const xpNeeded = Math.max(0, nextLevelTotalXp - userData.xp);[m
+[32m+[m
+[32m+[m[32m        const rankedUsers = Object.entries(levelData).sort([m
+[32m+[m[32m          ([, a], [, b]) => (Number(b?.xp) || 0) - (Number(a?.xp) || 0)[m
+[32m+[m[32m        );[m
+[32m+[m[32m        const rankIndex = rankedUsers.findIndex([m
+[32m+[m[32m          ([userId]) => userId === message.author.id[m
+[32m+[m[32m        );[m
+[32m+[m[32m        const serverRank = rankIndex >= 0 ? `#${rankIndex + 1}` : "Unranked";[m
+[32m+[m
+[32m+[m[32m        const levelMessage = String([m
+[32m+[m[32m          levelingConfig.message || "Welcome to **Level {level}**!"[m
+[32m+[m[32m        )[m
+[32m+[m[32m          .replace(/\{user\}/g, `<@${message.author.id}>`)[m
+[32m+[m[32m          .replace(/\{level\}/g, String(newLevel))[m
+[32m+[m[32m          .replace(/\{xp\}/g, String(userData.xp));[m
+[32m+[m
+[32m+[m[32m        const levelEmbed = new EmbedBuilder()[m
+[32m+[m[32m          .setColor(0xF1C40F)[m
+[32m+[m[32m          .setAuthor({[m
+[32m+[m[32m            name: `${message.member.displayName} leveled up!`,[m
+[32m+[m[32m            iconURL: avatarURL[m
+[32m+[m[32m          })[m
+[32m+[m[32m          .setDescription(levelMessage)[m
+[32m+[m[32m          .setThumbnail(avatarURL)[m
+[32m+[m[32m          .addFields([m
+[32m+[m[32m            { name: "⭐ Current XP", value: `${userData.xp} XP`, inline: true },[m
+[32m+[m[32m            { name: "🚀 XP for Next Level", value: `${xpNeeded} XP needed`, inline: true },[m
+[32m+[m[32m            { name: "🏆 Server Rank", value: serverRank, inline: true }[m
+[32m+[m[32m          )[m
+[32m+[m[32m          .setFooter({ text: "Keep it up!" })[m
+[32m+[m[32m          .setTimestamp();[m
+[32m+[m
+         await targetChannel.send({[m
+[31m-          content: levelMessage.slice(0, 2000),[m
+[32m+[m[32m          content: `🎉 <@${message.author.id}>`,[m
+[32m+[m[32m          embeds: [levelEmbed],[m
+           allowedMentions: { users: [message.author.id], parse: [] }[m
+         }).catch(error => console.error("Level-up message error:", error.message));[m
+       }[m
+[36m@@ -1551,13 +2718,416 @@[m [mclient.on("messageCreate", async message => {[m
+   }[m
+ [m
+   const config = settings[message.guild.id] || {};[m
+[31m-  if (config.automodEnabled === false) return;[m
+[32m+[m[32m  const autoModSettings = config.autoMod || {};[m
+[32m+[m[32m  const autoModIsEnabled = typeof autoModSettings.enabled === "boolean"[m
+[32m+[m[32m    ? autoModSettings.enabled[m
+[32m+[m[32m    : config.automodEnabled !== false;[m
+ [m
+[31m-  const spamLimit = Number.isInteger(Number(config.spamLimit))[m
+[31m-    ? Math.min(20, Math.max(3, Number(config.spamLimit)))[m
+[31m-    : 6;[m
+[32m+[m[32m  const applyAutoModViolation = async reason => {[m
+[32m+[m[32m    try {[m
+[32m+[m[32m      await message.delete();[m
+[32m+[m[32m    } catch (error) {[m
+[32m+[m[32m      console.error([m
+[32m+[m[32m        "AutoMod could not delete message. Check Manage Messages permission:",[m
+[32m+[m[32m        error.message[m
+[32m+[m[32m      );[m
+[32m+[m[32m      return false;[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    if (autoModIsEnabled && autoModSettings.warnSystemEnabled === true) {[m
+[32m+[m[32m      recordAutoModWarning(message.guild.id, message.author.id, reason);[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    try {[m
+[32m+[m[32m      const notice = await message.channel.send({[m
+[32m+[m[32m        content: `⚠️ <@${message.author.id}>, your message was removed by AutoMod. Reason: ${reason}.`,[m
+[32m+[m[32m        allowedMentions: { users: [message.author.id], parse: [] }[m
+[32m+[m[32m      });[m
+[32m+[m[32m      setTimeout(() => notice.delete().catch(() => {}), 6000);[m
+[32m+[m[32m    } catch (error) {[m
+[32m+[m[32m      console.error("AutoMod warning notice error:", error.message);[m
+[32m+[m[32m    }[m
+[32m+[m
+[32m+[m[32m    await sendModLog([m
+[32m+[m[32m      message.guild,[m
+[32m+[m[32m      "AutoMod: Message Removed",[m
+[32m+[m[32m      `${message.author.tag} (${message.author.id})`,[m
+[32m+[m[32m      "HR GOD BOT AutoMod",[m
+[32m+[m[32m      reason[m
+[32m+[m[32m    );[m
+[32m+[m
+[32m+[m[32m    return true;[m
+[32m+[m[32m  };[m
+[32m+[m
+[32m+[m[32m  // AutoMod: Discord Invite Spam Protection[m
+[32m+[m[32m  if (autoModIsEnabled && autoModSettings.inviteSpamEnabled === true) {[m
+[32m+[m[32m    const invitePattern = /(?:https?:\/\/)?(?:www\.)?(?:discord\.gg\/[A-Za-z0-9-]+|discord(?:app)?\.com\/invite\/[A-Za-z0-9-]+)/i;[m
+[32m+[m[32m    if (invitePattern.test(message.content)) {[m
+[32m+[m[32m      try {[m
+[32m+[m[32m        await applyAutoModViolation("Discord invite links are not allowed in this server");[m
+[32m+[m[32m      } catch (error) {[m
+[32m+[m[32m        console

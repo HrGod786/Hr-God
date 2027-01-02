@@ -1,0 +1,47 @@
+{
+  "1415213349456842754": {
+    "welcome": "1559266324364919025",
+    "welcomeBanner": "/uploads/a9022372237bf0523772193e4b61bc81.png",
+    "premiumActive": false,
+    "premiumExpiresAt": null,
+    "premiumPlanDays": null,
+    "modlogs": "1570905283578962054",
+    "automodEnabled": true,
+    "spamLimit": 6,
+    "autoroles": {
+      "enabled": true,
+      "roleIds": []
+    },
+    "warnings": {}
+  },
+  "1469421046695198784": {
+    "modlogs": "1502741802422243408",
+    "warnings": {
+      "1468502217572220993": [
+        {
+          "reason": "check",
+          "moderator": "armankhan07737",
+          "date": "2026-12-01T15:32:32.958Z"
+        }
+      ]
+    },
+    "logs": {
+      "channelId": "1502741802422243408",
+      "events": {
+        "memberJoin": true,
+        "memberLeave": true,
+        "messageDelete": true,
+        "messageEdit": true,
+        "ban": true,
+        "unban": true,
+        "roleCreate": true,
+        "roleDelete": true,
+        "roleUpdate": true,
+        "channelCreate": true,
+        "channelDelete": true,
+        "voiceJoin": true,
+        "voiceLeave": true
+      }
+    }
+  }
+}

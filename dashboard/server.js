@@ -62,7 +62,7 @@ function isPremiumAdmin(req) {
   );
 }
 
-async function discordRequest(url) {
+async function discordRequest(url, options = {}) {
   if (!BOT_TOKEN) {
     return new Response(
       JSON.stringify({ message: "Bot token is not configured.", code: "BOT_TOKEN_MISSING" }),
@@ -71,8 +71,15 @@ async function discordRequest(url) {
   }
 
   try {
+    const requestHeaders = { Authorization: "Bot " + BOT_TOKEN };
+    if (options.body !== undefined) {
+      requestHeaders["Content-Type"] = "application/json";
+    }
+
     const response = await fetch("https://discord.com/api/v10" + url, {
-      headers: { Authorization: "Bot " + BOT_TOKEN },
+      method: options.method || "GET",
+      headers: requestHeaders,
+      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
       signal: AbortSignal.timeout(15000)
     });
 
@@ -258,7 +265,7 @@ app.use(session({
   }
 }));
 
-app.use(express.json({ limit: "12mb" }))
+app.use(express.json({ limit: "28mb" }))
 
 app.get("/", (req, res) => res.sendFile(path.join(__dirname, "index.html")));
 
@@ -384,6 +391,199 @@ app.get("/api/bot-profile", async (req, res) => {
   } catch (error) {
     console.error("Bot profile error:", error.message);
     res.status(500).json({ error: "Could not load bot profile" });
+  }
+});
+
+
+// HR NEXORA - Per-server Premium Bot Profile
+const BOT_PROFILE_DIR = path.join(UPLOAD_DIR, "bot-profile");
+fs.mkdirSync(BOT_PROFILE_DIR, { recursive: true });
+
+function botProfileImageData(filename) {
+  if (!filename || !/^[a-f0-9]{32}\.(png|jpg|gif)$/.test(filename)) {
+    return null;
+  }
+
+  const fullPath = path.resolve(BOT_PROFILE_DIR, filename);
+  if (!fullPath.startsWith(path.resolve(BOT_PROFILE_DIR) + path.sep)) {
+    return null;
+  }
+
+  if (!fs.existsSync(fullPath)) return null;
+
+  const ext = path.extname(filename).slice(1);
+  const mime = ext === "jpg" ? "jpeg" : ext;
+  const data = fs.readFileSync(fullPath).toString("base64");
+  return `data:image/${mime};base64,${data}`;
+}
+
+app.get("/api/bot-profile/server", async (req, res) => {
+  try {
+    const guildId = String(req.query.guildId || "");
+
+    if (!allowedGuild(req, guildId)) {
+      return res.status(403).json({ error: "You cannot manage this server." });
+    }
+
+    const config = await getGuildSettings(guildId) || {};
+    const profile = config.botProfile || {};
+
+    const validFile = filename =>
+      filename && /^[a-f0-9]{32}\.(png|jpg|gif)$/.test(filename)
+        ? "/uploads/bot-profile/" + filename
+        : null;
+
+    res.json({
+      active: await hasActivePremium(guildId),
+      profile: {
+        nick: String(profile.nick || ""),
+        bio: String(profile.bio || ""),
+        avatarUrl: validFile(profile.avatarFile),
+        bannerUrl: validFile(profile.bannerFile)
+      }
+    });
+  } catch (error) {
+    console.error("[BOT PROFILE] Load:", error.message);
+    res.status(500).json({ error: "Could not load server bot profile." });
+  }
+});
+
+app.post("/api/bot-profile/server", async (req, res) => {
+  try {
+    const guildId = String(req.body.guildId || "");
+
+    if (!allowedGuild(req, guildId)) {
+      return res.status(403).json({ error: "You cannot manage this server." });
+    }
+
+    if (!(await hasActivePremium(guildId))) {
+      return res.status(403).json({
+        error: "Active Premium is required to edit the Bot Profile."
+      });
+    }
+
+    const nick = String(req.body.nick ?? "").trim();
+    const bio = String(req.body.bio ?? "").trim();
+
+    if (nick.length > 32) {
+      return res.status(400).json({ error: "Nickname cannot exceed 32 characters." });
+    }
+
+    if (bio.length > 180) {
+      return res.status(400).json({ error: "Bio cannot exceed 180 characters." });
+    }
+
+    const config = await getGuildSettings(guildId) || {};
+    const previous = config.botProfile || {};
+    const profile = {
+      ...previous,
+      nick,
+      bio,
+      updatedAt: new Date().toISOString()
+    };
+
+    const discordBody = { nick: nick || null, bio };
+
+    async function saveProfileImage(input, field) {
+      if (input === undefined || input === null || input === "") return;
+
+      const match = String(input).match(
+        /^data:image\/(png|jpeg|gif);base64,([A-Za-z0-9+/=]+)$/
+      );
+
+      if (!match) {
+        throw new Error("Use a PNG, JPG or GIF image for " + field + ".");
+      }
+
+      const buffer = Buffer.from(match[2], "base64");
+      if (!buffer.length || buffer.length > 10 * 1024 * 1024) {
+        throw new Error("Each profile image must be 10 MB or smaller.");
+      }
+
+      const extension = match[1] === "jpeg" ? "jpg" : match[1];
+      const filename = crypto.randomBytes(16).toString("hex") + "." + extension;
+      fs.writeFileSync(path.join(BOT_PROFILE_DIR, filename), buffer);
+
+      profile[field + "File"] = filename;
+      discordBody[field] = String(input);
+    }
+
+    await saveProfileImage(req.body.avatar, "avatar");
+    await saveProfileImage(req.body.banner, "banner");
+
+    await updateGuildSettingsAtomic(guildId, current => {
+      current.botProfile = profile;
+      return current;
+    });
+
+    const response = await discordRequest(
+      `/guilds/${guildId}/members/@me`,
+      { method: "PATCH", body: discordBody }
+    );
+
+    if (!response.ok) {
+      let details = {};
+      try { details = await response.json(); } catch {}
+
+      console.error("[BOT PROFILE] Discord apply failed:", response.status, details);
+
+      return res.status(502).json({
+        saved: true,
+        applied: false,
+        error: details.message || "Profile saved, but Discord could not apply it."
+      });
+    }
+
+    res.json({
+      success: true,
+      saved: true,
+      applied: true,
+      message: "Server Bot Profile saved and applied."
+    });
+  } catch (error) {
+    console.error("[BOT PROFILE] Save:", error.message);
+    res.status(400).json({ error: error.message || "Could not save Bot Profile." });
+  }
+});
+
+
+app.post("/api/bot-profile/server/reset", async (req, res) => {
+  try {
+    const guildId = String(req.body.guildId || "");
+
+    if (!allowedGuild(req, guildId)) {
+      return res.status(403).json({ error: "You cannot manage this server." });
+    }
+
+    const response = await discordRequest(
+      `/guilds/${guildId}/members/@me`,
+      {
+        method: "PATCH",
+        body: { nick: null, avatar: null, banner: null, bio: null }
+      }
+    );
+
+    if (!response.ok) {
+      let details = {};
+      try { details = await response.json(); } catch {}
+      console.error("[BOT PROFILE] Reset failed:", response.status, details);
+      return res.status(502).json({
+        error: details.message || "Discord could not reset the server profile."
+      });
+    }
+
+    await updateGuildSettingsAtomic(guildId, current => {
+      delete current.botProfile;
+      return current;
+    });
+
+    res.json({
+      success: true,
+      message: "Original server Bot Profile restored successfully."
+    });
+  } catch (error) {
+    console.error("[BOT PROFILE] Reset:", error.message);
+    res.status(500).json({ error: error.message || "Could not reset profile." });
   }
 });
 
@@ -527,6 +727,7 @@ app.post("/api/server-stats", async (req, res) => {
 
     await updateGuildSettingsAtomic(guildId, settings => {
       settings.serverStats = {
+        ...(settings.serverStats || {}),
         enabled: body.enabled,
         ...values,
         updateInterval: interval
@@ -1216,15 +1417,64 @@ app.post("/api/premium-moderation", async (req, res) => {
 });
 
 
+
 app.get("/api/bad-words", async (req, res) => {
   try {
     const guildId = String(req.query.guildId || "");
     if (!allowedGuild(req, guildId)) return res.status(403).json({ error: "Access denied" });
+
+    const [channelResponse, roleResponse] = await Promise.all([
+      discordRequest(`/guilds/${guildId}/channels`),
+      discordRequest(`/guilds/${guildId}/roles`)
+    ]);
+
+    if (!channelResponse.ok || !roleResponse.ok) {
+      return res.status(400).json({ error: "Could not load server channels and roles." });
+    }
+
+    const [rawChannels, rawRoles] = await Promise.all([
+      channelResponse.json(), roleResponse.json()
+    ]);
+
     const config = await getGuildSettings(guildId) || {};
     const saved = config.badWords || {};
+
+    const channels = (Array.isArray(rawChannels) ? rawChannels : [])
+      .filter(c => c.type === 0 || c.type === 5);
+
+    const roles = (Array.isArray(rawRoles) ? rawRoles : [])
+      .filter(r => r.id !== guildId);
+
     res.json({
       enabled: saved.enabled === true,
-      words: Array.isArray(saved.words) ? saved.words : []
+      words: Array.isArray(saved.words) ? saved.words : [],
+      caseInsensitive: saved.caseInsensitive !== false,
+      ignorePunctuation: saved.ignorePunctuation === true,
+      strikeSystemEnabled: saved.strikeSystemEnabled !== false,
+      strikeThreshold: Math.min(20, Math.max(2, Number(saved.strikeThreshold) || 5)),
+      actions: (() => {
+        if (saved.actions && typeof saved.actions === "object") {
+          return {
+            delete: saved.actions.delete === true,
+            warn: saved.actions.warn === true,
+            timeout: saved.actions.timeout === true,
+            ban: saved.actions.ban === true
+          };
+        }
+        const old = saved.punishment || "delete";
+        return {
+          delete: old === "delete" || old === "mute",
+          warn: old === "warn" || old === "mute",
+          timeout: old === "mute",
+          ban: false
+        };
+      })(),
+      ignoreChannelIds: Array.isArray(saved.ignoreChannelIds) ? saved.ignoreChannelIds : [],
+      ignoreRoleIds: Array.isArray(saved.ignoreRoleIds) ? saved.ignoreRoleIds : [],
+      dramaChannelId: saved.dramaChannelId || "",
+      premiumActive: await hasActivePremium(guildId),
+      channels: channels.map(c => ({ id: c.id, name: c.name })),
+      roles: roles.map(r => ({ id: r.id, name: r.name }))
     });
   } catch (error) {
     console.error("Bad Words load error:", error.message);
@@ -1236,28 +1486,134 @@ app.post("/api/bad-words", async (req, res) => {
   try {
     const guildId = String(req.body.guildId || "");
     if (!allowedGuild(req, guildId)) return res.status(403).json({ error: "Access denied" });
-    if (typeof req.body.enabled !== "boolean" || !Array.isArray(req.body.words))
+
+    const body = req.body;
+    if (typeof body.enabled !== "boolean" || !Array.isArray(body.words)) {
       return res.status(400).json({ error: "Invalid Bad Words settings." });
-    if (req.body.words.length > 100)
-      return res.status(400).json({ error: "Maximum 100 blocked words allowed." });
+    }
+
+    if (body.words.length > 200) {
+      return res.status(400).json({ error: "Maximum 200 blocked words allowed." });
+    }
 
     const cleaned = [];
-    for (const item of req.body.words) {
-      if (typeof item !== "string")
+    for (const item of body.words) {
+      if (typeof item !== "string") {
         return res.status(400).json({ error: "Each blocked word must be text." });
+      }
+
       const word = item.normalize("NFKC").trim();
       if (!word) continue;
-      if (word.length > 60 || /[\u0000-\u001F\u007F]/.test(word))
+      if (word.length > 60 || /[\u0000-\u001F\u007F]/.test(word)) {
         return res.status(400).json({ error: "Each word must be 1–60 characters." });
-      if (!cleaned.some(existing =>
-        existing.toLocaleLowerCase() === word.toLocaleLowerCase()
-      )) cleaned.push(word);
+      }
+
+      if (!cleaned.some(x => x.toLocaleLowerCase() === word.toLocaleLowerCase())) {
+        cleaned.push(word);
+      }
+    }
+
+    let actions;
+    if (body.actions !== undefined) {
+      const a = body.actions;
+      if (!a || typeof a !== "object" ||
+          ["delete", "warn", "timeout", "ban"].some(k => typeof a[k] !== "boolean")) {
+        return res.status(400).json({ error: "Invalid Bad Words actions." });
+      }
+      actions = {
+        delete: a.delete,
+        warn: a.warn,
+        timeout: a.timeout,
+        ban: a.ban
+      };
+    } else {
+      const old = body.punishment || "delete";
+      if (!["off", "delete", "warn", "mute"].includes(old)) {
+        return res.status(400).json({ error: "Invalid Bad Words punishment." });
+      }
+      actions = {
+        delete: old === "delete" || old === "mute",
+        warn: old === "warn" || old === "mute",
+        timeout: old === "mute",
+        ban: false
+      };
+    }
+
+    const [channelResponse, roleResponse] = await Promise.all([
+      discordRequest(`/guilds/${guildId}/channels`),
+      discordRequest(`/guilds/${guildId}/roles`)
+    ]);
+
+    if (!channelResponse.ok || !roleResponse.ok) {
+      return res.status(400).json({ error: "Could not verify server channels and roles." });
+    }
+
+    const [rawChannels, rawRoles] = await Promise.all([
+      channelResponse.json(), roleResponse.json()
+    ]);
+
+    const validChannels = new Set(
+      (Array.isArray(rawChannels) ? rawChannels : [])
+        .filter(c => c.type === 0 || c.type === 5).map(c => c.id)
+    );
+
+    const validRoles = new Set(
+      (Array.isArray(rawRoles) ? rawRoles : [])
+        .filter(r => r.id !== guildId).map(r => r.id)
+    );
+
+    const validateIds = (field, validSet) => {
+      const ids = body[field] === undefined ? [] : body[field];
+
+      if (!Array.isArray(ids) || ids.length > 100 ||
+          ids.some(id => typeof id !== "string" || !/^\d{17,20}$/.test(id))) {
+        throw new Error(`Invalid ${field}.`);
+      }
+
+      if (ids.some(id => !validSet.has(id))) {
+        throw new Error(`One or more ${field} do not belong to this server.`);
+      }
+
+      return [...new Set(ids)];
+    };
+
+    let ignoreChannelIds, ignoreRoleIds;
+    try {
+      ignoreChannelIds = validateIds("ignoreChannelIds", validChannels);
+      ignoreRoleIds = validateIds("ignoreRoleIds", validRoles);
+    } catch (error) {
+      return res.status(400).json({ error: error.message });
+    }
+
+    const strikeSystemEnabled = body.strikeSystemEnabled !== false;
+    const strikeThreshold = Number(body.strikeThreshold ?? 5);
+
+    if (!Number.isInteger(strikeThreshold) || strikeThreshold < 2 || strikeThreshold > 20) {
+      return res.status(400).json({ error: "Strike threshold must be between 2 and 20." });
+    }
+
+    const dramaChannelId = String(body.dramaChannelId || "");
+    if (dramaChannelId && !validChannels.has(dramaChannelId)) {
+      return res.status(400).json({ error: "Invalid Drama Channel." });
+    }
+
+    if (dramaChannelId && !(await hasActivePremium(guildId))) {
+      return res.status(403).json({ error: "Drama Channel requires active Premium." });
     }
 
     await updateGuildSettingsAtomic(guildId, current => {
       current.badWords = {
-        enabled: req.body.enabled,
+        ...(current.badWords || {}),
+        enabled: body.enabled,
         words: cleaned,
+        caseInsensitive: body.caseInsensitive !== false,
+        ignorePunctuation: body.ignorePunctuation === true,
+        strikeSystemEnabled,
+        strikeThreshold,
+        actions,
+        ignoreChannelIds,
+        ignoreRoleIds,
+        dramaChannelId,
         updatedAt: Date.now()
       };
       return current;
@@ -1302,8 +1658,8 @@ app.get("/api/welcome", async (req, res) => {
       channels,
       welcome: config.welcome || "",
       leave: config.leave || "",
-      welcomeMessage: config.welcomeMessage || '╔══════════════════════════════════╗\n✨ WELCOME TO {server} ✨\n╚══════════════════════════════════╝\n\n🎉 Welcome {user} 🎉\n\n🤝 Invited By: {inviterMention}\n\n📨 Members Invited: {invites}\n\n👥 Total Members: {memberCount}\n\n🎁 Trade Fair | 🤝 Stay Trusted\n\n💙 WELCOME TO HR GOD BOT! 👑🔥\n\n✦・𝐇𝐑 𝐆𝐎𝐃 𝐁𝐎𝐓',
-      leaveMessage: config.leaveMessage || '👋 Goodbye {username}!\n\n🏠 Left Server: {server}\n\n👥 Members Now: {memberCount}\n\n💙 THANK YOU FOR BEING PART OF HR GOD BOT! 👑🔥\n\n✦・𝐇𝐑 𝐆𝐎𝐃 𝐁𝐎𝐓',
+      welcomeMessage: config.welcomeMessage || '╔══════════════════════════════════╗\n✨ WELCOME TO {server} ✨\n╚══════════════════════════════════╝\n\n🎉 Welcome {user} 🎉\n\n🤝 Invited By: {inviterMention}\n\n📨 Members Invited: {invites}\n\n👥 Total Members: {memberCount}\n\n🎁 Trade Fair | 🤝 Stay Trusted\n\n💙 WELCOME TO HR NEXORA! 👑🔥\n\n✦・𝐇𝐑 𝐆𝐎𝐃 𝐁𝐎𝐓',
+      leaveMessage: config.leaveMessage || '👋 Goodbye {username}!\n\n🏠 Left Server: {server}\n\n👥 Members Now: {memberCount}\n\n💙 THANK YOU FOR BEING PART OF HR NEXORA! 👑🔥\n\n✦・𝐇𝐑 𝐆𝐎𝐃 𝐁𝐎𝐓',
       welcomeEmoji: config.welcomeEmoji || "👋",
       leaveEmoji: config.leaveEmoji || "👋",
       leaveBannerUrl: config.leaveBannerUrl || "",
@@ -1317,6 +1673,7 @@ app.get("/api/welcome", async (req, res) => {
       showInviterName: config.showInviterName !== false,
       bannerColor: config.bannerColor || "#171722",
       bannerTextColor: config.bannerTextColor || "#ffffff",
+      dmWelcome: config.dmWelcome || {}
     });
   } catch (error) {
     console.error("Welcome settings error:", error.message);
@@ -1415,6 +1772,48 @@ app.post("/api/welcome/banner", async (req, res) => {
   }
 });
 
+
+app.post("/api/welcome/dm-banner", async (req, res) => {
+  try {
+    const guildId = String(req.body.guildId || "");
+    if (!allowedGuild(req, guildId)) return res.status(403).json({error:"Access denied"});
+    const m = String(req.body.image || "").match(/^data:image\/(png|jpeg|webp|gif);base64,([A-Za-z0-9+/=]+)$/);
+    if (!m) return res.status(400).json({error:"Invalid image"});
+    const buffer = Buffer.from(m[2], "base64");
+    if (!buffer.length || buffer.length > 8*1024*1024) return res.status(400).json({error:"Image max 8 MB"});
+    const ext = m[1] === "jpeg" ? "jpg" : m[1];
+    const filename = require("crypto").randomBytes(16).toString("hex")+"."+ext;
+    fs.writeFileSync(path.join(UPLOAD_DIR, filename), buffer);
+    await updateGuildSettingsAtomic(guildId, current => {
+      current = current || {};
+      current.dmWelcome = current.dmWelcome || {};
+      current.dmWelcome.banner = filename;
+      return current;
+    });
+    res.json({success:true, filename, preview:"/uploads/"+filename});
+  } catch(e) {
+    console.error("[DM BANNER]", e);
+    res.status(500).json({error:"Upload failed"});
+  }
+});
+
+
+app.post("/api/welcome/dm-banner/remove", async (req, res) => {
+  try {
+    const guildId = String(req.body.guildId || "");
+    if (!allowedGuild(req, guildId)) return res.status(403).json({error:"Access denied"});
+    await updateGuildSettingsAtomic(guildId, current => {
+      current = current || {};
+      current.dmWelcome = current.dmWelcome || {};
+      current.dmWelcome.banner = "";
+      return current;
+    });
+    res.json({success:true});
+  } catch(e) {
+    res.status(500).json({error:"Could not remove banner"});
+  }
+});
+
 app.post("/api/welcome", async (req, res) => {
   try {
     const guildId = String(req.body.guildId || "");
@@ -1432,6 +1831,25 @@ app.post("/api/welcome", async (req, res) => {
     const showInviterName = req.body.showInviterName !== false;
     const welcomeWallpaperEnabled = req.body.welcomeWallpaperEnabled === true;
     const leaveBannerUrl = String(req.body.leaveBannerUrl || "").trim();
+
+    const dmInput = req.body.dmWelcome || {};
+    const dmWelcome = {
+      enabled: dmInput.enabled === true,
+      message: String(dmInput.message || "").slice(0, 1500),
+      description: String(dmInput.description || "").slice(0, 1000),
+      color: /^#[0-9a-fA-F]{6}$/.test(dmInput.color || "") ? dmInput.color : "#5865f2",
+      info: {
+        owner: dmInput.info?.owner !== false,
+        members: dmInput.info?.members !== false,
+        created: dmInput.info?.created !== false,
+        rules: dmInput.info?.rules !== false,
+        general: dmInput.info?.general !== false,
+        announcements: dmInput.info?.announcements !== false
+      },
+      rulesChannel: String(dmInput.rulesChannel || ""),
+      generalChannel: String(dmInput.generalChannel || ""),
+      announcementsChannel: String(dmInput.announcementsChannel || "")
+    };
 
     if (leaveBannerUrl && (leaveBannerUrl.length > 1000 || !leaveBannerUrl.startsWith("https://"))) {
       return res.status(400).json({ error: "Leave banner must be a valid HTTPS URL under 1000 characters." });
@@ -1452,7 +1870,9 @@ app.post("/api/welcome", async (req, res) => {
       c.id === id && (c.type === 0 || c.type === 5)
     );
 
-    if (!valid(welcome) || !valid(leave)) {
+    if (!valid(welcome) || !valid(leave) ||
+        !valid(dmWelcome.rulesChannel) || !valid(dmWelcome.generalChannel) ||
+!valid(dmWelcome.announcementsChannel)) {
       return res.status(400).json({ error: "Choose valid text channels for this server." });
     }
 
@@ -1462,6 +1882,7 @@ app.post("/api/welcome", async (req, res) => {
 
     await updateGuildSettingsAtomic(guildId, current => {
       const settings = current || {};
+      dmWelcome.banner = String(settings.dmWelcome?.banner || "");
       Object.assign(settings, {
         welcome: welcome || "",
         leave: leave || "",
@@ -1475,6 +1896,7 @@ app.post("/api/welcome", async (req, res) => {
         trackActiveInvites,
         showInviterName,
         welcomeWallpaperEnabled,
+        dmWelcome,
         bannerColor: /^#[0-9a-fA-F]{6}$/.test(req.body.bannerColor) ? req.body.bannerColor : "#171722",
         bannerTextColor: /^#[0-9a-fA-F]{6}$/.test(req.body.bannerTextColor) ? req.body.bannerTextColor : "#ffffff"
       });
@@ -1492,6 +1914,131 @@ app.post("/api/welcome", async (req, res) => {
 
 
 
+
+app.post("/api/welcome/dm-test", async (req, res) => {
+  try {
+    const guildId = String(req.body.guildId || "");
+    if (!allowedGuild(req, guildId)) {
+      return res.status(403).json({ error: "You cannot manage this server." });
+    }
+
+    const userId = String(req.session.user.id);
+    const dmResponse = await discordRequest("/users/@me/channels", {
+      method: "POST",
+      body: { recipient_id: userId }
+    });
+
+    if (!dmResponse.ok) {
+      return res.status(400).json({ error: "Could not open your Discord DM. Check your Discord privacy settings." });
+    }
+
+    const dmChannel = await dmResponse.json();
+    const config = await getGuildSettings(guildId) || {};
+    const saved = config.dmWelcome || {};
+    const guildResponse = await discordRequest(`/guilds/${guildId}?with_counts=true`);
+    const guild = guildResponse.ok
+      ? await guildResponse.json()
+      : { name: "Your Server", approximate_member_count: "Unknown" };
+
+    const ownerResponse = guild.owner_id
+      ? await discordRequest(`/users/${guild.owner_id}`)
+      : null;
+    const ownerUser = ownerResponse?.ok ? await ownerResponse.json() : null;
+    const ownerName = ownerUser?.global_name || ownerUser?.username || "Unavailable";
+
+    const channelsResponse = await discordRequest(`/guilds/${guildId}/channels`);
+    const channels = channelsResponse?.ok ? await channelsResponse.json() : [];
+    const channelMention = id => {
+      const channel = channels.find(c => c.id === id);
+      return channel ? `<#${channel.id}>` : "Not configured";
+    };
+
+    const createdAt = (() => {
+      try {
+        const ms = Number(BigInt(guildId) >> 22n) + 1420070400000;
+        return `<t:${Math.floor(ms / 1000)}:D>`;
+      } catch {
+        return "Unavailable";
+      }
+    })();
+
+    const replacements = {
+      user: `<@${userId}>`,
+      username: String(req.session.user.username || "Member"),
+      server: String(guild.name),
+      memberCount: String(guild.approximate_member_count || "Unknown"),
+      owner: ownerName,
+      createdAt,
+      rulesChannel: channelMention(saved.rulesChannel),
+      generalChannel: channelMention(saved.generalChannel),
+      announcementChannel: channelMention(saved.announcementsChannel)
+    };
+
+    const message = String(saved.message || "Welcome to {server}, {user}!")
+      .replace(/\{(user|username|server|memberCount|owner|createdAt|rulesChannel|generalChannel|announcementChannel)\}/g,
+        (_, key) => replacements[key]);
+
+    const info = saved.info || {};
+    const fields = [];
+    if (info.owner !== false)
+      fields.push({ name: "👑 Server Owner", value: ownerName, inline: true });
+    if (info.members !== false)
+      fields.push({ name: "👥 Total Members", value: replacements.memberCount, inline: true });
+    if (info.created !== false)
+      fields.push({ name: "📅 Server Created", value: createdAt, inline: true });
+    const channelLinks = [];
+    if (info.rules !== false && saved.rulesChannel)
+      channelLinks.push(`[📜 Read Server Rules](https://discord.com/channels/${guildId}/${saved.rulesChannel})`);
+    if (info.general !== false && saved.generalChannel)
+      channelLinks.push(`[💬 Join General Chat](https://discord.com/channels/${guildId}/${saved.generalChannel})`);
+    if (info.announcements !== false && saved.announcementsChannel)
+      channelLinks.push(`[📢 View Announcements](https://discord.com/channels/${guildId}/${saved.announcementsChannel})`);
+    if (channelLinks.length)
+      fields.push({ name: "⬇️ Server info", value: channelLinks.join("\n"), inline: false });
+
+    const embed = {
+      title: `Welcome to ${String(guild.name).slice(0, 240)}`,
+      description: (message + (saved.description ? `\n\n**About this server**\n${saved.description}` : "")).slice(0, 4000),
+      color: parseInt(/^#[0-9a-fA-F]{6}$/.test(saved.color || "") ? saved.color.slice(1) : "5865f2", 16),
+      fields,
+      footer: { text: "HR NEXORA • SERVER GUIDE" }
+    };
+
+    let sent;
+    const bannerName = String(saved.banner || "");
+    const bannerPath = bannerName && bannerName === path.basename(bannerName)
+      ? path.join(UPLOAD_DIR, bannerName) : "";
+
+    if (bannerPath && fs.existsSync(bannerPath)) {
+      embed.image = { url: `attachment://${bannerName}` };
+      const form = new FormData();
+      form.append("payload_json", JSON.stringify({
+        embeds: [embed], allowed_mentions: { parse: [] }
+      }));
+      form.append("files[0]", new Blob([fs.readFileSync(bannerPath)]), bannerName);
+      sent = await fetch(`https://discord.com/api/v10/channels/${dmChannel.id}/messages`, {
+        method: "POST",
+        headers: { Authorization: "Bot " + BOT_TOKEN },
+        body: form,
+        signal: AbortSignal.timeout(20000)
+      });
+    } else {
+      sent = await discordRequest(`/channels/${dmChannel.id}/messages`, {
+        method: "POST",
+        body: { embeds: [embed], allowed_mentions: { parse: [] } }
+      });
+    }
+
+    if (!sent.ok) {
+      return res.status(400).json({ error: "Discord could not send the test DM. Check your privacy settings." });
+    }
+
+    res.json({ success: true, message: "Test DM sent to your logged-in Discord account." });
+  } catch (error) {
+    console.error("[DM WELCOME TEST]", error.message);
+    res.status(500).json({ error: "Test DM failed." });
+  }
+});
 
 const LOG_EVENT_DEFAULTS = {
   memberJoin: true,
@@ -1891,7 +2438,7 @@ app.post("/api/tickets/publish", async (req, res) => {
         color: 5793266,
         title: "🎫 Support Center",
         description: config.createMessage || "Need help? Click the button below to open a support ticket.",
-        footer: { text: "HR GOD BOT • Support System" }
+        footer: { text: "HR NEXORA • Support System" }
       }],
       components: [{
         type: 1,
@@ -2941,7 +3488,7 @@ app.post("/api/announcements", async (req, res) => {
             title,
             description: message,
             color: 0x2B2D31,
-            footer: { text: "HR GOD BOT" },
+            footer: { text: "HR NEXORA" },
             timestamp: new Date().toISOString()
           }],
           allowed_mentions: {
@@ -3686,9 +4233,9 @@ app.post("/api/premium-action", async (req, res) => {
       const payload = {
         embeds: [{
           color: 10181046,
-          title: "🎉 HR GOD PREMIUM GIVEAWAY",
+          title: "🎉 HR NEXORA PREMIUM GIVEAWAY",
           description: "**Prize:** " + prize + "\nReact with 🎉 to enter!\nEnds <t:" + Math.floor(endAt / 1000) + ":R>",
-          footer: { text: "HR GOD BOT • Giveaway" }
+          footer: { text: "HR NEXORA • Giveaway" }
         }]
       };
 
@@ -3735,7 +4282,7 @@ app.post("/api/premium-action", async (req, res) => {
           embeds: [{
             title, description,
             color: parseInt(color.slice(1), 16),
-            footer: { text: "HR GOD BOT • Premium Embed" }
+            footer: { text: "HR NEXORA • Premium Embed" }
           }]
         })
       });
@@ -3917,5 +4464,5 @@ app.post("/logout", (req, res) => {
 });
 
 app.listen(PORT, "0.0.0.0", () => {
-  console.log(`HR GOD Dashboard running on http://localhost:${PORT}`);
+  console.log(`HR NEXORA Dashboard running on http://localhost:${PORT}`);
 });
