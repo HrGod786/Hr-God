@@ -1,2 +1,3 @@
-# Hr-God
-HR GOD BOT - A multi-server Discord bot with moderation, logs, welcome, tickets and utility commands.
+# HR NEXORA
+
+HR NEXORA is a multi-server Discord bot featuring moderation, AutoMod, server logs, welcome and leave banners, tickets, invite tracking, and utility commands.
